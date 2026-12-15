@@ -1179,7 +1179,7 @@ void InstantiateBlockActor
    a->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( a->pitch );
    sp = sin( a->pitch );
-   a->roll = atan2( -sp * s * x.x + cp * x.y + sp * c * x.z, c * x.x + s * x.z );
+   a->roll = atan2( -sp * s * x.x + ( cp * x.y + sp * c * x.z ), c * x.x + s * x.z );
    }
 
 /*
