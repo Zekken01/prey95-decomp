@@ -608,8 +608,7 @@ void CheckTransformAngles( viewer_t *viewer )
    vector3 *forward;
    float yaw, pitch, roll;
    float sp, cp, sy, cy, sr, cr;
-   vector3 m0, m1, m2;
-   vector3 t0, t1, t2;
+   vector3 m0, m2, t1, m1, t2, t0;
 
    right = &viewer->right;
    forward = &viewer->forward;
