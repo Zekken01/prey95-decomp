@@ -5,7 +5,7 @@ $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 while ($true) {
     python -I tools\status.py --no-build *> $null
-    git add src docs/STATUS.md 2>$null
+    git add src docs/STATUS.md README.md 2>$null
     git diff --cached --quiet
     if ($LASTEXITCODE) {
         $sum = (Get-Content docs\STATUS.md | Select-String '^Functions matching').Line

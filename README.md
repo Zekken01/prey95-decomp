@@ -1,7 +1,49 @@
 # prey95-decomp
 
 Decompilation of the 3D Realms **Prey DOS prototype, PREY.EXE dated 1995-11-09**
-(Watcom C/C++32 10.0, DOS/4GW, LE executable, SHA-256 `5BBD71CC…7E45F77`).
+(Watcom C/C++ 10.0a, DOS/4GW, LE executable, SHA-256 `5BBD71CC…7E45F77`).
+Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
+
+## Match status
+
+Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
+
+<!-- status:begin -->
+Functions matching: 261 / 440. Modules fully matching (code + data): 5 / 30 (1.1% of code bytes).
+
+| Module | Functions | Matching | Code bytes | Code | Data | State |
+|---|---|---|---|---|---|---|
+| prey/engine | 37 | 14 | 0x2860 | no | no | started |
+| prey/clip | 15 | 13 | 0xE80 | no | no | started |
+| prey/input | 2 | 1 | 0x750 | no | no | started |
+| prey/loader | 20 | 0 | 0x1C20 | - | - | - |
+| prey/surface | 12 | 7 | 0x860 | no | no | started |
+| prey/texture | 10 | 5 | 0xC10 | no | no | started |
+| prey/preymain | 6 | 5 | 0x3B0 | no | no | started |
+| prey/span | 6 | 5 | 0x320 | no | no | started |
+| prey/vector3 | 10 | 9 | 0x2C0 | no | yes | started |
+| prey/cli | 7 | 6 | 0x280 | no | no | started |
+| prey/cli_util | 45 | 39 | 0x1D10 | no | no | started |
+| prey/actor | 30 | 0 | 0x17D0 | - | - | - |
+| asm/raster | 0 | 0 | 0x160 | yes | yes | MATCH |
+| libmact/clrmap | 11 | 0 | 0x8D7 | - | - | - |
+| libmact/util_lib | 13 | 12 | 0x390 | no | no | started |
+| libmact/vidmsdos | 14 | 12 | 0x2D0 | no | no | started |
+| asm/precise | 0 | 0 | 0x3D | yes | yes | MATCH |
+| libmact/wad | 26 | 0 | 0xCC2 | - | - | - |
+| libmact/keyboard | 14 | 13 | 0x4C0 | no | no | started |
+| libmact/file_lib | 23 | 18 | 0x7B0 | no | no | started |
+| libmact/control | 39 | 28 | 0x1378 | no | no | started |
+| libmact/lbmlib | 5 | 0 | 0x720 | - | - | - |
+| libmact/tokenlib | 20 | 18 | 0x84A | no | no | started |
+| libmact/zone | 21 | 15 | 0x7D0 | no | yes | started |
+| libmact/timelib | 3 | 2 | 0x150 | no | no | started |
+| libmact/time_dos | 3 | 3 | 0xE4 | yes | yes | MATCH |
+| libmact/scriplib | 33 | 23 | 0xED9 | no | no | started |
+| libmact/crc | 2 | 2 | 0x50 | yes | yes | MATCH |
+| asm/joystick | 1 | 1 | 0x5F | yes | yes | MATCH |
+| libmact/task_man | 12 | 10 | 0x493 | no | no | started |
+<!-- status:end -->
 
 ## Layout
 

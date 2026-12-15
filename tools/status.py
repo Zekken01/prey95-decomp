@@ -78,6 +78,15 @@ def main():
     lines += ['| %s | %d | %d | 0x%X | %s | %s | %s |' % r for r in rows]
     text = '\n'.join(lines) + '\n'
     open(os.path.join(ROOT, 'docs', 'STATUS.md'), 'w', newline='\n').write(text)
+
+    # mirror into README between the status markers
+    readme = os.path.join(ROOT, 'README.md')
+    r = open(readme, encoding='utf-8').read()
+    a, z = '<!-- status:begin -->', '<!-- status:end -->'
+    if a in r and z in r:
+        body = '\n'.join(lines[2:])          # drop the "# Match status" heading
+        r = r[:r.index(a) + len(a)] + '\n' + body + '\n' + r[r.index(z):]
+        open(readme, 'w', encoding='utf-8', newline='\n').write(r)
     print(text)
 
 
