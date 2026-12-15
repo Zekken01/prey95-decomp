@@ -367,10 +367,8 @@ void SURFACE_MungeShadeMap
    )
 
    {
-   byte *p1;
-   byte *p2;
-   int  i;
    int  j;
+   int  i;
 
    for( j = 0; j < height - 1; j++ )
       {
