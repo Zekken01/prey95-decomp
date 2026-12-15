@@ -1714,13 +1714,13 @@ void IncrementalLine( int x1, int y1, int x2, int y2, int color )
          }
       slope = FixedDiv( x2 - x1, y2 - y1 );
       x = x1 + FixedMul( ( -y1 ) & 0xFFFF, slope );
-      end = y2 >> 16;
-      for ( i = y1 >> 16; i < end; i++ )
+      for ( i = y1 >> 16; i < ( y2 >> 16 ); i++ )
          {
          display_buffer[ ylookup[ i ] + ( x >> 16 ) ] = color;
          x += slope;
          }
-      display_buffer[ ylookup[ end ] + ( ( x2 + FixedMul( ( y2 & 0xFFFF0000 ) - y2, slope ) ) >> 16 ) ] = color;
+      x = x2 + FixedMul( ( y2 & 0xFFFF0000 ) - y2, slope );
+      display_buffer[ ylookup[ y2 >> 16 ] + ( x >> 16 ) ] = color;
       }
    else
       {
@@ -1737,13 +1737,14 @@ void IncrementalLine( int x1, int y1, int x2, int y2, int color )
          }
       slope = FixedDiv( y2 - y1, x2 - x1 );
       y = y1 + FixedMul( ( -x1 ) & 0xFFFF, slope );
-      end = x2 >> 16;
-      for ( i = x1 >> 16; i < end; i++ )
+      x = x2 >> 16;
+      for ( i = x1 >> 16; i < x; i++ )
          {
          display_buffer[ ylookup[ y >> 16 ] + i ] = color;
          y += slope;
          }
-      display_buffer[ ylookup[ ( y2 + FixedMul( ( x2 & 0xFFFF0000 ) - x2, slope ) ) >> 16 ] + end ] = color;
+      y = y2 + FixedMul( ( x2 & 0xFFFF0000 ) - x2, slope );
+      display_buffer[ ylookup[ y >> 16 ] + x ] = color;
       }
    }
 
