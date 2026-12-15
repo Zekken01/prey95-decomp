@@ -315,8 +315,8 @@ int WAD_CheckNumForName
       i++;
       }
 
-   v2 = *( int * )&name8[ 4 ];
    v1 = *( int * )&name8[ 0 ];
+   v2 = *( int * )&name8[ 4 ];
 
    endlump = lumpinfo + numlumps;
    for( lump_p = lumpinfo; lump_p < endlump; lump_p++ )
@@ -467,8 +467,10 @@ int WAD_GetLumpNumsOfType
    *list = SafeMalloc( ( count + 1 ) * sizeof( int ) );
    ptr = *list;
 
+   i = 0;
    endlump = lumpinfo + numlumps;
-   for( i = 0, lump_p = lumpinfo; lump_p < endlump; lump_p++, i++ )
+   for( lump_p = lumpinfo; lump_p < endlump; lump_p++, i++ )
+
       {
       if ( lump_p->type == type )
          {
