@@ -25,6 +25,8 @@ def build(text, src, tag):
     fl = os.path.splitext(src)[0] + '.flags'
     if os.path.exists(fl):
         open(os.path.splitext(p)[0] + '.flags', 'w').write(open(fl).read())
+    elif 'libmact' in os.path.abspath(src).lower():     # wcc.ps1 picks -fp3 by path
+        open(os.path.splitext(p)[0] + '.flags', 'w').write('-d1 -5r -fp3 -oneatx -s')
     env = dict(os.environ, PREY_OBJDIR=d, PREY_INCLUDE=os.path.dirname(os.path.abspath(src)))
     r = subprocess.run(['pwsh', '-NoProfile', '-File', os.path.join(ROOT, 'tools', 'wcc.ps1'), p],
                        cwd=ROOT, env=env, capture_output=True, text=True)
@@ -34,17 +36,42 @@ def build(text, src, tag):
     return obj, ''
 
 
+def func_bytes(obj, mod, func):
+    """(exe bytes, obj bytes, obj fixup mask relative to function) for one function."""
+    from omf import Obj
+    from watcom_dbg import WatcomDebug
+    b, dp = compare.exe_image()
+    d = WatcomDebug(b)
+    _, start, size = compare.module_chunk(d, mod)
+    mi = compare.module_chunk(d, mod)[0]
+    funcs = sorted(g['off'] - start for g in d.gbls if g['mod'] == mi and g['kind'] & 4 and g['seg'] == 1)
+    fo = next(g['off'] - start for g in d.gbls if g['mod'] == mi and g['name'] in (func, func + '_'))
+    fe = next((x for x in funcs if x > fo), size)
+    want = b[dp + start + fo:dp + start + fe]
+    o = Obj(obj)
+    ti = o.seg_index('_TEXT')
+    got = bytes(o.text[ti])
+    pubs = sorted(off for n, s, off in o.publics if s == ti)
+    oo = next(off for n, s, off in o.publics if s == ti and n in (func, func + '_'))
+    oe = next((x for x in pubs if x > oo), len(got))
+    mask = {k - oo for k in o.fix.get(ti, ()) if oo <= k < oe}
+    return want, got[oo:oe], mask
+
+
 def score(obj, mod, func):
-    import io
-    import contextlib
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        compare.compare(obj, mod)
-    for line in buf.getvalue().splitlines():
-        if re.search(r'\b%s_?\s' % re.escape(func), line):
-            m = re.search(r'DIFF (\d+)', line)
-            return 0 if 'OK' in line.split()[-1:] or ' OK' in line else int(m.group(1)) if m else -1
-    return -1
+    """Bytes of the exe function not reproduced, after aligning (so one early insertion does
+    not count every following byte). 0 = identical."""
+    import difflib
+    try:
+        want, got, mask = func_bytes(obj, mod, func)
+    except StopIteration:
+        return -1
+    g = bytes(want[k] if k in mask and k < len(want) else got[k] for k in range(len(got)))
+    if g == want:
+        return 0
+    sm = difflib.SequenceMatcher(None, want, g, autojunk=False)
+    same = sum(bl.size for bl in sm.get_matching_blocks())
+    return max(len(want), len(g)) - same
 
 
 def main():

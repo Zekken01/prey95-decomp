@@ -73,6 +73,8 @@ def probe_obj(mod):
     flags = os.path.splitext(src)[0] + '.flags'
     if os.path.exists(flags):
         open(os.path.splitext(psrc)[0] + '.flags', 'wb').write(open(flags, 'rb').read())
+    elif sub == 'libmact':                               # wcc.ps1 picks -fp3 by path
+        open(os.path.splitext(psrc)[0] + '.flags', 'wb').write(b'-d1 -5r -fp3 -oneatx -s')
     env = dict(os.environ, PREY_OBJDIR=pdir, PREY_INCLUDE=os.path.dirname(src))
     subprocess.run(['pwsh', '-NoProfile', '-File', os.path.join(ROOT, 'tools', 'wcc.ps1'), psrc],
                    cwd=ROOT, env=env, capture_output=True)
