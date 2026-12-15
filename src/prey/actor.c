@@ -806,11 +806,11 @@ void ProcessBlockingCandidates
    )
 
    {
-   vector3    newpos;
-   vector3    v;
-   vector3    t;
    vector3    normal;
+   node_t    *node;
+   vector3    newpos;
    node_t   **n;
+   vector3    v;
    blocker_t *b;
 
    if ( CollisionListEmpty() )
@@ -824,14 +824,16 @@ void ProcessBlockingCandidates
    v = *velocity;
    for( b = BlockerList->next; b != BlockerList; b = b->next )
       {
-      normal = b->node->normal;
-      VECTOR3_ScaleVector( &t, &normal, DotProduct( normal, v ) );
-      VECTOR3_VectorSub( &v, &v, &t );
+      node = b->node;
+      normal.x = node->normal.x; normal.y = node->normal.y; normal.z = node->normal.z;
+      AdjustVelocity( &normal, pos, &v );
       VECTOR3_VectorAdd( &newpos, pos, &v );
       if ( WhichBlockSphereIsIn( root, &newpos, _sphere_radius ) == NULL )
          {
          VECTOR3_ScaleVector( &v, &v, 0.7f );
-         *velocity = v;
+         velocity->x = v.x;
+         velocity->y = v.y;
+         velocity->z = v.z;
          return;
          }
       v = *velocity;
@@ -840,6 +842,7 @@ void ProcessBlockingCandidates
    velocity->x = 0;
    velocity->y = 0;
    velocity->z = 0;
+
    }
 
 /*
@@ -1002,12 +1005,10 @@ blocker_t *NewBlocker
    {
    blocker_t *b;
 
-   b = newblocker;
+   b = newblocker++;
    b->dist = dist;
    b->node = node;
-   newblocker = b + 1;
    return( b );
-
    }
 
 /*

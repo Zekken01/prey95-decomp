@@ -1128,23 +1128,24 @@ void GetNodeOffsets( node_t *node )
 
 void InitPolygon( polygon_t *poly )
    {
-   vertex_t  *v;
-   float      minx;
-   float      miny;
-   float      minz;
-   float      maxx;
-   float      maxy;
-   float      maxz;
-   float      sumx;
-   float      sumy;
-   float      sumz;
-   float      scale;
-   float      dx;
    float      dy;
-   float      dz;
-   float      dist;
+   float      maxx;
    float      maxdist;
+   vertex_t  *v;
+   float      maxy;
+   float      miny;
+   float      dz;
+   float      sumy;
+   float      maxz;
    int        i;
+   float      sumx;
+   float      minz;
+   float      dist;
+   float      dx;
+   int        j;
+   float      scale;
+   float      minx;
+   float      sumz;
 
    minx = miny = minz = 1e20;
    maxx = maxy = maxz = -1e20;
@@ -1176,9 +1177,9 @@ void InitPolygon( polygon_t *poly )
    poly->center.z = sumz * scale;
 
    maxdist = 0;
-   for ( i = 0; i < poly->numverts; i++ )
+   for ( j = 0; j < poly->numverts; j++ )
       {
-      v = poly->verts[ i ];
+      v = poly->verts[ j ];
       dx = v->tp.x - poly->center.x;
       dy = v->tp.y - poly->center.y;
       dz = v->tp.z - poly->center.z;

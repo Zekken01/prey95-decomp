@@ -64,6 +64,10 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
     for k, (off, name) in enumerate(funcs):
         end = funcs[k + 1][0] if k + 1 < len(funcs) else size
         n = end - off
+        if n == 0:                     # inlined static: debug info keeps a 0-byte symbol
+            nok += 1
+            out('  %-32s %08X    0  OK (inlined away)' % (name, 0x10000 + start + off))
+            continue
         oo = ostart.get(name, off)
         oend = next((s for s in ostarts if s > oo), len(got))
         n = min(n, size - off)

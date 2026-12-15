@@ -980,12 +980,13 @@ polygon_t *NodeBlockingPoly( polygon_t **polys, int numpolys, vector3 *point, ve
 void PerspectiveProject( vertex_t *v, viewer_t *viewer )
    {
    float invz;
+   pcvert_t *pc;
 
    if ( v->pcvert == NULL )
       {
-      v->pcvert = _newpcvertptr;
+      v->pcvert = pc = _newpcvertptr;
       invz = viewer->projscale / v->xformed.z;
-      _newpcvertptr->invz = invz;
+      pc->invz = invz;
       _newpcvertptr++;
       FloatToFixed( &v->pcvert->x, v->xformed.x * invz + 160 * 65536 );
       FloatToFixed( &v->pcvert->y, v->xformed.y * invz * _inv_aspect_ratio + 100 * 65536 );
@@ -1208,18 +1209,23 @@ void SolidFillSpan( int x1, int y1, int x2, int y2 )
 
 void ZBufferFill( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
    {
-   vector3   n;
-   float     dzdx, dzdy, z0;
-   float     k;
+   short *left;
+   int ofs;
+   short x2;
+   short *zp;
+   short y;
+   int z;
+   byte *end;
+   int dz;
+   short *right;
+   float dzdx;
+   float k;
+   byte *dest;
+   vector3 n;
+   float z0;
+   float dzdy;
    vertex_t *v;
-   short    *left, *right;
-   short     y;
-   short     x1;
-   short     x2;
-   int       ofs;
-   int       z, dz;
-   byte     *dest, *end;
-   short    *zp;
+   short x1;
 
    n.x = viewer->right.x * poly->normal.x + viewer->right.y * poly->normal.y + viewer->right.z * poly->normal.z;
    n.y = viewer->up.x * poly->normal.x + viewer->up.y * poly->normal.y + viewer->up.z * poly->normal.z;
