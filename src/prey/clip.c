@@ -58,11 +58,11 @@ vertex_t *Intersect( float t, vertex_t *a, vertex_t *b )
    vertex_t *v;
 
 
-   v = _emptyvertexptr;
+   v = _emptyvertexptr++;
 
-
-
-   _emptyvertexptr++; v->x = ( b->x - a->x ) * t + a->x; v->y = ( b->y - a->y ) * t + a->y; v->z = ( b->z - a->z ) * t + a->z;
+   v->x = ( b->x - a->x ) * t + a->x;
+   v->y = ( b->y - a->y ) * t + a->y;
+   v->z = ( b->z - a->z ) * t + a->z;
    v->pvertex = NULL;
    return( v );
    }
@@ -97,11 +97,11 @@ void ClipAgainstFront( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else {
-         if ( last->z > MINZ ) {
-            t = ( 80.0 - last->z ) / ( cur->z - last->z );
-            Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            } }
+      else if ( last->z > MINZ )
+         {
+         t = ( 80.0 - last->z ) / ( cur->z - last->z );
+         Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
+         }
       last = cur; }
    Numclippedverts = cvcount;
    }
@@ -130,11 +130,11 @@ void ClipAgainstTop( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else {
-         if ( -last->z < last->y ) {
-            t = ( last->y + last->z ) / ( ( last->y + last->z ) - cur->y - cur->z );
-            Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            } }
+      else if ( -last->z < last->y )
+         {
+         t = ( last->y + last->z ) / ( ( last->y + last->z ) - cur->y - cur->z );
+         Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
+         }
       last = cur; }
    Numclippedverts = cvcount;
    }
@@ -162,11 +162,11 @@ void ClipAgainstRight( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else {
-         if ( last->x < last->z ) {
-            t = ( last->z - last->x ) / ( ( last->z - last->x ) - cur->z + cur->x );
-            Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            } }
+      else if ( last->x < last->z )
+         {
+         t = ( last->z - last->x ) / ( ( last->z - last->x ) - cur->z + cur->x );
+         Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
+         }
       last = cur; }
    Numclippedverts = cvcount;
    }
@@ -196,11 +196,11 @@ void ClipAgainstBottom( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else {
-         if ( last->y < last->z ) {
-            t = ( last->z - last->y ) / ( ( last->z - last->y ) - cur->z + cur->y );
-            Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            } }
+      else if ( last->y < last->z )
+         {
+         t = ( last->z - last->y ) / ( ( last->z - last->y ) - cur->z + cur->y );
+         Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
+         }
       last = cur; }
    Numclippedverts = cvcount;
    }
@@ -228,11 +228,11 @@ void ClipAgainstLeft( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else {
-         if ( -last->z < last->x ) {
-            t = ( last->x + last->z ) / ( ( last->x + last->z ) - cur->x - cur->z );
-            Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            } }
+      else if ( -last->z < last->x )
+         {
+         t = ( last->x + last->z ) / ( ( last->x + last->z ) - cur->x - cur->z );
+         Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
+         }
       last = cur; }
    Numclippedverts = cvcount;
    }
