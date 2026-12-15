@@ -7,7 +7,8 @@ the source so that every anchored line lands on its original line number: blank 
 before a statement that is too early, and blank (then comment-only) lines between the previous
 anchor and a statement that is too late are removed. A line whose code the original attributes to
 the same line as the previous anchor (no original entry at its offset) is joined onto that line
-(--nojoin disables this). Lines that cannot be placed are reported. Without --write it only reports.
+(--nojoin disables this). If that is not enough, unanchored lines (continuations, braces,
+declarations) are joined onto the line before them (--nosqueeze disables this). Lines that cannot be placed are reported. Without --write it only reports.
 """
 import bisect
 import os
@@ -43,6 +44,67 @@ def comment_free(text):
     return text
 
 
+def depth(text):
+    """paren depth at the end of a line (ignoring strings and comments roughly)."""
+    d, q = 0, None
+    for i, c in enumerate(text):
+        if q:
+            if c == q and text[i - 1] != '\\':
+                q = None
+        elif c in '"\'':
+            q = c
+        elif text.startswith('//', i) or text.startswith('/*', i):
+            break
+        elif c == '(':
+            d += 1
+        elif c == ')':
+            d -= 1
+    return d
+
+
+CTRL = ('if ', 'if(', 'else', 'while', 'for ', 'for(')
+
+
+def unbrace(out, first, text, nxt):
+    """out ends with a lone '{' after a control line, text is a single statement and nxt the
+    closing '}': drop the braces (the caller skips nxt). Returns True if done."""
+    if len(out) <= first or out[-1].strip() != '{' or len(out) < 2:
+        return False
+    hdr = out[-2].strip()
+    body = text.strip()
+    if not hdr.startswith(CTRL) or hdr.startswith('#') or not body.endswith(';') or \
+            body.startswith(('if', 'for', 'while', 'do', 'switch', 'case', 'default', '#', '{')):
+        return False
+    if nxt is None or nxt.strip() != '}':
+        return False
+    del out[-1]
+    return True
+
+
+def squeeze_lines(out, first, t):
+    """Join unanchored lines out[first:] (0-based; out[first-1] is the previous anchor) onto the
+    line before them until the next line lands on t. Continuations of an unfinished expression go
+    first, then lone braces, then anything else (declarations). Returns the number of joins."""
+    def ok(k):
+        a, b = out[k - 1].lstrip(), out[k].lstrip()
+        return not a.startswith('#') and not b.startswith('#') and b != '' and \
+            not (a.rstrip().endswith('\\') or '/*' in a and '*/' not in a)
+    prefs = (lambda k: depth(out[k - 1]) > 0,
+             lambda k: out[k].strip() == '{',
+             lambda k: out[k].strip() in ('}', 'else', '{', '};'),
+             lambda k: True)
+    n = 0
+    for pref in prefs:
+        k = len(out) - 1
+        while len(out) + 1 > t and k >= first:
+            if ok(k) and pref(k):
+                out[k - 1] = comment_free(out[k - 1]).rstrip() + ' ' + out[k].strip()
+                del out[k]
+                n += 1
+            k -= 1
+    return n
+
+
 def targets(mod):
     """our line -> original line, from the line in effect at each of our LINNUM offsets."""
     b, _ = compare.exe_image()
@@ -72,6 +134,7 @@ def main():
     src = sys.argv[1]
     write = '--write' in sys.argv
     join = '--nojoin' not in sys.argv
+    squeeze = '--nosqueeze' not in sys.argv
     mod = os.path.splitext(os.path.basename(src))[0]
     build(src)
     target, conflicts = targets(mod)
@@ -80,11 +143,14 @@ def main():
     lines = raw.replace('\r\n', '\n').split('\n')
     out = []
     late = []
-    joined = 0
+    joined = squeezed = 0
     last_anchor_out = 0     # output index (1-based) of the previous anchored line
     prev_t = 0
     pending = []            # unanchored lines since the previous anchor (indices into out)
+    skip = set()
     for i, text in enumerate(lines, 1):
+        if i in skip:
+            continue
         t = target.get(i)
         pre = text.lstrip().startswith('#')
         if t is not None and t == prev_t and join and not pre and last_anchor_out:
@@ -111,6 +177,12 @@ def main():
                         k -= 1
                     if len(out) + 1 <= t:
                         break
+                if squeeze and last_anchor_out and len(out) + 1 > t and \
+                        unbrace(out, last_anchor_out, text, lines[i] if i < len(lines) else None):
+                    skip.add(i + 1)
+                    squeezed += 1
+                if squeeze and last_anchor_out:
+                    squeezed += squeeze_lines(out, last_anchor_out, t)
                 if len(out) + 1 < t:
                     out.extend([''] * (t - len(out) - 1))
                 if len(out) + 1 != t:
@@ -121,8 +193,8 @@ def main():
     while len(out) > 1 and out[-1].strip() == '' and out[-2].strip() == '':
         out.pop()
     placed = len(target) - len(late)
-    print('%s: %d anchored lines, %d placed, %d joined, %d too late, %d conflicts' % (
-        mod, len(target), placed, joined, len(late), len(conflicts)))
+    print('%s: %d anchored lines, %d placed, %d joined, %d squeezed, %d too late, %d conflicts' % (
+        mod, len(target), placed, joined, squeezed, len(late), len(conflicts)))
     for i, t, got in late[:25]:
         print('  our line %d wants %d, lands on %d' % (i, t, got))
     for ln, ts in sorted(conflicts)[:15]:
