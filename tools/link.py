@@ -17,8 +17,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def short(p):
-    out = subprocess.run(['cmd', '/c', 'for %I in ("%s") do @echo %%~sI' % p], capture_output=True, text=True)
-    return out.stdout.strip()
+    """8.3 path (Watcom 10.0a cannot take paths with spaces)."""
+    import ctypes
+    p = os.path.abspath(p)
+    buf = ctypes.create_unicode_buffer(1024)
+    ctypes.windll.kernel32.GetShortPathNameW(p, buf, 1024)
+    return buf.value or p
 
 
 def main():
