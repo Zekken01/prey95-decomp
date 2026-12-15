@@ -202,20 +202,20 @@ void SURFACE_Create
    )
 
    {
-   int  rowstep;
-   int  mask;
-   int  y;
-   int  mh;
    int  xblocks;
-   int  mw;
-   int  x;
-   int  h;
+   int  rowstep;
+   byte *s;
+   int  y;
    int  start;
    byte *dest;
-   byte *s;
+   int  mh;
+   int  x;
+   int  h;
    int  u;
-   byte *d;
+   int  mw;
+   int  mask;
    int  w;
+   byte *d;
 
 
    if ( mip > BLOCKSHIFT )
