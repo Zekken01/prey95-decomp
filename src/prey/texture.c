@@ -407,9 +407,9 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
          u1 = _unodes;
       if ( v1 > _vnodes )
          v1 = _vnodes;
+      count -= 8;
       du = ( u1 - u0 ) >> 3;
       dv = ( v1 - v0 ) >> 3;
-      count -= 8;
       }
 
    if ( _shading )
