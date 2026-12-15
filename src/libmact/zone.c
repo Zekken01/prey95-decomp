@@ -799,7 +799,7 @@ void Z_DumpHeap
    memblock_t *block;
    memzone_t  *zone;
    long        totalsize;
-   int         i;
+   long        i;
 
    for( i = 0; i < MAXZONES; i++ )
       {
