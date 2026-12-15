@@ -42,17 +42,18 @@ byte          *colormap;
 =================
 */
 
-void SURFACE_PreCalculateBlock
-   (
-   byte *dest,
-   byte a,
-   byte b,
-   byte c,
-   byte d,
-   byte width,
-   byte height
-   )
 
+
+
+
+
+
+
+
+
+
+
+void SURFACE_PreCalculateBlock ( byte *dest, byte a, byte b, byte c, byte d, byte width, byte height )
    {
    int left;
    int right;
@@ -63,6 +64,13 @@ void SURFACE_PreCalculateBlock
    int i;
    int j;
    byte *ptr;
+
+
+
+
+
+
+
 
    xstep = ( ( c - a ) << 16 ) / height;
    ystep = ( ( d - b ) << 16 ) / height;
@@ -270,11 +278,12 @@ void SURFACE_Create
 =================
 */
 
-void SURFACE_InitMapList
-   (
-   void
-   )
 
+
+
+
+
+void SURFACE_InitMapList ( void )
    {
    shademapsize = 0;
    numshademaps = 0;
@@ -288,12 +297,7 @@ void SURFACE_InitMapList
 =
 =================
 */
-
-void SURFACE_FreeMapList
-   (
-   void
-   )
-
+void SURFACE_FreeMapList ( void )
    {
    SafeFree( shademapsused );
    CLI_printf( "SURFACE: Cleaning Up\n" );
@@ -306,15 +310,9 @@ void SURFACE_FreeMapList
 =
 =================
 */
-
-int SURFACE_InMapList
-   (
-   int id
-   )
-
+int SURFACE_InMapList ( int id )
    {
    int i;
-
    for( i = 0; i < numshademaps; i++ )
       {
       if ( shademapsused[ i ] == id )
@@ -330,12 +328,7 @@ int SURFACE_InMapList
 =
 =================
 */
-
-int SURFACE_AddMapToList
-   (
-   int id
-   )
-
+int SURFACE_AddMapToList ( int id )
    {
    int index;
 
@@ -392,23 +385,43 @@ void SURFACE_MungeShadeMap
 =================
 */
 
-void SURFACE_GenerateMaps
-   (
-   void
-   )
 
-   {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void SURFACE_GenerateMaps ( void ) {
    int i;
    int a;
-   int b;
-   int c;
-   int d;
-
+   int b; int c; int d;
    if ( prelitmap )
       SafeFree( prelitmap );
 
    CLI_printf( "SURFACE: Number Shade Map ID's = %ld\n", numshademaps );
    CLI_printf( "SURFACE: Total size of Pre-Interpolated table = %ld\n", numshademaps << 8 );
+
    CLI_printf( "SURFACE: Total size of all shade maps = %ld\n", shademapsize );
    CLI_printf( "SURFACE: Generating Shade Maps\n" );
    if ( !blockshading )
@@ -417,14 +430,26 @@ void SURFACE_GenerateMaps
       for( i = 0; i < numshademaps; i++ )
          {
          a = ( ( shademapsused[ i ] >> 12 ) & 0xf ) << 4;
+
+
+
+
+
          b = ( ( shademapsused[ i ] >> 8 ) & 0xf ) << 4;
          c = ( ( shademapsused[ i ] >> 4 ) & 0xf ) << 4;
          d = ( shademapsused[ i ] & 0xf ) << 4;
          SURFACE_PreCalculateBlock( prelitmap + ( i << 8 ), a, b, c, d, 16, 16 );
-         }
-      }
-   }
 
+
+
+
+
+
+
+
+
+         } }
+   }
 /*
 =================
 =
@@ -432,20 +457,14 @@ void SURFACE_GenerateMaps
 =
 =================
 */
-
-void SURFACE_Startup
-   (
-   void
-   )
-
+void SURFACE_Startup ( void )
    {
    int   length;
    byte *data;
-
    if ( surfacesystemstarted )
       return;
-
    surfacesystemstarted = 1;
+
    CLI_printf( "SURFACE: caching colormap\n" );
    length = WAD_LumpLength( WAD_GetNumForName( "COLORMAP" ) );
    data = WAD_CacheLumpName( "COLORMAP", surfacezone, 1 );
@@ -461,17 +480,14 @@ void SURFACE_Startup
 =
 =================
 */
-
-void SURFACE_Shutdown
-   (
-   void
-   )
-
+void SURFACE_Shutdown ( void )
    {
    if ( surfacesystemstarted )
       {
       surfacesystemstarted = 0;
       Z_FreeZone( surfacezone );
-      colormap = NULL;
-      }
+
+
+
+      colormap = NULL; }
    }
