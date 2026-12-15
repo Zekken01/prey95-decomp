@@ -487,13 +487,14 @@ void UpdateCamera
    )
 
    {
-   double  sp;
-   float   s;
-   vector3 z;
-   vector3 y;
-   vector3 x;
    vector3 t;
-   double  cp;
+   float   s;
+   vector3 x;
+   float   cp;
+   vector3 y;
+   float   sp;
+   vector3 z;
+   double  r;
    float   c;
 
    x = cam->xaxis;
@@ -524,7 +525,8 @@ void UpdateCamera
    cam->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( cam->pitch );
    sp = sin( cam->pitch );
-   cam->roll = atan2( -sp * s * x.x + ( cp * x.y + sp * c * x.z ), c * x.x + s * x.z );
+   r = -sp * s * x.x + cp * x.y + sp * c * x.z;
+   cam->roll = atan2( r, c * x.x + s * x.z );
 
    cam->vzero.x = DotProduct( cam->xaxis, _ZEROVEC );
    cam->vzero.y = DotProduct( cam->yaxis, _ZEROVEC );
