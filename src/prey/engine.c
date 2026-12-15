@@ -675,23 +675,23 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
 
 void CheckTransformAngles( viewer_t *viewer )
    {
-    vector3 t[ 3 ];
-   vector3 m[ 3 ];
    vector3 *forward;
-   float yaw;
-   float cr;
-   float cp;
-   float sr;
-   vector3 *right;
-   float cy;
-   float sy;
-   float roll;
-   float sp;
-   float pitch;
    float cy2;
-   float sy2;
-   float cp2;
+   float roll;
+   float sr;
+   float cr;
    float sp2;
+   vector3 *right;
+   float cp2;
+   vector3 t[ 3 ];
+   float cp;
+   vector3 m[ 3 ];
+   float sy;
+   float yaw;
+   float pitch;
+   float sp;
+   float cy;
+   float sy2;
 
    right = &viewer->right;
    forward = &viewer->forward;
@@ -699,16 +699,16 @@ void CheckTransformAngles( viewer_t *viewer )
    yaw = atan2( -forward->x, forward->z );
    cy = cos( yaw );
    sy = sin( yaw );
-   cy2 = cos( -yaw );
-   sy2 = sin( -yaw );
    pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
    cp = cos( pitch );
    sp = sin( pitch );
+   roll = atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
+   cr = cos( -roll );
+   sr = sin( -roll );
    cp2 = cos( -pitch );
    sp2 = sin( -pitch );
-   roll = -atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
-   cr = cos( roll );
-   sr = sin( roll );
+   cy2 = cos( -yaw );
+   sy2 = sin( -yaw );
 
    m[ 0 ].x = sy2 * sp2 * sr + cy2 * cr;
    m[ 0 ].y = cy2 * sr - sy2 * sp2 * cr;
