@@ -36,9 +36,31 @@ copy orig\PREY.EXE ida\PREY.EXE
 "C:\Program Files\IDA Professional 9.3\idat.exe" -A -c -S"ida\batch.py" -Lida\batch.log ida\PREY.EXE
 ```
 
+## Matching toolchain
+
+Watcom C/C++ 10.0a, extracted from the CD ISO to `..\toolchains\watcom10a\WATCOM` (runs natively on
+Windows via `BINNT`). It mangles paths with spaces, so the scripts pass 8.3 short names.
+
+```
+tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r -fp5 -oneatx -s"]   # -> build\obj\vector3.obj
+python -I tools\compare.py build\obj\vector3.obj -v             # per-function byte diff vs PREY.EXE
+tools\dis.ps1 build\obj\vector3.obj                             # WDISASM listing
+tools\sweep.ps1 src\prey\vector3.c                              # rank flag combinations
+```
+
+Current flags: `-d1 -5r -fp5 -oneatx -s`. Evidence: `-oe` inlining (CrossProduct inlines 2x2Det),
+`-fp5` gives the `and esp,-8` frames, register calling convention (`-5r`).
+`docs/asm/` has the IDA listing of every game/MACT function (`ida/dump_asm.py`).
+
+Findings so far:
+- `vector3.c` reads `errno` right after `sqrt()` (only module that does); VectorLength also has a
+  frame that `if (...)` around it produces, not solved yet.
+- Hard floats are passed on the stack, callee pops.
+
 ## Status
 
 - [x] Symbols, line table, IDA database, raw pseudocode
-- [ ] Toolchain (Watcom 10.0 for matching, or Open Watcom 2.0 for functional)
+- [x] Toolchain: Watcom 10.0a; build/compare scripts
+- [ ] `vector3.c`: 6/10 functions match (VectorLength, Normalize, Decompose, RotateVAV left)
 - [ ] Data structures (BSP/WAD formats from `loader.c` + `DEMO4.BSP`)
 - [ ] Module-by-module source reconstruction

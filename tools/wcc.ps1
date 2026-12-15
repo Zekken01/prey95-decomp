@@ -1,0 +1,29 @@
+# Compile one source file with Watcom C 10.0a.
+# usage: tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r ..."]
+# Writes build\obj\<name>.obj. Flags default to $env:PREY_CFLAGS or the project default.
+param([Parameter(Mandatory)][string]$Src, [string]$Flags)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+# Watcom 10.0a mangles argv paths with spaces, so use 8.3 names everywhere.
+function Get-Short([string]$p) { (New-Object -ComObject Scripting.FileSystemObject).GetFolder($p).ShortPath }
+$w = Join-Path (Get-Short (Join-Path $root '..\toolchains\watcom10a')) 'WATCOM'
+$env:WATCOM = $w
+$env:INCLUDE = "$w\H"
+$env:PATH = "$w\BINNT;$env:PATH"
+$default = '-d1 -5r -fp5 -oneatx -s'
+if (-not $Flags) { $Flags = $(if ($env:PREY_CFLAGS) { $env:PREY_CFLAGS } else { $default }) }
+$Flags = $Flags -split ' +'
+$srcFull = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue
+if (-not $srcFull) { $srcFull = Resolve-Path $Src }
+$srcDir = Get-Short (Split-Path $srcFull)
+$objDir = Join-Path $root 'build\obj'
+New-Item -ItemType Directory -Force $objDir | Out-Null
+$objDir = Get-Short $objDir
+$name = [IO.Path]::GetFileNameWithoutExtension($srcFull)
+Push-Location $srcDir
+try {
+    $cmd = "$w\BINNT\WCC386.EXE -zq $($Flags -join ' ') -fo=$objDir\$name.obj $name.c"
+    if ($env:PREY_VERBOSE) { Write-Host $cmd }
+    cmd /c $cmd
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+} finally { Pop-Location }
