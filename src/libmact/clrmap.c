@@ -424,15 +424,15 @@ byte CMAP_GetIntensity
    double g;
    int    b2;
    double r;
+   double bestdist;
    int    r1;
    double b;
    int    offset;
-   double dist;
    int    r2;
+   double dist;
    double shade;
    double gf;
    int    i;
-   double bestdist;
    int    b1;
    int    g2;
 
