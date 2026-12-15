@@ -240,8 +240,9 @@ void SURFACE_Create
 
    dest = Z_Malloc( mw * mh, 104, surfacezone, surface );
    *surface = dest;
+   y = 0;
    rowstep = mw << ( BLOCKSHIFT - mip );
-   for( y = 0; y < h; y += BLOCKSIZE )
+   for( ; y < h; y += BLOCKSIZE )
       {
       u = 0;
       s = shades;
