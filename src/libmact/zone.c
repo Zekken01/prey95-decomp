@@ -51,8 +51,8 @@ typedef struct  // guess (DPMI free memory info)
    unsigned Reserved[ 3 ];
    } meminfo_t;
 
-memzone_t *MemoryZone[ MAXZONES ] = { NULL };
-meminfo_t  MemInfo;
+static memzone_t *MemoryZone[ MAXZONES ] = { NULL };
+static meminfo_t  MemInfo;
 
 void Z_FreeZone( int zonenum );
 int  Z_AvailHeap( void );
@@ -335,11 +335,13 @@ void Z_Free
 
    block->user = NULL;  // mark as free
 
+   // NOTE: the volatile casts reproduce the read-modify-write 'add [mem],reg'
+   // the original binary has here; no plainer source found yet.
    other = block->prev;
    if ( !other->user )
       {
       // merge with previous free block
-      other->size += block->size;
+      ( ( volatile memblock_t * )other )->size += block->size;
       other->next = block->next;
       other->next->prev = other;
       if ( block == zone->rover )
@@ -353,7 +355,7 @@ void Z_Free
    if ( !other->user )
       {
       // merge the next free block onto the end
-      block->size += other->size;
+      ( ( volatile memblock_t * )block )->size += other->size;
       block->next = other->next;
       block->next->prev = block;
       if ( other == zone->rover )

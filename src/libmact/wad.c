@@ -456,11 +456,11 @@ int WAD_GetLumpNumsOfType
    )
 
    {
-   int         i;
-   lumpinfo_t *lump_p;
-   int        *ptr;
-   lumpinfo_t *endlump;
    int         count;
+   int         i;
+   int        *ptr;
+   lumpinfo_t *lump_p;
+   lumpinfo_t *endlump;
 
    count = WAD_CountType( type );
 
@@ -569,27 +569,6 @@ void WAD_WriteLump
 /*
 ====================
 =
-= WAD_CacheLumpName
-=
-====================
-*/
-
-void *WAD_CacheLumpNum( int lump, int zonenum, int tag );
-
-void *WAD_CacheLumpName
-   (
-   char *name,
-   int zonenum,
-   int tag
-   )
-
-   {
-   return( WAD_CacheLumpNum( WAD_GetNumForName( name ), zonenum, tag ) );
-   }
-
-/*
-====================
-=
 = WAD_CacheLumpNum
 =
 ====================
@@ -629,6 +608,25 @@ void *WAD_CacheLumpNum
 /*
 ====================
 =
+= WAD_CacheLumpName
+=
+====================
+*/
+
+void *WAD_CacheLumpName
+   (
+   char *name,
+   int zonenum,
+   int tag
+   )
+
+   {
+   return( WAD_CacheLumpNum( WAD_GetNumForName( name ), zonenum, tag ) );
+   }
+
+/*
+====================
+=
 = WAD_CacheLumpDec
 =
 ====================
@@ -648,7 +646,7 @@ void *WAD_CacheLumpDec
 
    strcpy( lumpname, name );
    sprintf( numstr, "%ld", num );
-   if ( strlen( lumpname ) + strlen( numstr ) > 8 )
+   if ( strlen( numstr ) + strlen( lumpname ) > 8 )
       {
       Error( "WAD_CacheLumpDec : Combined length of '%s' and '%s' > %d.\n",
          lumpname, numstr, 8 );
@@ -680,7 +678,7 @@ void *WAD_CacheLumpHex
 
    strcpy( lumpname, name );
    sprintf( numstr, "%lx", num );
-   if ( strlen( lumpname ) + strlen( numstr ) > 8 )
+   if ( strlen( numstr ) + strlen( lumpname ) > 8 )
       {
       Error( "WAD_CacheLumpHex : Combined length of '%s' and '%s' > %d.\n",
          lumpname, numstr, 8 );
@@ -722,7 +720,7 @@ void WAD_ShootWAD
    )
 
    {
-   char         name[ 1024 ];
+   char         name[ 1025 ];
    char         ext[ 20 ];
    wadheader_t *wad;
    byte        *buffer;
@@ -763,7 +761,7 @@ void WAD_OpenWadFile
    )
 
    {
-   char name[ 1024 ];
+   char name[ 1025 ];
    char ext[ 20 ];
    int  i;
 
@@ -867,9 +865,11 @@ void WAD_WriteWadLump
       memset( buf, 0, sizeof( buf ) );
       buf[ 8 ] = 0;
       strncpy( buf, name, 8 );
-      for( i = 7; ( i >= 0 ) && ( buf[ i ] == 0 ); i-- )
+      i = 7;
+      while( ( i >= 0 ) && ( buf[ i ] == 0 ) )
          {
          buf[ i ] = ' ';
+         i--;
          }
       printf( "%4ld %s %6ld %s\n", table_p - table, buf, table_p->size,
          lumptypenames[ table_p->type ] );
