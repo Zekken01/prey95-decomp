@@ -6,119 +6,10 @@
 #include <string.h>
 #include <stdarg.h>
 
-typedef long int32;
-typedef int32 boolean;
-
-#define true  1
-#define false 0
-
-#define MAXSCRIPTFILES 20
-#define MAXSTRINGLENGTH 80   // guess
-
-#define SCRIPTSECTIONSTART ('[')
-#define SCRIPTSECTIONEND   (']')
-#define SCRIPTENTRYSEPARATOR ('=')
-#define SCRIPTCOMMENTSTART (';')
-#define SCRIPTEOL ('\n')
-#define SCRIPTSTRINGSEPARATOR ('"')
-#define SCRIPTDEFAULTVALUE ('~')
-#define SCRIPTHEXFIRST ('0')
-#define SCRIPTHEXSECOND ('x')
-
-enum
-   {
-   linetype_comment,
-   linetype_section,
-   linetype_entry
-   };
-
-typedef struct scriptline
-   {
-   int32 type;
-   void * ptr;
-   struct scriptline *nextline;
-   struct scriptline *prevline;
-   } ScriptLineType;
-
-typedef struct scriptentry
-   {
-   char * name;
-   char * value;
-   struct scriptentry *nextentry;
-   struct scriptentry *preventry;
-   } ScriptEntryType;
-
-typedef struct scriptsection
-   {
-   char * name;
-   ScriptEntryType *entries;
-   ScriptLineType *lastline;
-   struct scriptsection *nextsection;
-   struct scriptsection *prevsection;
-   } ScriptSectionType;
-
-typedef struct
-   {
-   ScriptSectionType * apScript;
-   ScriptSectionType * lastsection;
-   ScriptLineType    * scriptlines;
-   char scriptfilename[128];
-   } script;
-
-#define NewNode(type) ((type *)SafeMalloc(sizeof(type)))
-
-#define LL_CreateNewLinkedList(rootnode,type,next,prev) \
-   {                                          \
-   (rootnode) = NewNode(type);                \
-   (rootnode)->prev = (rootnode);             \
-   (rootnode)->next = (rootnode);             \
-   }
-
-#define LL_AddNode(rootnode, newnode, next, prev) \
-   {                                              \
-   (newnode)->next = (rootnode);                  \
-   (newnode)->prev = (rootnode)->prev;            \
-   (rootnode)->prev->next = (newnode);            \
-   (rootnode)->prev = (newnode);                  \
-   }
-
-#define LL_RemoveNode(node,next,prev) \
-   {                                  \
-   (node)->prev->next = (node)->next; \
-   (node)->next->prev = (node)->prev; \
-   (node)->next = (node);             \
-   (node)->prev = (node);             \
-   }
-
-#define LL_New      LL_CreateNewLinkedList
-#define LL_Add      LL_AddNode
-#define LL_Remove   LL_RemoveNode
-
-// util_lib / file_lib / tokenlib
-void   Error (char *error, ...);
-void * SafeMalloc (int32 size);
-void   SafeFree (void * ptr);
-boolean SafeFileExists (char * filename);
-int32  LoadFile (char * filename, void **bufferptr);
-int32  SafeOpenWrite (char * filename, int32 filetype);
-void   SafeWrite (int32 handle, void * buffer, int32 count);
-void   SafeClose (int32 handle);
-
-int32  TOKEN_Parse (char * data, int32 length, char * name);
-void   TOKEN_Reset (int32 tokenhandle);
-boolean TOKEN_CommentAvailable (int32 tokenhandle, boolean crossline);
-void   TOKEN_GetRaw (int32 tokenhandle);
-void   TOKEN_Free (int32 tokenhandle);
-extern char token[];
-
-#define filetype_text 1   // guess
+#include "scriplib.h"
 
 static boolean scriptlibrarycalled = false;
 static script * scriptfiles[MAXSCRIPTFILES];
-
-#define SC(s) (scriptfiles[s])
-
-void SCRIPT_DecodeToken ( int32 scripthandle, char * str );
 
 /*
 ==============
@@ -127,6 +18,26 @@ void SCRIPT_DecodeToken ( int32 scripthandle, char * str );
 =
 ==============
 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int32 SCRIPT_New( void )
    {
@@ -137,7 +48,6 @@ int32 SCRIPT_New( void )
       scriptlibrarycalled = true;
       memset( scriptfiles, 0, sizeof(scriptfiles) );
       }
-
    for (i=0;i<MAXSCRIPTFILES;i++)
       {
       if (SC(i) == NULL)
@@ -157,7 +67,6 @@ int32 SCRIPT_New( void )
 =
 ==============
 */
-
 void SCRIPT_Delete( int32 scripthandle )
    {
    if (SC(scripthandle) != NULL)
@@ -174,14 +83,24 @@ void SCRIPT_Delete( int32 scripthandle )
 =
 ==============
 */
-
 int32 SCRIPT_Init( char * name )
    {
    int32 h;
 
    h = SCRIPT_New();
 
+
+
+
+
+
    LL_New( SC(h)->apScript, ScriptSectionType, nextsection, prevsection );
+
+
+
+
+
+
    LL_New( SC(h)->scriptlines, ScriptLineType, nextline, prevline );
    SC(h)->lastsection = NULL;
    strcpy( SC(h)->scriptfilename, name );
@@ -196,14 +115,15 @@ int32 SCRIPT_Init( char * name )
 =
 ==============
 */
-
 void SCRIPT_FreeSection( ScriptSectionType * section )
    {
    ScriptEntryType *e, *tmp;
 
+
    e = section->entries->nextentry;
    while (e != section->entries)
       {
+
       tmp = e;
       e = e->nextentry;
       SafeFree( tmp->name );
@@ -223,13 +143,15 @@ void SCRIPT_FreeSection( ScriptSectionType * section )
 =
 ==============
 */
-
 void SCRIPT_Free( int32 scripthandle )
    {
    ScriptSectionType *s, *tmps;
    ScriptLineType *l, *tmpl;
 
+
+
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_Free not a valid scripthandle\n" );
 
    s = SC(scripthandle)->apScript->nextsection;
@@ -243,6 +165,7 @@ void SCRIPT_Free( int32 scripthandle )
       }
 
    l = SC(scripthandle)->scriptlines->nextline;
+
    while (l != SC(scripthandle)->scriptlines)
       {
       tmpl = l;
@@ -252,9 +175,9 @@ void SCRIPT_Free( int32 scripthandle )
       LL_Remove( tmpl, nextline, prevline );
       SafeFree( tmpl );
       }
+
    SafeFree( SC(scripthandle)->scriptlines );
    SafeFree( SC(scripthandle)->apScript );
-
    SCRIPT_Delete( scripthandle );
    }
 
@@ -278,6 +201,7 @@ int32 SCRIPT_Parse ( char *data, int32 length, char * name )
    TOKEN_Reset( tokenhandle );
    while (!done)
       {
+
       if (!TOKEN_CommentAvailable( tokenhandle, true ))
          {
          done = true;
@@ -300,6 +224,7 @@ int32 SCRIPT_Parse ( char *data, int32 length, char * name )
 ==============
 */
 
+
 int32 SCRIPT_Load ( char * filename )
    {
    int32 size;
@@ -316,7 +241,6 @@ int32 SCRIPT_Load ( char * filename )
       {
       handle = SCRIPT_Init( filename );
       }
-
    return handle;
    }
 
@@ -327,10 +251,12 @@ int32 SCRIPT_Load ( char * filename )
 =
 ==============
 */
-
 void SafeWriteString (int32 handle, char * string)
    {
+
+
    SafeWrite( handle, string, strlen( string ) );
+
    }
 
 /*
@@ -389,9 +315,26 @@ void SCRIPT_Save (int32 scripthandle, char * filename)
 ==============
 */
 
+
+
+
+
+
+
+
+
+
+
+
+
 ScriptLineType * SCRIPT_AddLine ( ScriptLineType * root, int32 type, void * ptr )
    {
    ScriptLineType *tmp;
+
+
+
+
+
 
    tmp = SafeMalloc( sizeof(ScriptLineType) );
    tmp->type = type;
@@ -407,21 +350,33 @@ ScriptLineType * SCRIPT_AddLine ( ScriptLineType * root, int32 type, void * ptr 
 =
 ==============
 */
-
 ScriptSectionType * SCRIPT_SectionExists ( int32 scripthandle, char * sectionname )
    {
    ScriptSectionType *s;
 
+
+
+
+
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_SectionExists not a valid scripthandle\n" );
 
+
    s = SC(scripthandle)->apScript->nextsection;
+
    while (s != SC(scripthandle)->apScript)
       {
       if (!strcmpi( sectionname, s->name ))
+
          return s;
       s = s->nextsection;
       }
+
+
+
+
+
    return NULL;
    }
 
@@ -432,26 +387,45 @@ ScriptSectionType * SCRIPT_SectionExists ( int32 scripthandle, char * sectionnam
 =
 ==============
 */
-
 ScriptSectionType * SCRIPT_PutSection ( int32 scripthandle, char * sectionname )
    {
    ScriptSectionType *s;
    int32 length;
-
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_AddSection not a valid scripthandle\n" );
 
    if (SCRIPT_SectionExists( scripthandle, sectionname ) == NULL)
       {
+
+
       s = SafeMalloc( sizeof(ScriptSectionType) );
+
+
+
+
+
+
       LL_Add( SC(scripthandle)->apScript, s, nextsection, prevsection );
       length = strlen( sectionname ) + 1;
       s->name = SafeMalloc( length );
       memcpy( s->name, sectionname, length );
       s->lastline = SCRIPT_AddLine( SC(scripthandle)->scriptlines, linetype_section, s );
+
+
+
+
+
+
+
+
+
+
+
       LL_New( s->entries, ScriptEntryType, nextentry, preventry );
       }
    return( SC(scripthandle)->lastsection = SCRIPT_SectionExists( scripthandle, sectionname ) );
+
    }
 
 /*
@@ -466,13 +440,24 @@ ScriptEntryType * SCRIPT_EntryExists ( ScriptSectionType * section, char * entry
    {
    ScriptEntryType *e;
 
+
+
+
+
    for (e = section->entries->nextentry;
         e != section->entries;
         e = e->nextentry)
       {
       if (!strcmpi( entryname, e->name ))
+
          return e;
+
+
+
       }
+
+
+
    return NULL;
    }
 
@@ -483,7 +468,6 @@ ScriptEntryType * SCRIPT_EntryExists ( ScriptSectionType * section, char * entry
 =
 ==============
 */
-
 void SCRIPT_PutRaw
    (
    int32 scripthandle,
@@ -497,8 +481,11 @@ void SCRIPT_PutRaw
    boolean exists;
    int32 length;
 
+
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_AddEntry not a valid scripthandle\n" );
+
 
    s = SCRIPT_SectionExists( scripthandle, sectionname );
    if (s == NULL)
@@ -526,14 +513,20 @@ void SCRIPT_PutRaw
       e->name = SafeMalloc( length );
       memcpy( e->name, entryname, length );
       }
+
    if (e->value != NULL)
       SafeFree( e->value );
+
    length = strlen( raw ) + 1;
    e->value = SafeMalloc( length );
    memcpy( e->value, raw, length );
 
    if (!exists)
+
       s->lastline = SCRIPT_AddLine( s->lastline->nextline, linetype_entry, e );
+
+
+
    }
 
 /*
@@ -544,17 +537,14 @@ void SCRIPT_PutRaw
 ==============
 */
 
-void SCRIPT_DecodeToken ( int32 scripthandle, char * str )
-   {
-   char *ptr;
-   char *start;
-   char *value;
-   char *comment;
-   int32 length;
-   ScriptLineType *line;
 
+
+void SCRIPT_DecodeToken ( int32 scripthandle, char * str ) {
+   char *ptr; char *start; char *value; char *comment; int32 length; ScriptLineType *line;
    if (*str == SCRIPTSECTIONSTART)
       {
+
+
       ptr = str+1;
       start = ptr;
       while (*ptr != SCRIPTSECTIONEND)
@@ -562,6 +552,12 @@ void SCRIPT_DecodeToken ( int32 scripthandle, char * str )
          if (*ptr == 0)
             Error( "No matching bracket found for section %s in file %s\n",
                    start, SC(scripthandle)->scriptfilename );
+
+
+
+
+
+
          ptr++;
          }
       *ptr = 0;
@@ -569,6 +565,11 @@ void SCRIPT_DecodeToken ( int32 scripthandle, char * str )
       }
    else if (*str == SCRIPTCOMMENTSTART)
       {
+
+
+
+
+
       ptr = str+1;
       start = ptr;
       while (*ptr >= ' ')
@@ -582,37 +583,67 @@ void SCRIPT_DecodeToken ( int32 scripthandle, char * str )
          {
          line = SCRIPT_AddLine( SC(scripthandle)->lastsection->lastline->nextline,
                                 linetype_comment, comment );
+
+
+
+
          SC(scripthandle)->lastsection->lastline = line;
          }
       }
    else
       {
+
+
+
       start = str;
+
       while ((*str > ' ') && (*str != SCRIPTENTRYSEPARATOR))
+
          str++;
+
       if (*str == SCRIPTENTRYSEPARATOR)
          {
          *str = 0;
          while (*str <= ' ')
+
             str++;
          }
       else
          {
+
          *str = 0;
          for (str++; *str <= ' '; str++)
             ;
+
+
+
          if (*str != SCRIPTENTRYSEPARATOR)
+
             Error( "No entry separator found for %s in %s\n",
                    SC(scripthandle)->lastsection->name, SC(scripthandle)->scriptfilename );
+
+
+
+
+
          for (str++; *str <= ' '; str++)
             ;
          }
+
+
+
       value = str;
       while (*str >= ' ')
          str++;
       *str = 0;
       SCRIPT_PutRaw( scripthandle, SC(scripthandle)->lastsection->name, start, value );
       }
+
+
+
+
+
+
    }
 
 /*
@@ -623,21 +654,26 @@ void SCRIPT_DecodeToken ( int32 scripthandle, char * str )
 ==============
 */
 
+
 int32 SCRIPT_NumberSections( int32 scripthandle )
    {
    ScriptSectionType *s;
    int32 numsections;
 
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_NumberSections not a valid scripthandle\n" );
 
    s = SC(scripthandle)->apScript->nextsection;
    numsections = 0;
+
    while (s != SC(scripthandle)->apScript)
       {
       numsections++;
       s = s->nextsection;
       }
+
+
    return numsections;   }
 
 /*
@@ -652,20 +688,28 @@ char * SCRIPT_Section( int32 scripthandle, int32 which )
    {
    ScriptSectionType *s;
    int32 i;
-
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_Section not a valid scripthandle\n" );
+
 
    s = SC(scripthandle)->apScript->nextsection;
    i = 0;
+
    while ((s != SC(scripthandle)->apScript) && (i != which))
       {
+
+
+
+
       i++;
       s = s->nextsection;
       }
    if (s == SC(scripthandle)->apScript)
+
       Error( "There are only %ld sections, section %ld could not be found\n",
              SCRIPT_NumberSections( scripthandle ), which );
+
    return s->name;
    }
 
@@ -684,6 +728,7 @@ int32 SCRIPT_NumberEntries( int32 scripthandle, char * sectionname )
    int32 numentries;
 
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_NumberEntries not a valid scripthandle\n" );
 
    numentries = 0;
@@ -691,9 +736,15 @@ int32 SCRIPT_NumberEntries( int32 scripthandle, char * sectionname )
    if (s != NULL)
       {
       for (e = s->entries->nextentry; e != s->entries; e = e->nextentry, numentries++)
+
+
+
+
          ;
       }
    return numentries;
+
+
    }
 
 /*
@@ -711,19 +762,28 @@ char * SCRIPT_Entry( int32 scripthandle, char * sectionname, int32 which )
    int32 i;
 
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_Entry not a valid scripthandle\n" );
 
    i = 0;
    s = SCRIPT_SectionExists( scripthandle, sectionname );
    e = s->entries->nextentry;
+
+
+
    while ((e != s->entries) && (i != which))
       {
-      e = e->nextentry;
-      i++;
+
+
+
+      e = e->nextentry; i++;
       }
    if (e == s->entries)
+
       Error( "There are only %ld entries in section %s, entry %ld could not be found\n",
              SCRIPT_NumberEntries( scripthandle, sectionname ), sectionname, which );
+
+
    return e->name;
    }
 
@@ -742,17 +802,22 @@ char * SCRIPT_GetRaw( int32 scripthandle, char * sectionname, char * entryname )
    char *raw;
 
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_GetRaw not a valid scripthandle\n" );
 
-   s = SCRIPT_SectionExists( scripthandle, sectionname );
-   raw = NULL;
+
+
+
+   s = SCRIPT_SectionExists( scripthandle, sectionname ); raw = NULL;
    if (s != NULL)
       {
       e = SCRIPT_EntryExists( s, entryname );
       if (e != NULL)
+
          raw = e->value;
       }
    return raw;
+
    }
 
 /*
@@ -762,37 +827,40 @@ char * SCRIPT_GetRaw( int32 scripthandle, char * sectionname, char * entryname )
 =
 ==============
 */
-
-void SCRIPT_GetString
-   (
-   int32 scripthandle,
-   char * sectionname,
-   char * entryname,
-   char * dest
-   )
+void SCRIPT_GetString ( int32 scripthandle, char * sectionname, char * entryname, char * dest )
    {
    char *raw;
    char *ptr;
    char *start;
 
+
+
+
+
    raw = SCRIPT_GetRaw( scripthandle, sectionname, entryname );
    if (raw == NULL)
       return;
 
+
    ptr = raw;
    if (*ptr != SCRIPTSTRINGSEPARATOR)
+
       Error( "SCRIPT_GetString: no %c found\n", SCRIPTSTRINGSEPARATOR );
+
    ptr++;
    start = ptr;
    while (*ptr != SCRIPTSTRINGSEPARATOR)
       {
       ptr++;
       if ((ptr - start) > MAXSTRINGLENGTH)
+
          Error( "SCRIPT_GetString: no %c found at end of string %s",
                 SCRIPTSTRINGSEPARATOR, start );
+
       }
    memcpy( dest, start, ptr - start );
    dest[ptr - start] = 0;
+
    }
 
 /*
@@ -802,57 +870,65 @@ void SCRIPT_GetString
 =
 ==============
 */
-
-void SCRIPT_GetDoubleString
-   (
-   int32 scripthandle,
-   char * sectionname,
-   char * entryname,
-   char * dest1,
-   char * dest2
-   )
+void SCRIPT_GetDoubleString ( int32 scripthandle, char * sectionname, char * entryname, char * dest1, char * dest2 )
    {
    char *start;
    char *raw;
    char *ptr;
 
+
+
+
+
+
    raw = SCRIPT_GetRaw( scripthandle, sectionname, entryname );
    if (raw == NULL)
       return;
 
+
    ptr = raw;
    if (*ptr != SCRIPTSTRINGSEPARATOR)
+
       Error( "SCRIPT_GetDoubleString: no %c found\n", SCRIPTSTRINGSEPARATOR );
+
    ptr++;
    start = ptr;
    while (*ptr != SCRIPTSTRINGSEPARATOR)
       {
       ptr++;
       if ((ptr - start) > MAXSTRINGLENGTH)
+
          Error( "SCRIPT_GetDoubleString: no %c found at end of string %s",
                 SCRIPTSTRINGSEPARATOR, start );
+
       }
    memcpy( dest1, start, ptr - start );
    dest1[ptr - start] = 0;
    ptr++;
+
    while (*ptr != SCRIPTSTRINGSEPARATOR)
       {
       ptr++;
       if ((ptr - start) > MAXSTRINGLENGTH)
+
          Error( "SCRIPT_GetDoubleString: no %c found at start of string2 %s",
                 SCRIPTSTRINGSEPARATOR, start );
       }
+
    ptr++;
    start = ptr;
    while (*ptr != SCRIPTSTRINGSEPARATOR)
       {
       ptr++;
       if ((ptr - start) > MAXSTRINGLENGTH)
+
          Error( "SCRIPT_GetDoubleString: no %c found at end of string2 %s",
                 SCRIPTSTRINGSEPARATOR, start );
+
       }
    memcpy( dest2, start, ptr - start );
    dest2[ptr - start] = 0;
+
    }
 
 /*
@@ -862,7 +938,6 @@ void SCRIPT_GetDoubleString
 =
 ==============
 */
-
 boolean SCRIPT_GetNumber
    (
    int32 scripthandle,
@@ -874,15 +949,25 @@ boolean SCRIPT_GetNumber
    char *raw;
 
    raw = SCRIPT_GetRaw( scripthandle, sectionname, entryname );
+
    if (raw != NULL)
       {
       if (raw[0] == SCRIPTDEFAULTVALUE)
+
          return true;
+
       if ((raw[0] == SCRIPTHEXFIRST) && (raw[1] == SCRIPTHEXSECOND))
+
+
+
+
          sscanf( raw+2, "%lx", number );
+
       else
+
          sscanf( raw, "%ld", number );
       }
+
    return false;
    }
 
@@ -905,11 +990,14 @@ void SCRIPT_GetDouble
    char *raw;
 
    raw = SCRIPT_GetRaw( scripthandle, sectionname, entryname );
+
    if (raw != NULL)
       {
       if (raw[0] != SCRIPTDEFAULTVALUE)
+
          sscanf( raw, "%lf", number );
       }
+
    }
 
 /*
@@ -920,12 +1008,16 @@ void SCRIPT_GetDouble
 ==============
 */
 
+
 void SCRIPT_PutComment( int32 scripthandle, char * sectionname, char * comment )
    {
    ScriptSectionType *s;
    char *str;
 
+
+
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_ not a valid scripthandle\n" );
 
    s = SCRIPT_SectionExists( scripthandle, sectionname );
@@ -934,9 +1026,13 @@ void SCRIPT_PutComment( int32 scripthandle, char * sectionname, char * comment )
       SCRIPT_PutSection( scripthandle, sectionname );
       s = SCRIPT_SectionExists( scripthandle, sectionname );
       }
+
    str = SafeMalloc( strlen( comment ) + 1 );
+
    strcpy( str, comment );
    s->lastline = SCRIPT_AddLine( s->lastline->nextline, linetype_comment, str );
+
+
    }
 
 /*
@@ -946,7 +1042,6 @@ void SCRIPT_PutComment( int32 scripthandle, char * sectionname, char * comment )
 =
 ==============
 */
-
 void SCRIPT_PutEOL( int32 scripthandle, char * sectionname )
    {
    SCRIPT_PutComment( scripthandle, sectionname, " " );
@@ -959,7 +1054,6 @@ void SCRIPT_PutEOL( int32 scripthandle, char * sectionname )
 =
 ==============
 */
-
 void SCRIPT_PutMultiComment
    (
    int32 scripthandle,
@@ -974,6 +1068,7 @@ void SCRIPT_PutMultiComment
    va_start( argptr, comment );
    vsprintf( buf, comment, argptr );
    va_end( argptr );
+
    SCRIPT_PutComment( scripthandle, sectionname, buf );
    }
 
@@ -984,6 +1079,35 @@ void SCRIPT_PutMultiComment
 =
 ==============
 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void SCRIPT_PutString
    (
@@ -1006,7 +1130,6 @@ void SCRIPT_PutString
 =
 ==============
 */
-
 void SCRIPT_PutDoubleString
    (
    int32 scripthandle,
@@ -1031,7 +1154,6 @@ void SCRIPT_PutDoubleString
 =
 ==============
 */
-
 void SCRIPT_PutNumber
    (
    int32 scripthandle,
@@ -1045,11 +1167,19 @@ void SCRIPT_PutNumber
    char raw[80];
 
    if (defaultvalue)
+
       sprintf( raw, "%c", SCRIPTDEFAULTVALUE );
+
    else if (hexadecimal)
+
+
+
       sprintf( raw, "%c%c%lx", SCRIPTHEXFIRST, SCRIPTHEXSECOND, number );
+
    else
+
       sprintf( raw, "%ld", number );
+
 
    SCRIPT_PutRaw( scripthandle, sectionname, entryname, raw );
    }
@@ -1074,8 +1204,11 @@ void SCRIPT_PutDouble
    char raw[80];
 
    if (defaultvalue)
+
       sprintf( raw, "%c", SCRIPTDEFAULTVALUE );
+
    else
+
       sprintf( raw, "%f", number );
 
    SCRIPT_PutRaw( scripthandle, sectionname, entryname, raw );
