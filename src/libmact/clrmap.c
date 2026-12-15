@@ -276,7 +276,7 @@ void CMAP_CalculateColorMap
    for ( i = 0; i < numshades; i++ )
       {
       pal = &palette[ start * 3 ];
-      for ( j = start; j <= end; j++ )
+      for ( j = start; j <= end; j++, pal += 3, colormap++ )
          {
          color.r = pal[ 0 ] / 256.0;
          color.g = pal[ 1 ] / 256.0;
@@ -293,8 +293,8 @@ void CMAP_CalculateColorMap
          color.g += dg * ( numshades - level ) / ( numshades - 1 );
          color.b += db * ( numshades - level ) / ( numshades - 1 );
 
-         *colormap++ = CMAP_GetBestColor( &color, palette, palstart, palend );
-         pal += 3;
+         *colormap = CMAP_GetBestColor( &color, palette, palstart, palend );
+
          }
       level += step;
       }

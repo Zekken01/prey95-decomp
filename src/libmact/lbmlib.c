@@ -166,9 +166,8 @@ void MungeBitPlanes
    bit = 8;
    for ( x = 0; x < width; x++ )
       {
-      p = 0;
       color = 0;
-      for ( ; p < nplanes; p++ )
+      for ( p = 0; p < nplanes; p++ )
          {
          color |= bitplanes[ p ][ offset ] << p;
          }
