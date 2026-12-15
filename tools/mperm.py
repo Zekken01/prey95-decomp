@@ -1391,10 +1391,25 @@ def m_cond_zero(f, ctx, rng):
     return None
 
 
+def m_register(f, ctx, rng):
+    """Toggle the register storage class on a local."""
+    ds = [n for n, _, _ in walk(f.body) if isinstance(n, c_ast.Decl) and n.name not in ctx.addr
+          and not isinstance(n.type, (c_ast.ArrayDecl, c_ast.FuncDecl)) and 'static' not in n.storage]
+    if not ds:
+        return None
+    d = rng.choice(ds)
+    if 'register' in d.storage:
+        d.storage = [x for x in d.storage if x != 'register']
+        return 'unregister %s' % d.name
+    d.storage = ['register'] + list(d.storage)
+    return 'register %s' % d.name
+
+
 MUTATIONS = [
     (m_swap_stmts, 3), (m_decl_order, 3), (m_decl_merge, 1), (m_flip_cmp, 2), (m_commute, 2),
     (m_assoc, 1), (m_temp_intro, 3), (m_temp_inline, 2), (m_loops, 2), (m_incr, 1), (m_cast, 2),
     (m_int_long, 1), (m_ptr_index, 1), (m_continue, 1), (m_chain, 1), (m_if_swap, 1), (m_cond_zero, 1),
+    (m_register, 1),
 ]
 
 
