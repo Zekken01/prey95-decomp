@@ -351,31 +351,31 @@ int SURFACE_AddMapToList ( int id )
 =================
 */
 
-void SURFACE_MungeShadeMap
-   (
-   byte *src,
-   int width,
-   int height,
-   byte *dest
-   )
+void SURFACE_MungeShadeMap(byte *src, int width, int height, byte *dest)
+{
+  int t32, t13, t28, j;
+  long t8;
+  int i;
+  t32 = (long) 0;
+  for (j = (long) ((int) ((long) t32)); (height - 1) > j; j += (long) t28)
+  {
+    i = 0;
+    while (i < (width - 1))
+    {
+      if (blockshading)
+        *(dest++) = ((((unsigned) (src + (j * width))[i]) + ((src + ((1 + j) * width))[i] + (i + (src + ((j + 1) * width)))[1])) + (*(1 + (((j * width) + src) + i)))) >> 5;
+      else
+        *(dest++) = SURFACE_AddMapToList((((((*(1 + (((j * width) + src) + i))) >> 4) << 8) + (((((j + 1) * width) + src) + i)[1] >> 4)) + (((((j + 1) * width) + src)[i] >> 4) << 4)) + (((src + (j * width))[i] >> 4) << 12));
+      t13 = ((long) i) + 1;
+      i = t13;
+    }
 
-   {
-   int  j;
-   int  i;
+    t28 = 1;
+  }
 
-   for( j = 0; j < height - 1; j++ )
-      {
-      for( i = 0; i < width - 1; i++ )
-         {
-         if ( blockshading )
-            *dest++ = ( ( unsigned )( src + j * width + i )[ 0 ] + ( src + j * width + i )[ 1 ] + ( src + ( j + 1 ) * width + i )[ 0 ] + ( src + ( j + 1 ) * width + i )[ 1 ] ) >> 5;
-         else
-            *dest++ = SURFACE_AddMapToList( ( ( ( src + j * width + i )[ 0 ] >> 4 ) << 12 ) + ( ( ( src + j * width + i )[ 1 ] >> 4 ) << 8 ) + ( ( ( src + ( j + 1 ) * width + i )[ 0 ] >> 4 ) << 4 ) + ( ( src + ( j + 1 ) * width + i )[ 1 ] >> 4 ) );
-
-         }
-      }
-   shademapsize += ( width - 1 ) * ( height - 1 );
-   }
+  t8 = width - ((long) 1);
+  shademapsize += (height - 1) * t8;
+}
 
 /*
 =================

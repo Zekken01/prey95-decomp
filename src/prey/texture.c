@@ -50,88 +50,88 @@ byte  *_shademap;
 static int unused1;                       // guess: unnamed 4-byte hole in the exe BSS
 byte  *_texture;
 
-void TexturePrep( polygon_t *p, view_t *view )
-   {
-   vector3 u;
-   float f;
-   vector3 normal;
-   float e;
-   vector3 d;
-   vector3 v;
-   float b;
-   float g;
-   float h;
-   float a;
-   float c;
-   vector3 o;
+void TexturePrep(polygon_t *p, view_t *view)
+{
+  vector3 u;
+  float f;
+  vector3 normal;
+  float e;
+  vector3 d;
+  float b;
+  float g;
+  vector3 v;
+  float h;
+  float a;
+  float c;
+  vector3 o;
+  if (_miplevel < 0)
+    _miplevel = 0;
+  _texture = ((byte *) p->texture) + p->texture->mipoffsets[_miplevel];
+  _leftshift = 6 - _miplevel;
+  _rightshift = _miplevel + 16;
+  _maxu = 63 >> _miplevel;
+  _maxv = 63 >> _miplevel;
+  RASTER_srcptr = _texture;
+  RASTER_vlookup = p->vlookup;
+  RASTER_colormap = (byte *) colormap;
+  RASTER_shademap = _shademap;
+  RASTER_vshift = _leftshift;
+  RASTER_shadeshift = 4 - _miplevel;
+  RASTER_fracshift = _rightshift;
+  RASTER_vand = _maxv;
+  RASTER_uand = _maxv;
+  RASTER_DrawBlockPrep();
+  _vnodes = ((_currpoly->lightheight - 2) << 20) + 1;
+  _unodes = 1 + ((_currpoly->lightwidth - 2) << 20);
+  d.x = p->origin.x - view->origin.x;
+  d.y = p->origin.y - view->origin.y;
+  d.z = p->origin.z - view->origin.z;
+  o.x = ((view->matrix[0][0] * d.x) + (view->matrix[0][1] * d.y)) + (d.z * view->matrix[0][2]);
+  o.y = ((d.x * view->matrix[1][0]) + (view->matrix[1][1] * d.y)) + (view->matrix[1][2] * d.z);
+  o.z = ((view->matrix[2][0] * d.x) + (view->matrix[2][1] * d.y)) + (d.z * view->matrix[2][2]);
+  u.x = ((view->matrix[0][0] * p->uvec.x) + (view->matrix[0][1] * p->uvec.y)) + (view->matrix[0][2] * p->uvec.z);
+  u.y = ((view->matrix[1][0] * p->uvec.x) + (view->matrix[1][1] * p->uvec.y)) + (view->matrix[1][2] * p->uvec.z);
+  u.z = ((view->matrix[2][0] * p->uvec.x) + (view->matrix[2][1] * p->uvec.y)) + (view->matrix[2][2] * p->uvec.z);
+  v.x = ((view->matrix[0][0] * p->vvec.x) + (view->matrix[0][1] * p->vvec.y)) + (view->matrix[0][2] * p->vvec.z);
+  v.y = ((view->matrix[1][0] * p->vvec.x) + (view->matrix[1][1] * p->vvec.y)) + (view->matrix[1][2] * p->vvec.z);
+  v.z = ((view->matrix[2][0] * p->vvec.x) + (view->matrix[2][1] * p->vvec.y)) + (view->matrix[2][2] * p->vvec.z);
+  VECTOR3_CrossProduct(&normal, &u, &v);
+  c = (normal.z * view->dist) * 65536;
+  a = (o.z * v.y) - (o.y * v.z);
+  b = (o.x * v.z) - (v.x * o.z);
+  e = (((o.y * v.x) - (o.x * v.y)) * view->dist) * 65536;
+  f = (o.y * u.z) - (o.z * u.y);
+  g = (o.z * u.x) - (o.x * u.z);
+  h = (((o.x * u.y) - (o.y * u.x)) * view->dist) * 65536;
+  dwdx = normal.x;
+  dwdy = normal.y;
+  _fixed_dwdx = dwdx * 16777216;
+  dudx = a * 65536;
+  dudy = b * 65536;
+  dudc = e * 65536;
+  dvdx = f * 65536;
+  dvdy = 65536 * g;
+  dvdc = h * 65536;
+  dwdc = c - ((dwdx * _xoff) + (dwdy * _yoff));
+  dudc -= (dudy * _yoff) + (_xoff * dudx);
+  dvdc -= (dvdx * _xoff) + (dvdy * _yoff);
+  ustep = dudx * 524288;
+  vstep = dvdx * 524288;
+  wstep = dwdx * 524288;
+}
 
-   if ( _miplevel < 0 )
-      _miplevel = 0;
-   _texture = ( byte * )p->texture + p->texture->mipoffsets[ _miplevel ];
-   _leftshift = 6 - _miplevel;
-   _rightshift = _miplevel + 16;
-   _maxu = 63 >> _miplevel;
-   _maxv = 63 >> _miplevel;
 
-   RASTER_srcptr = _texture;
-   RASTER_vlookup = p->vlookup;
-   RASTER_colormap = ( byte * )colormap;
-   RASTER_shademap = _shademap;
-   RASTER_vshift = _leftshift;
-   RASTER_shadeshift = 4 - _miplevel;
-   RASTER_fracshift = _rightshift;
-   RASTER_vand = _maxv;
-   RASTER_uand = _maxv;
-   RASTER_DrawBlockPrep();
-   _vnodes = ( ( _currpoly->lightheight - 2 ) << 20 ) + 1;
-   _unodes = ( ( _currpoly->lightwidth - 2 ) << 20 ) + 1;
 
-   d.x = p->origin.x - view->origin.x;
-   d.y = p->origin.y - view->origin.y;
-   d.z = p->origin.z - view->origin.z;
-   o.x = view->matrix[ 0 ][ 0 ] * d.x + view->matrix[ 0 ][ 1 ] * d.y + view->matrix[ 0 ][ 2 ] * d.z;
-   o.y = view->matrix[ 1 ][ 0 ] * d.x + view->matrix[ 1 ][ 1 ] * d.y + view->matrix[ 1 ][ 2 ] * d.z;
-   o.z = view->matrix[ 2 ][ 0 ] * d.x + view->matrix[ 2 ][ 1 ] * d.y + view->matrix[ 2 ][ 2 ] * d.z;
-   u.x = view->matrix[ 0 ][ 0 ] * p->uvec.x + view->matrix[ 0 ][ 1 ] * p->uvec.y + view->matrix[ 0 ][ 2 ] * p->uvec.z;
-   u.y = view->matrix[ 1 ][ 0 ] * p->uvec.x + view->matrix[ 1 ][ 1 ] * p->uvec.y + view->matrix[ 1 ][ 2 ] * p->uvec.z;
-   u.z = view->matrix[ 2 ][ 0 ] * p->uvec.x + view->matrix[ 2 ][ 1 ] * p->uvec.y + view->matrix[ 2 ][ 2 ] * p->uvec.z;
-   v.x = view->matrix[ 0 ][ 0 ] * p->vvec.x + view->matrix[ 0 ][ 1 ] * p->vvec.y + view->matrix[ 0 ][ 2 ] * p->vvec.z;
-   v.y = view->matrix[ 1 ][ 0 ] * p->vvec.x + view->matrix[ 1 ][ 1 ] * p->vvec.y + view->matrix[ 1 ][ 2 ] * p->vvec.z;
-   v.z = view->matrix[ 2 ][ 0 ] * p->vvec.x + view->matrix[ 2 ][ 1 ] * p->vvec.y + view->matrix[ 2 ][ 2 ] * p->vvec.z;
 
-   VECTOR3_CrossProduct( &normal, &u, &v );
 
-   c = normal.z * view->dist * 65536;
 
-   a = o.z * v.y - o.y * v.z;
-   b = o.x * v.z - o.z * v.x;
-   e = ( o.y * v.x - o.x * v.y ) * view->dist * 65536;
 
-   f = o.y * u.z - o.z * u.y;
-   g = o.z * u.x - o.x * u.z;
-   h = ( o.x * u.y - o.y * u.x ) * view->dist * 65536;
 
-   dwdx = normal.x;
-   dwdy = normal.y;
 
-   _fixed_dwdx = dwdx * 16777216;
 
-   dudx = a * 65536;
-   dudy = b * 65536;
-   dudc = e * 65536;
 
-   dvdx = f * 65536;
-   dvdy = g * 65536;
-   dvdc = h * 65536;
 
-   dwdc = c - ( dwdx * _xoff + dwdy * _yoff );
-   dudc -= dudx * _xoff + dudy * _yoff;
-   dvdc -= dvdx * _xoff + dvdy * _yoff;
 
-   ustep = dudx * 524288;
-   vstep = dvdx * 524288;
-   wstep = dwdx * 524288;
-   }
 
 
 
