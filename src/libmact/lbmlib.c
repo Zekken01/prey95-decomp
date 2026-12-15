@@ -359,13 +359,13 @@ int SaveLBM
    )
 
    {
-   byte   *lbmptr;
-   int    *formlength;
-   int    *bmhdlength;
    int    *cmaplength;
-   int    *bodylength;
+   byte   *lbmptr;
    int     length;
+   int    *formlength;
+   int    *bodylength;
    bmhd_t  basebmhd;
+   int    *bmhdlength;
 
    lbmptr = lbm;
 
