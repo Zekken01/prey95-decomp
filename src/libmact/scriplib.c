@@ -411,11 +411,12 @@ ScriptSectionType * SCRIPT_SectionExists ( int32 scripthandle, char * sectionnam
    if (SC(scripthandle) == NULL)
       Error( "SCRIPT_SectionExists not a valid scripthandle\n" );
 
-   s = SC(scripthandle)->apScript;
-   while ((s = s->nextsection) != SC(scripthandle)->apScript)
+   s = SC(scripthandle)->apScript->nextsection;
+   while (s != SC(scripthandle)->apScript)
       {
       if (!strcmpi( sectionname, s->name ))
          return s;
+      s = s->nextsection;
       }
    return NULL;
    }
@@ -708,9 +709,9 @@ char * SCRIPT_Entry( int32 scripthandle, char * sectionname, int32 which )
    if (SC(scripthandle) == NULL)
       Error( "SCRIPT_Entry not a valid scripthandle\n" );
 
+   i = 0;
    s = SCRIPT_SectionExists( scripthandle, sectionname );
    e = s->entries->nextentry;
-   i = 0;
    while ((e != s->entries) && (i != which))
       {
       e = e->nextentry;
@@ -807,9 +808,9 @@ void SCRIPT_GetDoubleString
    char * dest2
    )
    {
+   char *start;
    char *raw;
    char *ptr;
-   char *start;
 
    raw = SCRIPT_GetRaw( scripthandle, sectionname, entryname );
    if (raw == NULL)

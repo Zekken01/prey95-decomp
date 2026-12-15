@@ -160,7 +160,7 @@ void FloatToFixed( int *dest, float value );
 #pragma aux FloatToFixed = \
    "fistp dword ptr [ebx]" \
    parm [ebx] [8087]       \
-   modify exact [8087];
+   modify exact [eax 8087];
 
 // externals
 void  SURFACE_Startup( void );
@@ -1015,10 +1015,11 @@ void PerspectiveProject( vertex_t *v, viewer_t *viewer )
 
    if ( v->pcvert == NULL )
       {
-      v->pcvert = pc = _newpcvertptr;
+      pc = _newpcvertptr;
+      v->pcvert = pc;
       invz = viewer->projscale / v->xformed.z;
       pc->invz = invz;
-      _newpcvertptr++;
+      _newpcvertptr = pc + 1;
       FloatToFixed( &v->pcvert->x, v->xformed.x * invz + 160 * 65536 );
       FloatToFixed( &v->pcvert->y, v->xformed.y * invz * _inv_aspect_ratio + 100 * 65536 );
       }

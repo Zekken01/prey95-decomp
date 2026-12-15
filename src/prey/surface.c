@@ -330,7 +330,7 @@ int SURFACE_InMapList
 =================
 */
 
-short SURFACE_AddMapToList
+int SURFACE_AddMapToList
    (
    int id
    )

@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 409 / 445. Modules fully matching (code + data): 17 / 30 (22.1% of code bytes).
+Functions matching: 414 / 445. Modules fully matching (code + data): 18 / 30 (26.6% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -21,16 +21,16 @@ Functions matching: 409 / 445. Modules fully matching (code + data): 17 / 30 (22
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
-| libmact/wad | 26 | 24 | 0xCC2 | no | yes | started |
+| libmact/wad | 26 | 26 | 0xCC2 | yes | yes | MATCH |
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 20 | 0x7B0 | no | yes | started |
 | libmact/control | 39 | 38 | 0x1378 | no | yes | started |
 | libmact/lbmlib | 5 | 3 | 0x720 | no | yes | started |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
-| libmact/zone | 21 | 18 | 0x7D0 | no | yes | started |
+| libmact/zone | 21 | 19 | 0x7D0 | no | yes | started |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
 | libmact/time_dos | 3 | 3 | 0xE4 | yes | yes | MATCH |
-| libmact/scriplib | 33 | 29 | 0xED9 | no | yes | started |
+| libmact/scriplib | 33 | 31 | 0xED9 | no | yes | started |
 | libmact/crc | 2 | 2 | 0x50 | yes | yes | MATCH |
 | asm/joystick | 1 | 1 | 0x5F | yes | yes | MATCH |
 | libmact/task_man | 12 | 12 | 0x493 | yes | yes | MATCH |

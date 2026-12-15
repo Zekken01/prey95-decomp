@@ -607,8 +607,8 @@ void Z_Realloc
          block->zone );
       }
 
-   tag = block->tag;
    oldsize = block->size;
+   tag = block->tag;
    owner = block->user;
    if ( owner != ptr )
       {
