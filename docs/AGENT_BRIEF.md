@@ -22,7 +22,7 @@ pwsh -NoProfile -File tools/wcc.ps1 src/prey/<m>.c            # -> build/obj/<m>
 python -I tools/compare.py build/obj/<m>.obj -v                 # per-function diff
 pwsh -NoProfile -File tools/dis.ps1 build/obj/<m>.obj           # our listing, compare to docs/asm
 ```
-Default flags: game `-d1 -5r -fp5 -oneatx -s`; MACT library `-d1 -5r -fp3 -oneatx -s` (wcc.ps1 picks by path). If a module truly needs other flags, put them on one
+Default flags: game `-d1 -5r -fp5 -fpi87 -oneatx -s`; MACT library `-d1 -5r -fp3 -fpi87 -oneatx -s` (wcc.ps1 picks by path). If a module truly needs other flags, put them on one
 line in `src/<dir>/<m>.flags` (only after evidence; say why in your report).
 
 ## Rules

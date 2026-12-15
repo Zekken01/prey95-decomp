@@ -10,9 +10,9 @@ $w = Join-Path (Get-Short (Join-Path $root '..\toolchains\watcom10a')) 'WATCOM'
 $env:WATCOM = $w
 $env:INCLUDE = "$w\H$(if ($env:PREY_INCLUDE) { ';' + $env:PREY_INCLUDE })"
 $env:PATH = "$w\BINNT;$env:PATH"
-$default = '-d1 -5r -fp5 -oneatx -s'
+$default = '-d1 -5r -fp5 -fpi87 -oneatx -s'
 # the MACT library was built separately with -fp3 (tokenlib only matches with it)
-if ($Src -match 'libmact') { $default = '-d1 -5r -fp3 -oneatx -s' }
+if ($Src -match 'libmact') { $default = '-d1 -5r -fp3 -fpi87 -oneatx -s' }
 $srcPath = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue
 if (-not $srcPath) { $srcPath = Resolve-Path $Src }
 # per-module override: src\prey\foo.flags next to foo.c (one line of wcc386 flags)

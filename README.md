@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 420 / 445. Modules fully matching (code + data): 19 / 30 (29.3% of code bytes).
+Functions matching: 421 / 445. Modules fully matching (code + data): 20 / 30 (36.2% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Functions matching: 420 / 445. Modules fully matching (code + data): 19 / 30 (29
 | libmact/wad | 26 | 26 | 0xCC2 | yes | yes | MATCH |
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
-| libmact/control | 39 | 38 | 0x1378 | no | yes | started |
+| libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
 | libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 19 | 0x7D0 | no | yes | started |
@@ -84,13 +84,13 @@ Watcom C/C++ 10.0a, extracted from the CD ISO to `..\toolchains\watcom10a\WATCOM
 Windows via `BINNT`). It mangles paths with spaces, so the scripts pass 8.3 short names.
 
 ```
-tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r -fp5 -oneatx -s"]   # -> build\obj\vector3.obj
+tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r -fp5 -fpi87 -oneatx -s"]   # -> build\obj\vector3.obj
 python -I tools\compare.py build\obj\vector3.obj -v             # per-function byte diff vs PREY.EXE
 tools\dis.ps1 build\obj\vector3.obj                             # WDISASM listing
 tools\sweep.ps1 src\prey\vector3.c                              # rank flag combinations
 ```
 
-Flags: game modules `-d1 -5r -fp5 -oneatx -s`; the MACT library was built separately with `-fp3` (`-d1 -5r -fp3 -oneatx -s`; control.c also `-zp4`). Evidence: `-oe` inlining (CrossProduct inlines 2x2Det),
+Flags: game modules `-d1 -5r -fp5 -fpi87 -oneatx -s`; the MACT library was built separately with `-fp3` (`-d1 -5r -fp3 -fpi87 -oneatx -s`; control.c also `-zp4`). Evidence: `-oe` inlining (CrossProduct inlines 2x2Det),
 `-fp5` gives the `and esp,-8` frames, register calling convention (`-5r`).
 `docs/asm/` has the IDA listing of every game/MACT function (`ida/dump_asm.py`).
 

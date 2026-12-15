@@ -26,7 +26,7 @@ def build(text, src, tag):
     if os.path.exists(fl):
         open(os.path.splitext(p)[0] + '.flags', 'w').write(open(fl).read())
     elif 'libmact' in os.path.abspath(src).lower():     # wcc.ps1 picks -fp3 by path
-        open(os.path.splitext(p)[0] + '.flags', 'w').write('-d1 -5r -fp3 -oneatx -s')
+        open(os.path.splitext(p)[0] + '.flags', 'w').write('-d1 -5r -fp3 -fpi87 -oneatx -s')
     env = dict(os.environ, PREY_OBJDIR=d, PREY_INCLUDE=os.path.dirname(os.path.abspath(src)))
     r = subprocess.run(['pwsh', '-NoProfile', '-File', os.path.join(ROOT, 'tools', 'wcc.ps1'), p],
                        cwd=ROOT, env=env, capture_output=True, text=True)

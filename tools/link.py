@@ -31,7 +31,8 @@ def main():
     crtdir = os.path.join(ROOT, 'build', 'crt')
     os.makedirs(crtdir, exist_ok=True)
     lib = {}
-    for l in LIBS:
+    # PREY was built -fpi87: 386inite is the NOEMU387 stub (2 bytes of code), not the emulator hook
+    for l in ['NOEMU387.LIB'] + LIBS:
         for name, data in split_lib(os.path.join(WAT, l)).items():
             lib.setdefault(base(name), data)
     files, missing = [], []
@@ -55,7 +56,10 @@ def main():
     lnk = os.path.join(ROOT, 'build', 'prey.lnk')
     with open(lnk, 'w') as f:
         f.write('system dos4g\n')
+        # wlink hangs searching PATH for wstub.exe; name it explicitly
+        f.write('option stub=%s\\BINB\\WSTUB.EXE\n' % w)
         f.write('debug watcom lines\n')
+        f.write('option stack=0x19000\n')   # DGROUP ends 0x18000 past the 4K STACK segment
         f.write('option quiet\n')
         f.write('option map=%s\n' % os.path.join(short(os.path.join(ROOT, 'build')), 'PREY.MAP'))
         for x in sys.argv[1:]:
@@ -64,8 +68,8 @@ def main():
         for p in files:
             f.write('file %s\n' % short(p))
     env = dict(os.environ, WATCOM=w, PATH=w + '\\BINNT;' + os.environ['PATH'])
-    r = subprocess.run(['cmd', '/c', '%s\\BINNT\\WLINK.EXE @%s' % (w, short(lnk))], env=env,
-                       capture_output=True, text=True)
+    r = subprocess.run([w + '\\BINNT\\WLINK.EXE', '@' + short(lnk)], env=env, capture_output=True,
+                       text=True, stdin=subprocess.DEVNULL, timeout=300)
     print(r.stdout + r.stderr)
     built = os.path.join(ROOT, 'build', 'PREY.EXE')
     if not os.path.exists(built):
