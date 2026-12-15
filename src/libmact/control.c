@@ -7,163 +7,7 @@
 #include <string.h>
 #include <conio.h>
 #include <i86.h>
-
-typedef long int32;
-typedef int32 boolean;
-typedef unsigned char byte;
-typedef unsigned short word;
-typedef unsigned long uint32;
-typedef int32 fixed;
-typedef byte kb_scancode;
-
-#define true  1
-#define false 0
-
-#define MAXBUTTONS         8
-#define CONTROL_NUM_FLAGS  64
-#define MaxJoys            2
-#define MaxJoyValue        4990          // guess (0x137E)
-#define MINJOYSTICKVALUE   0             // guess
-#define MAXCONTROLVALUE    0x7fff
-#define BUTTONUNDEFINED    0x7f
-#define KEYUNDEFINED       0x7f
-#define EXTERNALBUTTONUNDEFINED -1
-#define CONTROL_ID         0xdead
-#define DEFAULTMOUSESENSITIVITY 0x8000   // guess
-
-#define THRESHOLD          0x1000        // guess
-#define MINTHRESHOLD       0x0800        // guess
-
-#define INSTANT_ONOFF      0
-#define TOGGLE_ONOFF       1
-
-#define EXTERNAL_GetButtons  1           // guess
-#define EXTERNAL_GetMovement 2           // guess
-
-// keyboard scan codes used here (old MACT numbering) -- guess names
-#define sc_Escape      0x01
-#define sc_Enter       0x1c
-#define sc_Space       0x39
-#define sc_kpad_8      0x48
-#define sc_kpad_4      0x4b
-#define sc_kpad_6      0x4d
-#define sc_kpad_2      0x50
-#define sc_UpArrow     0x5a
-#define sc_DownArrow   0x5b
-#define sc_LeftArrow   0x5c
-#define sc_RightArrow  0x5d
-
-typedef enum
-   {
-   dir_North,
-   dir_NorthEast,
-   dir_East,
-   dir_SouthEast,
-   dir_South,
-   dir_SouthWest,
-   dir_West,
-   dir_NorthWest,
-   dir_None
-   } direction;
-
-typedef enum
-   {
-   controltype_keyboard,
-   controltype_keyboardandmouse,
-   controltype_keyboardandjoystick,
-   controltype_keyboardandexternal,
-   controltype_keyboardandgamepad
-   } controltype;
-
-typedef struct
-   {
-   boolean   button0;
-   boolean   button1;
-   direction dir;
-   } UserInput;
-
-typedef struct
-   {
-   fixed     dx;
-   fixed     dy;
-   fixed     dz;
-   fixed     dyaw;
-   fixed     dpitch;
-   fixed     droll;
-   } ControlInfo;
-
-typedef struct
-   {
-   byte active     : 1;
-   byte used       : 1;
-   byte toggle     : 1;
-   byte buttonheld : 1;
-   byte cleared    : 1;
-   } controlflags;
-
-typedef struct
-   {
-   kb_scancode key1;
-   kb_scancode key2;
-   } controlkeymaptype;
-
-typedef struct
-   {
-   int32 singleclicked;
-   int32 doubleclicked;
-   } controlbuttontype;
-
-typedef struct
-   {
-   word     joyMinX;
-   word     joyMinY;
-   word     threshMinX;
-   word     threshMinY;
-   word     threshMaxX;
-   word     threshMaxY;
-   word     joyMaxX;
-   word     joyMaxY;
-   word     joyMultXL;
-   word     joyMultYL;
-   word     joyMultXH;
-   word     joyMultYH;
-   } JoystickDef;
-
-typedef struct
-   {
-   word         id;
-   short        intnum;
-   int32        command;
-   ControlInfo  info;
-   int32        buttonstate;
-   int32        buttonmap[MAXBUTTONS][2];
-   } ExternalControlInfo;
-
-// joystick.asm
-extern byte Joy_ys;
-extern byte Joy_xs;
-extern byte Joy_yb;
-extern byte Joy_xb;
-extern word Joy_y;
-extern word Joy_x;
-void JoyStick_Vals( void );
-#pragma aux JoyStick_Vals modify [eax ebx ecx edx esi edi];
-
-// vidmsdos.c / keyboard.c / util_lib.c
-void    ServiceEvents( void );
-boolean MOUSE_Init( void );
-int32   MOUSE_GetButtons( void );
-void    MOUSE_GetDelta( int32 *x, int32 *y );
-extern volatile byte KB_KeyDown[];
-void    Error (char *error, ...);
-byte    CheckParm (char *check);
-extern char **_argv;
-
-int32 FixedMulShift( int32 a, int32 b, int32 shift );
-#pragma aux FixedMulShift = \
-   "imul ebx"               \
-   "shrd eax,edx,cl"        \
-   parm [eax] [ebx] [ecx] value [eax] modify [edx];
+#include "control.h"
 
 boolean CONTROL_GamePadPresent  = false;
 boolean CONTROL_MouseEnabled    = false;
@@ -226,8 +70,22 @@ void CONTROL_MapButton( int32 whichfunction, int32 whichbutton, boolean clicked 
 ===================
 */
 
+
+
+
+
+
+
+
+
+
 void CONTROL_GetMouseDelta( int32 *x, int32 *y )
    {
+
+
+
+
+
    MOUSE_GetDelta( x, y );
    *x <<= 5;
    *y <<= 6;
@@ -235,7 +93,16 @@ void CONTROL_GetMouseDelta( int32 *x, int32 *y )
       *y /= 3;
    else
       *x /= 3;
+
+
+
+
+
    *x = FixedMulShift( *x, CONTROL_MouseSensitivity, 15 );
+
+
+
+
    }
 
 /*
@@ -245,12 +112,14 @@ void CONTROL_GetMouseDelta( int32 *x, int32 *y )
 =
 ===================
 */
-
 int32 CONTROL_GetMouseSensitivity( void )
    {
    return( CONTROL_MouseSensitivity - 0x1000 );
-   }
 
+
+
+
+   }
 /*
 ===================
 =
@@ -258,12 +127,14 @@ int32 CONTROL_GetMouseSensitivity( void )
 =
 ===================
 */
-
 void CONTROL_SetMouseSensitivity( int32 newsensitivity )
    {
    CONTROL_MouseSensitivity = newsensitivity + 0x1000;
-   }
 
+
+
+
+   }
 /*
 ===================
 =
@@ -271,7 +142,6 @@ void CONTROL_SetMouseSensitivity( int32 newsensitivity )
 =
 ===================
 */
-
 int32 CONTROL_GetMouseButtons( void )
    {
    return( MOUSE_GetButtons() );
@@ -284,6 +154,11 @@ int32 CONTROL_GetMouseButtons( void )
 =
 ===================
 */
+
+
+
+
+
 
 boolean CONTROL_StartMouse( void )
    {
@@ -298,8 +173,24 @@ boolean CONTROL_StartMouse( void )
 ===================
 */
 
+
+
+
+
+
+
+
+
+
 void CONTROL_GetJoyAbs( word joy, word *x, word *y )
    {
+
+
+
+
+
+
+
    if (joy)
       {
       Joy_y = 0; Joy_x = 0; Joy_xs = 2; Joy_ys = 3; Joy_xb = 4; Joy_yb = 8;
@@ -308,9 +199,9 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
       {
       Joy_x = 0; Joy_y = 0; Joy_xs = 0; Joy_ys = 1; Joy_xb = 1; Joy_yb = 2;
       }
-   JoyStick_Vals();
-   *x = Joy_x;
-   *y = Joy_y;
+
+   JoyStick_Vals(); *x = Joy_x; *y = Joy_y;
+
    }
 
 /*
@@ -321,11 +212,20 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
 ===================
 */
 
+
+
 void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    {
    word x;
    word y;
    JoystickDef *def;
+
+
+
+
+
+
+
 
    CONTROL_GetJoyAbs( joy, &x, &y );
    def = &JoyDefs[joy];
@@ -333,7 +233,10 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    if (x < def->threshMinX)
       {
       if (x < def->joyMinX)
+
          x = def->joyMinX;
+
+
       x = -(x - def->threshMinX);
       x *= def->joyMultXL;
       *dx = -x;
@@ -341,7 +244,10 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    else if (x > def->threshMaxX)
       {
       if (x > def->joyMaxX)
+         {
          x = def->joyMaxX;
+         }
+
       x = x - def->threshMaxX;
       x *= def->joyMultXH;
       *dx = x;
@@ -354,7 +260,10 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    if (y < def->threshMinY)
       {
       if (y < def->joyMinY)
+
          y = def->joyMinY;
+
+
       y = -(y - def->threshMinY);
       y *= def->joyMultYL;
       *dy = -y;
@@ -362,7 +271,10 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    else if (y > def->threshMaxY)
       {
       if (y > def->joyMaxY)
+         {
          y = def->joyMaxY;
+         }
+
       y = y - def->threshMaxY;
       y *= def->joyMultYH;
       *dy = y;
@@ -371,6 +283,7 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
       {
       *dy = 0;
       }
+
    }
 
 /*
@@ -381,18 +294,26 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
 ===================
 */
 
+
 byte CONTROL_JoyButtons( word joy )
    {
    byte buttons;
    byte mask;
 
+
+
+
+
+
    buttons = inp( 0x201 );
    if (joy)
       {
+
       buttons >>= 6;
       }
    else
       {
+
       buttons >>= 4;
       }
 
@@ -407,9 +328,13 @@ byte CONTROL_JoyButtons( word joy )
 
    buttons &= mask;
 
+
    buttons ^= mask;
 
    return( buttons );
+
+
+
    }
 
 /*
@@ -420,11 +345,17 @@ byte CONTROL_JoyButtons( word joy )
 ===================
 */
 
+
 void CONTROL_SetJoyScale( word joy )
    {
    JoystickDef *def;
    int32 scale;
    int32 range;
+
+
+
+
+
 
    if (CONTROL_GamePadPresent)
       scale = 0xa00;
@@ -449,6 +380,7 @@ void CONTROL_SetJoyScale( word joy )
    if (range == 0)
       range = 1;
    def->joyMultYH = scale / range;
+
    }
 
 /*
@@ -458,6 +390,8 @@ void CONTROL_SetJoyScale( word joy )
 =
 ===================
 */
+
+
 
 void CONTROL_SetupJoy
    (
@@ -473,40 +407,35 @@ void CONTROL_SetupJoy
    JoystickDef *def;
    word threshold;
 
+
+
    def = &JoyDefs[joy];
 
    def->joyMinX = minx;
    def->joyMaxX = maxx;
+
    threshold = (maxx - minx) / 3;
    def->threshMinX = centerx - threshold;
    def->threshMaxX = centerx + threshold;
 
    def->joyMinY = miny;
    def->joyMaxY = maxy;
+
    threshold = (maxy - miny) / 3;
    def->threshMinY = centery - threshold;
    def->threshMaxY = centery + threshold;
 
    CONTROL_SetJoyScale( joy );
+
    }
-
 /*
 ===================
-=
 = CONTROL_ClearUserInput
-=
 ===================
 */
-
 void CONTROL_ClearUserInput( UserInput *info );
+/* CONTROL_CenterJoystick */
 
-/*
-===================
-=
-= CONTROL_CenterJoystick
-=
-===================
-*/
 
 void CONTROL_CenterJoystick
    (
@@ -522,6 +451,9 @@ void CONTROL_CenterJoystick
    word centerx;
    word centery;
    UserInput info;
+
+
+
 
    CenterCenter();
    memset( &info, 0, sizeof( info ) );
@@ -560,8 +492,8 @@ void CONTROL_CenterJoystick
       miny = 0;
       maxy = centery * 2;
       }
-
    CONTROL_SetupJoy( CONTROL_JoystickPort, minx, maxx, miny, maxy, centerx, centery );
+
    }
 
 /*
@@ -572,9 +504,18 @@ void CONTROL_CenterJoystick
 ===================
 */
 
+
+
+
 boolean CONTROL_StartJoy( word joy )
    {
    word x, y;
+
+
+
+
+
+
 
    CONTROL_GetJoyAbs( joy, &x, &y );
 
@@ -582,6 +523,7 @@ boolean CONTROL_StartJoy( word joy )
       {
       return( false );
       }
+
    if ((y == 0) || (y > MaxJoyValue))
       {
       return( false );
@@ -589,6 +531,9 @@ boolean CONTROL_StartJoy( word joy )
 
    CONTROL_SetupJoy( joy, 0, x*2, 0, y*2, x, y );
    return( true );
+
+
+
    }
 
 /*
@@ -599,9 +544,17 @@ boolean CONTROL_StartJoy( word joy )
 ===================
 */
 
+
+
 void CONTROL_ShutJoy( word joy )
    {
+
+
+
+
+
    CONTROL_JoysPresent[joy] = false;
+
    }
 
 /*
@@ -612,29 +565,42 @@ void CONTROL_ShutJoy( word joy )
 ===================
 */
 
+
+
+
+
 void CONTROL_ExternalStartup( void )
    {
    int32 i;
    char *parm = "control";
 
+
    if (CONTROL_ExternalEnabled)
       return;
 
    i = CheckParm( parm );
+
    if (i == 0)
       {
       printf( "CONTROL_Startup: %s parameter is not present on the command line\n", parm );
+
       return;
       }
+
    i++;
+
    CONTROL_External = (ExternalControlInfo *) atol( _argv[i] );
+
    if (CONTROL_External->id != CONTROL_ID)
       {
       printf( "CONTROL_Startup: External API is incompatible with this version. id=%ld\n", CONTROL_External->id );
       return;
       }
+
    printf( "CONTROL_Startup: External controller found on vector %x\n", CONTROL_External->intnum );
+
    CONTROL_ExternalEnabled = true;
+
    }
 
 /*
@@ -650,15 +616,18 @@ void CONTROL_ExternalSetup( void )
    int32 i;
    int32 j;
 
+
    for (i=0;i<MAXBUTTONS;i++)
       {
       j = CONTROL_External->buttonmap[i][0];
       if (j != EXTERNALBUTTONUNDEFINED)
          CONTROL_MapButton( j, i, false );
+
       j = CONTROL_External->buttonmap[i][1];
       if (j != EXTERNALBUTTONUNDEFINED)
          CONTROL_MapButton( j, i, true );
       }
+
    }
 
 /*
@@ -673,12 +642,20 @@ int32 CONTROL_PollExternalButtons( void )
    {
    union REGS inregs, outregs;
 
+
+
+
    if (!CONTROL_ExternalEnabled)
       return( 0 );
 
    CONTROL_External->command = EXTERNAL_GetButtons;
 
+
+
    int386( CONTROL_External->intnum, &inregs, &outregs );
+
+
+
 
    return( CONTROL_External->buttonstate );
    }
@@ -695,14 +672,22 @@ void CONTROL_PollExternalMovement( ControlInfo *info )
    {
    union REGS inregs, outregs;
 
+
+
+
    if (!CONTROL_ExternalEnabled)
       return;
 
    CONTROL_External->command = EXTERNAL_GetMovement;
 
+
+
    int386( CONTROL_External->intnum, &inregs, &outregs );
 
+
+
    memcpy( info, &CONTROL_External->info, sizeof( ControlInfo ) );
+
    }
 
 /*
@@ -713,10 +698,18 @@ void CONTROL_PollExternalMovement( ControlInfo *info )
 ===================
 */
 
+
+
+
+
 void CONTROL_CheckRange( int32 which )
    {
    if ((which < 0) || (which >= CONTROL_NUM_FLAGS))
       {
+
+
+
+
       Error( "CONTROL_CheckRange : Index %d out of valid range for %d control flags.",
              which, CONTROL_NUM_FLAGS );
       }
@@ -730,16 +723,24 @@ void CONTROL_CheckRange( int32 which )
 ===================
 */
 
+
 void CONTROL_SetFlag( int32 which, boolean active )
    {
+
+
+
+
+
    CONTROL_CheckRange( which );
 
    if (CONTROL_Flags[which].toggle == INSTANT_ONOFF)
       {
+
       CONTROL_Flags[which].active = active;
       }
    else
       {
+
       if (active)
          {
          if (CONTROL_Flags[which].buttonheld == false)
@@ -763,19 +764,23 @@ void CONTROL_SetFlag( int32 which, boolean active )
 ===================
 */
 
+
+
 boolean CONTROL_KeyboardFunctionPressed( int32 which )
    {
    boolean key1, key2;
+
+
+
+
 
    key1 = false;
    CONTROL_CheckRange( which );
    if (CONTROL_Flags[which].used)
       {
       key1 = KB_KeyDown[ CONTROL_KeyMapping[which].key1 ] ? true : false;
-      key2 = KB_KeyDown[ CONTROL_KeyMapping[which].key2 ] ? true : false;
-      key1 |= key2;
+      key2 = KB_KeyDown[ CONTROL_KeyMapping[which].key2 ] ? true : false; key1 |= key2;
       }
-
    return( key1 );
    }
 
@@ -789,6 +794,10 @@ boolean CONTROL_KeyboardFunctionPressed( int32 which )
 
 void CONTROL_ClearKeyboardFunction( int32 which )
    {
+
+
+
+
    CONTROL_CheckRange( which );
    if (CONTROL_Flags[which].used)
       {
@@ -805,8 +814,14 @@ void CONTROL_ClearKeyboardFunction( int32 which )
 ===================
 */
 
+
 void CONTROL_DefineFlag( int32 which, boolean toggle )
    {
+
+
+
+
+
    CONTROL_CheckRange( which );
 
    CONTROL_Flags[which].toggle = toggle;
@@ -815,7 +830,6 @@ void CONTROL_DefineFlag( int32 which, boolean toggle )
    CONTROL_Flags[which].buttonheld = false;
    CONTROL_Flags[which].cleared = 0;
    }
-
 /*
 ===================
 =
@@ -823,9 +837,12 @@ void CONTROL_DefineFlag( int32 which, boolean toggle )
 =
 ===================
 */
-
 boolean CONTROL_FlagActive( int32 which )
    {
+
+
+
+
    CONTROL_CheckRange( which );
    return( CONTROL_Flags[which].used );
    }
@@ -840,8 +857,12 @@ boolean CONTROL_FlagActive( int32 which )
 
 void CONTROL_MapKey( int32 which, kb_scancode key1, kb_scancode key2 )
    {
-   CONTROL_CheckRange( which );
 
+
+
+
+
+   CONTROL_CheckRange( which );
    CONTROL_KeyMapping[which].key1 = key1;
    CONTROL_KeyMapping[which].key2 = key2;
    }
@@ -862,7 +883,6 @@ void CONTROL_MapButton
    )
    {
    CONTROL_CheckRange( whichfunction );
-
    if ((whichbutton < 0) || (whichbutton >= MAXBUTTONS))
       {
       Error( "CONTROL_MapButton : button %d out of valid range for %d buttons.",
@@ -887,6 +907,10 @@ void CONTROL_ClearFlags( void )
    {
    int32 i;
 
+
+
+
+
    for (i=0;i<CONTROL_NUM_FLAGS;i++)
       {
       CONTROL_Flags[i].used = false;
@@ -903,6 +927,10 @@ void CONTROL_ClearFlags( void )
 
 void CONTROL_ClearAssignments( void )
    {
+
+
+
+
    memset( CONTROL_DeviceButtonMapping, BUTTONUNDEFINED, sizeof( CONTROL_DeviceButtonMapping ) );
    memset( CONTROL_KeyMapping, KEYUNDEFINED, sizeof( CONTROL_KeyMapping ) );
    }
@@ -920,6 +948,10 @@ void CONTROL_GetDeviceButtons( void )
    int32 t;
    byte buttons;
    int32 i;
+
+
+
+
 
    t = GetTime();
 
@@ -942,17 +974,25 @@ void CONTROL_GetDeviceButtons( void )
 
       if (CONTROL_DeviceButtonState[i])
          {
+
          if (CONTROL_ButtonClicked[i] == false)
             {
+
             CONTROL_ButtonClicked[i] = true;
+
 
             if ((CONTROL_ButtonClickedCount[i] == 0) || (t >= CONTROL_ButtonClickedTime[i]))
                {
                CONTROL_ButtonClickedTime[i] = t + CONTROL_DoubleClickSpeed;
+
+
+
+
                CONTROL_ButtonClickedCount[i] = 1;
                }
             else
                {
+
                CONTROL_ButtonClickedState[i] = true;
                CONTROL_ButtonClickedTime[i] = 0;
                CONTROL_ButtonClickedCount[i] = 2;
@@ -960,6 +1000,8 @@ void CONTROL_GetDeviceButtons( void )
             }
          else
             {
+
+
             if (CONTROL_ButtonClickedCount[i] == 2)
                {
                CONTROL_ButtonClickedState[i] = true;
@@ -990,10 +1032,15 @@ boolean CONTROL_ButtonFunctionPressed( int32 whichbutton )
    boolean function;
    int32 i;
 
+
+
+
    function = false;
    CONTROL_CheckRange( whichbutton );
    if (CONTROL_Flags[whichbutton].used)
       {
+
+
       for (i=0;i<MAXBUTTONS;i++)
          {
          if (whichbutton == CONTROL_DeviceButtonMapping[i].doubleclicked)
@@ -1002,10 +1049,8 @@ boolean CONTROL_ButtonFunctionPressed( int32 whichbutton )
             function |= CONTROL_DeviceButtonState[i];
          }
       }
-
    if (function)
       function |= true;
-
    return( function );
    }
 
@@ -1019,6 +1064,10 @@ boolean CONTROL_ButtonFunctionPressed( int32 whichbutton )
 
 void CONTROL_GetMovementInput( ControlInfo *info )
    {
+
+
+
+
    memset( info, 0, sizeof( ControlInfo ) );
 
    if (CONTROL_MouseEnabled)
@@ -1029,6 +1078,7 @@ void CONTROL_GetMovementInput( ControlInfo *info )
 
    if (CONTROL_ExternalEnabled)
       CONTROL_PollExternalMovement( info );
+
 
    BOUND( info->dx );
    BOUND( info->dy );
@@ -1046,9 +1096,14 @@ void CONTROL_GetMovementInput( ControlInfo *info )
 ===================
 */
 
+
 void CONTROL_GetUserInput( UserInput *info )
    {
    ControlInfo ci;
+
+
+
+
 
    CONTROL_GetButtonInput();
 
@@ -1103,55 +1158,85 @@ void CONTROL_GetUserInput( UserInput *info )
    info->button0 = CONTROL_DeviceButtonState[0];
    info->button1 = CONTROL_DeviceButtonState[1];
 
+
    if (KB_KeyDown[sc_UpArrow] || KB_KeyDown[sc_kpad_8])
       {
+
+
+
       info->dir = dir_North;
       }
    else if (KB_KeyDown[sc_DownArrow] || KB_KeyDown[sc_kpad_2])
       {
+
+
+
+
       info->dir = dir_South;
       }
    else if (KB_KeyDown[sc_LeftArrow] || KB_KeyDown[sc_kpad_4])
       {
+
+
+
+
       info->dir = dir_West;
       }
    else if (KB_KeyDown[sc_RightArrow] || KB_KeyDown[sc_kpad_6])
       {
+
+
+
+
       info->dir = dir_East;
       }
 
    if (KB_KeyDown[sc_Space] || KB_KeyDown[sc_Enter])
       {
+
+
+
+
       info->button0 = true;
       }
    if (KB_KeyDown[sc_Escape])
       {
       info->button1 = true;
       }
-
    if (CONTROL_UserInputCleared[0])
       {
       if (info->dir == dir_None)
+
          CONTROL_UserInputCleared[0] = false;
+
       else
+
          info->dir = dir_None;
       }
 
    if (CONTROL_UserInputCleared[1])
       {
       if (!info->button0)
+
          CONTROL_UserInputCleared[1] = false;
+
       else
+
          info->button0 = false;
       }
+
 
    if (CONTROL_UserInputCleared[2])
       {
       if (!info->button1)
+
          CONTROL_UserInputCleared[2] = false;
+
       else
+
          info->button1 = false;
       }
+
    }
 
 /*
@@ -1164,6 +1249,10 @@ void CONTROL_GetUserInput( UserInput *info )
 
 void CONTROL_ClearUserInput( UserInput *info )
    {
+
+
+
+
    switch (info->dir)
       {
       case dir_North:
@@ -1173,10 +1262,10 @@ void CONTROL_ClearUserInput( UserInput *info )
          CONTROL_UserInputCleared[0] = true;
          break;
       default:
-         break;
-      }
+         break; }
    if (info->button0)
       CONTROL_UserInputCleared[1] = true;
+
    if (info->button1)
       CONTROL_UserInputCleared[2] = true;
    }
@@ -1191,8 +1280,13 @@ void CONTROL_ClearUserInput( UserInput *info )
 
 void CONTROL_ClearButton( int32 whichbutton )
    {
+
+
+
+
    CONTROL_CheckRange( whichbutton );
    BUTTONCLEAR( whichbutton );
+
    CONTROL_Flags[whichbutton].cleared = true;
    }
 
@@ -1208,6 +1302,10 @@ void CONTROL_GetButtonInput( void )
    {
    int32 i;
    boolean val;
+
+
+
+
 
    ServiceEvents();
 
@@ -1226,7 +1324,9 @@ void CONTROL_GetButtonInput( void )
       if (CONTROL_Flags[i].cleared)
          {
          if (!CONTROL_Flags[i].active)
+            {
             CONTROL_Flags[i].cleared = false;
+            }
          }
       else
          {
@@ -1235,6 +1335,7 @@ void CONTROL_GetButtonInput( void )
       }
    CONTROL_ButtonHeldState1 &= CONTROL_ButtonState1;
    CONTROL_ButtonHeldState2 &= CONTROL_ButtonState2;
+
    }
 
 /*
@@ -1245,19 +1346,37 @@ void CONTROL_GetButtonInput( void )
 ===================
 */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void CONTROL_WaitRelease( void )
    {
    UserInput info;
 
    do
       {
+
+
       do
          {
          CONTROL_GetUserInput( &info );
          }
-      while (info.dir != dir_None);
-      }
-   while (info.button0 || info.button1);
+      while (info.dir != dir_None); } while (info.button0 || info.button1);
    }
 
 /*
@@ -1268,10 +1387,21 @@ void CONTROL_WaitRelease( void )
 ===================
 */
 
+
+
 void CONTROL_Ack( void )
    {
    boolean b1, b2;
    UserInput info, oldinfo;
+
+
+
+
+
+
+
+
+
 
    CONTROL_GetUserInput( &oldinfo );
 
@@ -1280,10 +1410,14 @@ void CONTROL_Ack( void )
       CONTROL_GetUserInput( &info );
 
       if (info.button0 == false)
+
          oldinfo.button0 = false;
 
+
       if (info.button1 == false)
+
          oldinfo.button1 = false;
+
 
       b1 = (oldinfo.button0 == false) && (info.button0 != false);
       b2 = (oldinfo.button1 == false) && (info.button1 != false);
@@ -1299,6 +1433,7 @@ void CONTROL_Ack( void )
 ===================
 */
 
+
 void CONTROL_Startup
    (
    controltype which,
@@ -1311,12 +1446,16 @@ void CONTROL_Startup
    boolean external;
    word i;
 
+
    if (CONTROL_Started == true)
       return;
+
+
 
    GetTime = TimeFunction;
    ticrate = ticspersecond;
    CONTROL_DoubleClickSpeed = (ticspersecond*57)/100;
+
    if (CONTROL_DoubleClickSpeed < 1)
       CONTROL_DoubleClickSpeed = 1;
 
@@ -1330,7 +1469,8 @@ void CONTROL_Startup
          mouse = true;
          break;
       case controltype_keyboardandgamepad:
-         joystick = CONTROL_GamePadPresent = true;
+         CONTROL_GamePadPresent = true;
+         joystick = true;
          break;
       case controltype_keyboardandjoystick:
          joystick = true;
@@ -1342,7 +1482,9 @@ void CONTROL_Startup
 
    CONTROL_MousePresent = false;
    if (mouse)
+
       CONTROL_MousePresent = MOUSE_Init();
+
 
    if (!CONTROL_MousePresent)
       {
@@ -1360,6 +1502,7 @@ void CONTROL_Startup
       if (joystick)
          {
          CONTROL_JoysPresent[i] = CONTROL_StartJoy( i );
+
          if (CONTROL_JoysPresent[i])
             {
             CONTROL_JoystickEnabled = true;
@@ -1376,7 +1519,9 @@ void CONTROL_Startup
       }
 
    if (external)
+
       CONTROL_ExternalStartup();
+
 
    CONTROL_ButtonState1 = 0;
    CONTROL_ButtonState2 = 0;
@@ -1386,7 +1531,9 @@ void CONTROL_Startup
 
    CONTROL_ClearFlags();
 
+
    if (CONTROL_ExternalEnabled)
+
       CONTROL_ExternalSetup();
 
    CONTROL_Started = true;
@@ -1400,15 +1547,22 @@ void CONTROL_Startup
 ===================
 */
 
+
 void CONTROL_Shutdown( void )
    {
    word i;
 
+
+
+
+
    if (!CONTROL_Started)
       return;
-
    for (i=0;i<MaxJoys;i++)
+      {
       CONTROL_ShutJoy( i );
+      }
 
    CONTROL_Started = false;
+
    }
