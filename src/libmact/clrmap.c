@@ -1,26 +1,21 @@
 //-------------------------------------------------------------------------
 // clrmap.c - colour map (shading table) construction
 //-------------------------------------------------------------------------
-
 typedef unsigned char byte;
 typedef long int32;
-
 void *SafeMalloc( int32 size );
-
 typedef struct
    {
    double r;
    double g;
    double b;
    } rgb_t;      // guess
-
 typedef struct
    {
    double y;
    double i;
    double q;
    } yiq_t;      // guess
-
 static byte egargb[ 16 * 3 ] =
    {
    0x00, 0x00, 0x00,  0x00, 0x00, 0xab,  0x00, 0xab, 0x00,  0x00, 0xab, 0xab,
@@ -28,23 +23,13 @@ static byte egargb[ 16 * 3 ] =
    0x57, 0x57, 0x57,  0x57, 0x57, 0xff,  0x57, 0xff, 0x57,  0x57, 0xff, 0xff,
    0xff, 0x57, 0x57,  0xff, 0x57, 0xff,  0xff, 0xff, 0x57,  0xff, 0xff, 0xff
    };
-
 byte egacolor[ 16 ];
-
 /*
 =================
-=
 = RGB_TO_YIQ
-=
 =================
 */
-
-void RGB_TO_YIQ
-   (
-   rgb_t *rgb,
-   yiq_t *yiq
-   )
-
+void RGB_TO_YIQ ( rgb_t *rgb, yiq_t *yiq )
    {
    yiq->y = 0.2989 * rgb->r + 0.5866 * rgb->g + 0.1144 * rgb->b;
    yiq->i = 0.5959 * rgb->r - 0.2741 * rgb->g - 0.3218 * rgb->b;
@@ -59,12 +44,7 @@ void RGB_TO_YIQ
 =================
 */
 
-void YIQ_TO_RGB
-   (
-   yiq_t *yiq,
-   rgb_t *rgb
-   )
-
+void YIQ_TO_RGB ( yiq_t *yiq, rgb_t *rgb )
    {
    rgb->r = yiq->y + 0.9562 * yiq->i + 0.6210 * yiq->q;
    rgb->g = yiq->y - 0.2717 * yiq->i - 0.6485 * yiq->q;
@@ -91,7 +71,6 @@ void CMAP_BuildYIQPalette
    int    i;
    yiq_t *yiq;
    rgb_t  rgb;
-
    *yiqpal = SafeMalloc( sizeof( yiq_t ) * ( end - start + 1 ) );
    palette += start * 3;
    yiq = *yiqpal;
@@ -112,14 +91,8 @@ void CMAP_BuildYIQPalette
 =================
 */
 
-byte CMAP_GetBestColor
-   (
-   rgb_t *rgb,
-   byte  *palette,
-   int    start,
-   int    end
-   )
 
+byte CMAP_GetBestColor ( rgb_t *rgb, byte  *palette, int    start, int    end )
    {
    int    i;
    int    best;
@@ -131,6 +104,9 @@ byte CMAP_GetBestColor
    double bestdist;
    rgb_t  color;
 
+
+
+
    pal = &palette[ start * 3 ];
    bestdist = 195075.0;
    best = start;
@@ -139,20 +115,16 @@ byte CMAP_GetBestColor
       color.r = pal[ 0 ] / 256.0;
       color.g = pal[ 1 ] / 256.0;
       color.b = pal[ 2 ] / 256.0;
-
       dr = rgb->r - color.r;
       dg = rgb->g - color.g;
       db = rgb->b - color.b;
-
       dist = dr * dr + dg * dg + db * db;
       if ( dist < bestdist )
          {
          bestdist = dist;
-         best = i;
-         }
+         best = i; }
       pal += 3;
       }
-
    return( best );
    }
 
@@ -164,14 +136,7 @@ byte CMAP_GetBestColor
 =================
 */
 
-byte CMAP_GetBestYIQColor
-   (
-   yiq_t *yiq,
-   yiq_t *yiqpal,
-   int    start,
-   int    end
-   )
-
+byte CMAP_GetBestYIQColor ( yiq_t *yiq, yiq_t *yiqpal, int    start, int    end )
    {
    double di;
    double bestdist;
@@ -181,6 +146,9 @@ byte CMAP_GetBestYIQColor
    double dq;
    int    best;
 
+
+
+
    bestdist = 195075.0;
    best = start;
    for ( i = start; i <= end; i++ )
@@ -188,16 +156,13 @@ byte CMAP_GetBestYIQColor
       dy = yiq->y - yiqpal->y;
       di = yiq->i - yiqpal->i;
       dq = yiq->q - yiqpal->q;
-
       dist = dy * dy + di * di + dq * dq;
       if ( dist < bestdist )
          {
          bestdist = dist;
-         best = i;
-         }
+         best = i; }
       yiqpal++;
       }
-
    return( best );
    }
 
@@ -221,11 +186,9 @@ byte CMAP_BestColor
 
    {
    rgb_t rgb;
-
    rgb.r = r;
    rgb.g = g;
    rgb.b = b;
-
    return( CMAP_GetBestColor( &rgb, palette, start, end ) );
    }
 
@@ -237,20 +200,16 @@ byte CMAP_BestColor
 =================
 */
 
-void CMAP_CalculateColorMap
-   (
-   byte  *colormap,
-   byte  *palette,
-   byte   numshades,
-   rgb_t *rgb,
-   byte   intensity,
-   byte   start,
-   byte   end,
-   byte   palstart,
-   byte   palend,
-   int    direction
-   )
 
+
+
+
+
+
+
+
+
+void CMAP_CalculateColorMap ( byte  *colormap, byte  *palette, byte   numshades, rgb_t *rgb, byte   intensity, byte   start, byte   end, byte   palstart, byte   palend, int    direction )
    {
    int    i;
    int    j;
@@ -262,6 +221,14 @@ void CMAP_CalculateColorMap
    double db;
    rgb_t  color;
 
+
+
+
+
+
+
+
+
    if ( direction == 1 )
       {
       level = numshades;
@@ -272,29 +239,26 @@ void CMAP_CalculateColorMap
       level = 1;
       step = 1;
       }
-
    for ( i = 0; i < numshades; i++ )
       {
       pal = &palette[ start * 3 ];
       for ( j = start; j <= end; j++, pal += 3, colormap++ )
          {
+
+
          color.r = pal[ 0 ] / 256.0;
          color.g = pal[ 1 ] / 256.0;
          color.b = pal[ 2 ] / 256.0;
-
          dr = rgb->r - color.r;
          dr = dr * intensity / 255.0;
          dg = rgb->g - color.g;
          dg = dg * intensity / 255.0;
          db = rgb->b - color.b;
          db = db * intensity / 255.0;
-
          color.r += dr * ( numshades - level ) / ( numshades - 1 );
          color.g += dg * ( numshades - level ) / ( numshades - 1 );
          color.b += db * ( numshades - level ) / ( numshades - 1 );
-
          *colormap = CMAP_GetBestColor( &color, palette, palstart, palend );
-
          }
       level += step;
       }
@@ -307,6 +271,14 @@ void CMAP_CalculateColorMap
 =
 =================
 */
+
+
+
+
+
+
+
+
 
 void CMAP_BuildColorMap
    (
@@ -324,24 +296,66 @@ void CMAP_BuildColorMap
    byte    palend,
    int     direction
    )
-
    {
    *colormap = SafeMalloc( numshades * ( end - start + 1 ) );
-
    if ( direction == 1 )
       {
       CMAP_CalculateColorMap( *colormap, palette, numshades - numlight, darkcolor,
          darkintensity, start, end, palstart, palend, !direction );
+
+
+
+
+
+
+
+
+
+
+
       CMAP_CalculateColorMap( *colormap + ( numshades - numlight ) * ( end - start + 1 ),
          palette, numlight, lightcolor, lightintensity, start, end, palstart, palend, direction );
       }
+
+
+
+
+
+
+
+
+
+
+
    else
       {
       CMAP_CalculateColorMap( *colormap, palette, numlight, lightcolor,
          lightintensity, start, end, palstart, palend, direction );
+
+
+
+
+
+
+
+
+
+
+
       CMAP_CalculateColorMap( *colormap + numlight * ( end - start + 1 ),
          palette, numshades - numlight, darkcolor, darkintensity, start, end, palstart, palend, !direction );
       }
+
+
+
+
+
+
+
+
+
+
+
    }
 
 /*
@@ -351,7 +365,6 @@ void CMAP_BuildColorMap
 =
 =================
 */
-
 void CMAP_BuildMonochromeMap
    (
    byte **colormap,
@@ -364,7 +377,6 @@ void CMAP_BuildMonochromeMap
    byte   palstart,
    byte   palend
    )
-
    {
    int    i;
    byte  *pal;
@@ -375,33 +387,25 @@ void CMAP_BuildMonochromeMap
    double intensity;
    rgb_t  color;
    rgb_t  base;
-
    *colormap = SafeMalloc( end - start + 1 );
-
    pal = &palette[ start * 3 ];
    for ( i = start; i <= end; i++ )
       {
       map = *colormap + ( i - start );
-
       base.r = pal[ 0 ];
       base.g = pal[ 1 ];
       base.b = pal[ 2 ];
-
       intensity = base.r / 256.0 * 0.299 + base.g / 256.0 * 0.587 + base.b / 256.0 * 0.114;
-
       r = red * intensity;
       g = green * intensity;
       b = blue * intensity;
-
       color.r = r;
       color.g = g;
       color.b = b;
-
       *map = CMAP_GetBestColor( &color, palette, palstart, palend );
       pal += 3;
       }
    }
-
 /*
 =================
 =
@@ -409,16 +413,7 @@ void CMAP_BuildMonochromeMap
 =
 =================
 */
-
-byte CMAP_GetIntensity
-   (
-   byte  color,
-   byte  target,
-   byte *palette,
-   int   numshades
-   )
-
-   {
+byte CMAP_GetIntensity ( byte  color, byte  target, byte *palette, int   numshades ) {
    int    g1;
    int    best;
    double g;
@@ -431,17 +426,12 @@ byte CMAP_GetIntensity
    int    r2;
    double dist;
    double shade;
-   double gf;
-   int    i;
-   int    b1;
-   int    g2;
-
+   double gf; int    i; int    b1; int    g2;
    r1 = palette[ color * 3 + 0 ];
    g1 = palette[ color * 3 + 1 ];
    b1 = palette[ color * 3 + 2 ];
 
-   offset = 3 * target;
-   r2 = palette[ offset + 0 ];
+   offset = 3 * target; r2 = palette[ offset + 0 ];
    g2 = palette[ target * 3 + 1 ];
    b2 = palette[ target * 3 + 2 ];
 
@@ -449,9 +439,11 @@ byte CMAP_GetIntensity
    bestdist = 195075.0;
    for ( i = 0; i < numshades; i++ )
       {
+
+
+
       r = ( double )r1 * ( numshades - i ) / ( numshades - 1 );
-      gf = ( double )g1;
-      g = gf * ( numshades - i ) / ( numshades - 1 );
+      gf = ( double )g1; g = gf * ( numshades - i ) / ( numshades - 1 );
       b = shade = ( double )b1 * ( numshades - i ) / ( numshades - 1 );
       dist = ( r2 - r ) * ( r2 - r ) + ( g2 - g ) * ( g2 - g ) + ( b2 - b ) * ( b2 - b );
       if ( dist < bestdist )
@@ -460,7 +452,6 @@ byte CMAP_GetIntensity
          best = i;
          }
       }
-
    return( best );
    }
 
@@ -472,17 +463,18 @@ byte CMAP_GetIntensity
 =================
 */
 
-void CMAP_FindEGAColors
-   (
-   byte *palette
-   )
-
+void CMAP_FindEGAColors ( byte *palette )
    {
    int i;
 
-   for ( i = 0; i < 16; i++ )
-      {
+   for ( i = 0; i < 16; i++ ) {
       egacolor[ i ] = CMAP_BestColor( egargb[ i * 3 + 0 ] / 256.0,
          egargb[ i * 3 + 1 ] / 256.0, egargb[ i * 3 + 2 ] / 256.0, palette, 0, 255 );
       }
+
+
+
+
+
+
    }
