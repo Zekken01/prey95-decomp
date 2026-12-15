@@ -602,69 +602,58 @@ void SkyTextureSpan(int x1, int y1, int x2, int y2)
 = CheckTransformAngles
 ===================
 */
-void CheckTransformAngles(viewer_t *viewer)
-{
-  float sp, cy, sy;
-  int t6;
-  vector3 t[3];
-  float cy2;
-  float roll;
-  vector3 *forward;
-  register float cp2;
-  float cp;
-  float sp2;
-  vector3 *right;
-  float t13;
-  float sr;
-  vector3 m[3];
-  float sy2;
-  float t12;
-  float pitch;
-  float t1;
-  float yaw, cr;
-  float t0;
-  right = &viewer->right;
-  forward = &viewer->forward;
-  yaw = atan2(-forward->x, forward->z);
-  t13 = (t12 = yaw);
-  cy = cos(t13);
-  sy = sin(t12);
-  pitch = atan2(-forward->y, (cy * forward->z) + ((-sy) * forward->x));
-  cp = cos(pitch);
-  sp = sin(pitch);
-  roll = atan2(((cy * sp) * right->z) + ((((-sp) * sy) * right->x) + (cp * right->y)), (cy * right->x) + (sy * right->z));
-  cr = cos(-roll);
-  sr = sin(-roll);
-  cp2 = cos(-pitch);
-  sp2 = sin(-pitch);
-  t1 = -yaw;
-  cy2 = cos(-yaw);
-  sy2 = sin(t1);
-  m[0].x = ((sy2 * sp2) * sr) + (cy2 * cr);
-  m[0].y = (cy2 * sr) - ((sy2 * sp2) * cr);
-  m[0].z = sy2 * cp2;
-  m[1].x = sr * (-cp2);
-  m[1].y = cp2 * cr;
-  (*(m + 1)).z = sp2;
-  (*(m + 2)).x = ((cy2 * sp2) * sr) + ((-sy2) * cr);
-  m[2].y = ((-sy2) * sr) - ((cy2 * sp2) * cr);
-  m[2].z = (t0 = cy2 * cp2);
-  t[0].x = ((m[0].x * _IVEC.x) + (m[0].y * _IVEC.y)) + (_IVEC.z * m[0].z);
-  t[0].y = (((*(1 + m)).x * _IVEC.x) + ((*(m + 1)).y * _IVEC.y)) + (m[1].z * _IVEC.z);
-  t[0].z = ((m[2].x * _IVEC.x) + (m[2].y * _IVEC.y)) + (m[2].z * _IVEC.z);
-  t[1].x = ((_JVEC.y * m[0].y) + (_JVEC.x * (*m).x)) + (m[0].z * _JVEC.z);
-  t[1].y = ((m[1].x * _JVEC.x) + (m[1].y * _JVEC.y)) + (m[1].z * _JVEC.z);
-  t[1].z = ((m[2].x * _JVEC.x) + (m[2].y * _JVEC.y)) + (m[2].z * _JVEC.z);
-  t6 = 0;
-  t[2].x = (_KVEC.z * (*m).z) + ((m[t6].x * _KVEC.x) + (m[(long) 0].y * _KVEC.y));
-  (*(t + 2)).y = ((_KVEC.y * (*(1 + m)).y) + (m[1].x * _KVEC.x)) + ((m + 1)[0].z * _KVEC.z);
-  (*(t + 2)).z = ((m[2].x * _KVEC.x) + ((*(2 + m)).y * _KVEC.y)) + (m[2].z * _KVEC.z);
-  if (((((((((fabs(viewer->right.x - t[0].x) >= 0.001) || (fabs(viewer->right.y - t[0].y) >= 0.001)) || (fabs(viewer->right.z - t[0].z) >= 0.001)) || (fabs(viewer->up.x - t[1].x) >= 0.001)) || (fabs(viewer->up.y - t[1].y) >= 0.001)) || (fabs(viewer->up.z - t[1].z) >= 0.001)) || (fabs(viewer->forward.x - (*(2 + t)).x) >= 0.001)) || (fabs(viewer->forward.y - t[2].y) >= 0.001)) || (fabs(viewer->forward.z - t[2].z) >= 0.001))
-  {
-    printf("\n goddamnit!");
-    fflush(stdout);
-  }
-}
+void CheckTransformAngles( viewer_t *viewer )
+   {
+   vector3 *right;
+   vector3 *forward;
+   float yaw, pitch, roll;
+   float sp, cp, sy, cy, sr, cr;
+   vector3 m0, m1, m2;
+   vector3 t0, t1, t2;
+
+   right = &viewer->right;
+   forward = &viewer->forward;
+   yaw = atan2( -forward->x, forward->z );
+   cy = cos( yaw );
+   sy = sin( yaw );
+   pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
+   sp = sin( pitch );
+   cp = cos( pitch );
+   roll = atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
+   sr = sin( -roll );
+   cr = cos( -roll );
+   sp = sin( -pitch );
+   cp = cos( -pitch );
+   cy = cos( -yaw );
+   sy = sin( -yaw );
+   m0.x = sy * sp * sr + cy * cr;
+   m0.y = cy * sr - sy * sp * cr;
+   m0.z = sy * cp;
+   m1.x = sr * -cp;
+   m1.y = cp * cr;
+   m1.z = sp;
+   m2.x = cy * sp * sr + -sy * cr;
+   m2.y = -sy * sr - cy * sp * cr;
+   m2.z = cy * cp;
+   t0.x = ( m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z );
+   t0.y = ( m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z );
+   t0.z = ( m2.x * _IVEC.x + m2.y * _IVEC.y + m2.z * _IVEC.z );
+   t1.x = ( m0.x * _JVEC.x + m0.y * _JVEC.y + m0.z * _JVEC.z );
+   t1.y = ( m1.x * _JVEC.x + m1.y * _JVEC.y + m1.z * _JVEC.z );
+   t1.z = ( m2.x * _JVEC.x + m2.y * _JVEC.y + m2.z * _JVEC.z );
+   t2.x = ( m0.x * _KVEC.x + m0.y * _KVEC.y + m0.z * _KVEC.z );
+   t2.y = ( m1.x * _KVEC.x + m1.y * _KVEC.y + m1.z * _KVEC.z );
+   t2.z = ( m2.x * _KVEC.x + m2.y * _KVEC.y + m2.z * _KVEC.z );
+   if ( fabs( viewer->right.x - t0.x ) >= 0.001 || fabs( viewer->right.y - t0.y ) >= 0.001 ||
+        fabs( viewer->right.z - t0.z ) >= 0.001 || fabs( viewer->up.x - t1.x ) >= 0.001 ||
+        fabs( viewer->up.y - t1.y ) >= 0.001 || fabs( viewer->up.z - t1.z ) >= 0.001 ||
+        fabs( viewer->forward.x - t2.x ) >= 0.001 || fabs( viewer->forward.y - t2.y ) >= 0.001 ||
+        fabs( viewer->forward.z - t2.z ) >= 0.001 )
+      {
+      printf( "\n goddamnit!" );
+      fflush( stdout );
+      }
+   }
 /*
 ===================
 = TransformComponentArray
