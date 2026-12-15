@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 361 / 445. Modules fully matching (code + data): 16 / 30 (19.1% of code bytes).
+Functions matching: 362 / 445. Modules fully matching (code + data): 16 / 30 (19.1% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -24,7 +24,7 @@ Functions matching: 361 / 445. Modules fully matching (code + data): 16 / 30 (19
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
 | prey/cli_util | 45 | 42 | 0x1D10 | no | yes | started |
-| prey/actor | 30 | 23 | 0x17D0 | no | yes | started |
+| prey/actor | 30 | 24 | 0x17D0 | no | yes | started |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
 | libmact/clrmap | 11 | 8 | 0x8D7 | no | yes | started |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |

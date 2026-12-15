@@ -983,9 +983,10 @@ void PerspectiveProject( vertex_t *v, viewer_t *viewer )
 
    if ( v->pcvert == NULL )
       {
-      v->pcvert = _newpcvertptr++;
+      v->pcvert = _newpcvertptr;
       invz = viewer->projscale / v->xformed.z;
-      v->pcvert->invz = invz;
+      _newpcvertptr->invz = invz;
+      _newpcvertptr++;
       FloatToFixed( &v->pcvert->x, v->xformed.x * invz + 160 * 65536 );
       FloatToFixed( &v->pcvert->y, v->xformed.y * invz * _inv_aspect_ratio + 100 * 65536 );
       }

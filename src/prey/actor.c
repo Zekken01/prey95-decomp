@@ -691,7 +691,7 @@ void CollectBlockingCandidates
    if ( node == NULL )
       return;
 
-   node->dist = dist = NewDist( node, pt );
+   dist = node->dist = NewDist( node, pt );
 
    if ( dist > _sphere_radius )
       {
@@ -699,10 +699,10 @@ void CollectBlockingCandidates
       }
    else if ( dist < -_sphere_radius )
       {
-      if ( node->back == NULL )
-         AddBlockingCandidate( node );
-      else
+      if ( node->back != NULL )
          CollectBlockingCandidates( node->back, pt );
+      else
+         AddBlockingCandidate( node );
       }
    else
       {

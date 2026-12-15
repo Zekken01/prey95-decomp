@@ -303,14 +303,14 @@ float _texture_scale;
 void InitCamera( camera_t *cam )
    {
    vector3 corner;
-   vector3 yvec;
-   vector3 xvec;
    vector3 up;
-   vector3 normal;
+   vector3 xvec;
+   float   s;
+   float   c;
    vector3 right;
    vector3 edge;
-   float   c;
-   float   s;
+   vector3 normal;
+   vector3 yvec;
 
    memset( cam, 0, sizeof( camera_t ) );
 
@@ -342,8 +342,8 @@ void InitCamera( camera_t *cam )
    TOKEN_GetSpecific( thandle, "viewangle" );
    TOKEN_Get( thandle, 0 );
 
-   yvec.x = 0; yvec.y = 1; yvec.z = 0;
    xvec.x = 1; xvec.y = 0; xvec.z = 0;
+   yvec.x = 0; yvec.y = 1; yvec.z = 0;
 
    if ( fabs( normal.x ) > fabs( normal.y ) )
       {
