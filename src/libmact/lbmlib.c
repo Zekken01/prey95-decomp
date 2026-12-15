@@ -4,57 +4,7 @@
 
 #include <string.h>
 
-typedef unsigned char  byte;
-typedef unsigned char  UBYTE;
-typedef short          WORD;
-typedef unsigned short UWORD;
-typedef long           LONG;
-typedef short          int16;
-typedef long           int32;
-typedef int            boolean;
-
-#define false 0
-#define true  1
-
-typedef enum
-   {
-   ms_none,
-   ms_mask,
-   ms_transcolor,
-   ms_lasso
-   } mask_t;
-
-typedef enum
-   {
-   cm_none,
-   cm_rle1
-   } compress_t;
-
-typedef struct
-   {
-   UWORD w, h;
-   WORD  x, y;
-   UBYTE nPlanes;
-   UBYTE masking;
-   UBYTE compression;
-   UBYTE pad1;
-   UWORD transparentColor;
-   UBYTE xAspect, yAspect;
-   WORD  pageWidth, pageHeight;
-   } bmhd_t;
-
-#define FORMID ( 'F' + ( 'O' << 8 ) + ( ( int )'R' << 16 ) + ( ( int )'M' << 24 ) )
-#define ILBMID ( 'I' + ( 'L' << 8 ) + ( ( int )'B' << 16 ) + ( ( int )'M' << 24 ) )
-#define PBMID  ( 'P' + ( 'B' << 8 ) + ( ( int )'M' << 16 ) + ( ( int )' ' << 24 ) )
-#define BMHDID ( 'B' + ( 'M' << 8 ) + ( ( int )'H' << 16 ) + ( ( int )'D' << 24 ) )
-#define BODYID ( 'B' + ( 'O' << 8 ) + ( ( int )'D' << 16 ) + ( ( int )'Y' << 24 ) )
-#define CMAPID ( 'C' + ( 'M' << 8 ) + ( ( int )'A' << 16 ) + ( ( int )'P' << 24 ) )
-
-#define BPLANESIZE 128
-
-void  Error( char *error, ... );
-int16 MotoShort( int16 l );
-int32 MotoLong( int32 l );
+#include "lbmlib.h"
 
 static byte bitplanes[ 9 ][ BPLANESIZE ];   // max size 1024 by 9 bit planes
 
@@ -65,18 +15,10 @@ static byte bitplanes[ 9 ][ BPLANESIZE ];   // max size 1024 by 9 bit planes
 =
 ================
 */
-
-int Align
-   (
-   int l
-   )
-
+int Align ( int l )
    {
    if ( l & 1 )
-      {
       return( l + 1 );
-      }
-
    return( l );
    }
 
@@ -89,19 +31,11 @@ int Align
 =
 ================
 */
-
-byte *LBMRLEDecompress
-   (
-   byte *source,
-   byte *unpacked,
-   int   bpwidth
-   )
-
+byte *LBMRLEDecompress ( byte *source, byte *unpacked, int   bpwidth )
    {
    int  count;
    byte b;
    byte rept;
-
    count = 0;
 
    do
@@ -126,16 +60,11 @@ byte *LBMRLEDecompress
          {
          rept = 0;               // rept of 0x80 is NOP
          }
-
-      count += rept;
-
-      }
+      count += rept; }
    while ( count < bpwidth );
 
    if ( count > bpwidth )
-      {
       Error( "LBMRLEDecompress: Decompression exceeded width!\n" );
-      }
 
    return( source );
    }
@@ -148,20 +77,11 @@ byte *LBMRLEDecompress
 =================
 */
 
-void MungeBitPlanes
-   (
-   int   width,
-   byte *dest,
-   int   nplanes
-   )
-
-   {
+void MungeBitPlanes ( int   width, byte *dest, int   nplanes ) {
    int  x;
    int  p;
    int  bit;
-   int  color;
-   int  offset;
-
+   int  color; int  offset;
    offset = 0;
    bit = 8;
    for ( x = 0; x < width; x++ )
@@ -175,9 +95,9 @@ void MungeBitPlanes
       bit--;
       if ( bit == 0 )
          {
+
          offset++;
-         bit = 8;
-         }
+         bit = 8; }
       }
    }
 
@@ -188,7 +108,6 @@ void MungeBitPlanes
 =
 =================
 */
-
 int LoadLBM
    (
    byte *lbmbuffer,
@@ -203,25 +122,20 @@ int LoadLBM
    int     formlength;
    int     y;
    int     chunktype;
+
+
+
+
+
    boolean masked = false;
    int     chunklength;
    byte   *body_p;
    byte   *LBM_P;
    int     rowsize;
-   int     p;
-   int     planes;
-   int     formtype;
-   byte   *pic_p;
-   bmhd_t  bmhd;
-
-   //
-   // parse the LBM header
-   //
+   int     p; int     planes; int     formtype; byte   *pic_p; bmhd_t  bmhd;
    LBM_P = lbmbuffer;
    if ( *( int * )LBM_P != FORMID )
-      {
       Error( "LoadLBM: No FORM ID at start of file!\n" );
-      }
 
    LBM_P += 4;
    formlength = MotoLong( *( int * )LBM_P );
@@ -230,10 +144,8 @@ int LoadLBM
 
    formtype = *( int * )LBM_P;
 
-   if ( ( formtype != ILBMID ) && ( formtype != PBMID ) )
-      {
-      Error( "Unrecognized form type: %c%c%c%c\n", formtype & 0xff,
-         ( formtype >> 8 ) & 0xff, ( formtype >> 16 ) & 0xff, ( formtype >> 24 ) & 0xff );
+   if ( ( formtype != ILBMID ) && ( formtype != PBMID ) ) {
+      Error( "Unrecognized form type: %c%c%c%c\n", formtype & 0xff, ( formtype >> 8 ) & 0xff, ( formtype >> 16 ) & 0xff, ( formtype >> 24 ) & 0xff );
       }
 
    LBM_P += 4;
@@ -243,11 +155,11 @@ int LoadLBM
    //
    while ( LBM_P < LBMEND_P )
       {
+
       chunktype = *( int * )LBM_P;
       LBM_P += 4;
       chunklength = MotoLong( *( int * )LBM_P );
       LBM_P += 4;
-
       switch ( chunktype )
          {
          case BMHDID:
@@ -263,9 +175,7 @@ int LoadLBM
             *height = bmhd.h;
 
             if ( ( bmhd.w > 320 ) || ( bmhd.h > 200 ) )
-               {
                return( 1 );
-               }
             break;
 
          case CMAPID:
@@ -282,10 +192,8 @@ int LoadLBM
                //
                // unpack PBM
                //
-               for ( y = 0; y < bmhd.h; y++, pic_p += bmhd.w )
-                  {
-                  if ( bmhd.compression == cm_rle1 )
-                     {
+               for ( y = 0; y < bmhd.h; y++, pic_p += bmhd.w ) {
+                  if ( bmhd.compression == cm_rle1 ) {
                      body_p = LBMRLEDecompress( body_p, pic_p, bmhd.w );
                      }
                   else if ( bmhd.compression == cm_none )
@@ -308,35 +216,27 @@ int LoadLBM
                   }
 
                rowsize = ( ( bmhd.w + 15 ) / 16 ) * 2;
-
                for ( y = 0; y < bmhd.h; y++, pic_p += bmhd.w )
                   {
                   for ( p = 0; p < planes; p++ )
                      {
                      if ( bmhd.compression == cm_rle1 )
-                        {
                         body_p = LBMRLEDecompress( body_p, bitplanes[ p ], rowsize );
-                        }
                      else if ( bmhd.compression == cm_none )
                         {
                         memcpy( bitplanes[ p ], body_p, rowsize );
                         body_p += rowsize;
                         }
                      }
-
                   MungeBitPlanes( bmhd.w, pic_p, bmhd.nPlanes );
                   }
                }
             break;
          }
-
       LBM_P += Align( chunklength );
       }
-
    if ( masked )
-      {
       return( 2 );
-      }
 
    return( 0 );
    }
