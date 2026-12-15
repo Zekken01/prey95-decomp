@@ -65,21 +65,38 @@ vidinfo_t vid;
 =================
 */
 
-void VID_Init
-   (
-   byte *palette,
-   int   videotype,
-   int   videosize
-   )
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void VID_Init ( byte *palette, int   videotype, int   videosize )
    {
    union REGS regs;
 
    regs.w.ax = 0x13;
+
+
    int386( 0x10, &regs, &regs );
 
-   VID_SetPalette( palette );
 
+
+
+   VID_SetPalette( palette );
    vid_flushall = true;
    vid.width = SCREENWIDTH;
    vid.height = SCREENHEIGHT;
@@ -90,7 +107,6 @@ void VID_Init
    vid.numcolors = 256;
    vid.buffer = display_buffer;
    }
-
 /*
 =================
 =
@@ -98,17 +114,17 @@ void VID_Init
 =
 =================
 */
-
-void VID_Shutdown
-   (
-   void
-   )
-
+void VID_Shutdown ( void )
    {
    union REGS regs;
 
    regs.w.ax = 0x3;
+
+
    int386( 0x10, &regs, &regs );
+
+
+
    }
 
 void VID_GetBuffer
@@ -127,17 +143,11 @@ void VID_GetBuffer
 =================
 */
 
-void VID_Update
-   (
-   int x,
-   int y
-   )
-
+void VID_Update ( int x, int y )
    {
    vid_flushall = false;
    VidCopy( ( byte * )0xa0000, vid.buffer );
    }
-
 /*
 =================
 =
@@ -145,13 +155,13 @@ void VID_Update
 =
 =================
 */
-
 void VID_UpdateScreen
    (
    void
    )
 
    {
+
    VID_Update( 0, 0 );
    }
 
@@ -163,11 +173,8 @@ void VID_UpdateScreen
 =================
 */
 
-void VID_NormalizePalette
-   (
-   byte *pal
-   )
 
+void VID_NormalizePalette ( byte *pal )
    {
    int16 i;
 
@@ -176,7 +183,6 @@ void VID_NormalizePalette
       pal[ i ] = pal[ i ] >> 2;
       }
    }
-
 /*
 =================
 =
@@ -184,12 +190,7 @@ void VID_NormalizePalette
 =
 =================
 */
-
-void VID_GetPalette
-   (
-   byte *pal
-   )
-
+void VID_GetPalette ( byte *pal )
    {
    int16 i;
 
@@ -199,7 +200,6 @@ void VID_GetPalette
       pal[ i ] = inp( PEL_DATA ) << 2;
       }
    }
-
 /*
 =================
 =
@@ -207,12 +207,7 @@ void VID_GetPalette
 =
 =================
 */
-
-void VID_SetPalette
-   (
-   byte *pal
-   )
-
+void VID_SetPalette ( byte *pal )
    {
    int16 i;
 
@@ -222,15 +217,12 @@ void VID_SetPalette
       outp( PEL_DATA, pal[ i ] >> 2 );
       }
    }
-
 /*
 =================
 =
 = VID_ClearViewBuffer
-=
 =================
 */
-
 void VID_ClearViewBuffer
    (
    int color
@@ -256,18 +248,27 @@ void ServiceEvents
 =================
 */
 
-void MOUSE_GetPosition
-   (
-   int32 *x,
-   int32 *y
-   )
 
+
+
+
+
+
+
+
+
+
+void MOUSE_GetPosition ( int32 *x, int32 *y )
    {
    union REGS inregs;
    union REGS outregs;
 
    inregs.w.ax = 3;
+
    int386( 0x33, &inregs, &outregs );
+
+
+
 
    *x = ( int16 )outregs.w.cx;
    *y = ( int16 )outregs.w.dx;
@@ -281,23 +282,21 @@ void MOUSE_GetPosition
 =================
 */
 
-void MOUSE_GetDelta
-   (
-   int32 *x,
-   int32 *y
-   )
-
+void MOUSE_GetDelta ( int32 *x, int32 *y )
    {
    union REGS inregs;
    union REGS outregs;
 
    inregs.w.ax = 0xb;
+
    int386( 0x33, &inregs, &outregs );
+
+
+
 
    *x = ( int16 )outregs.w.cx;
    *y = ( int16 )outregs.w.dx;
    }
-
 /*
 =================
 =
@@ -305,18 +304,21 @@ void MOUSE_GetDelta
 =
 =================
 */
-
 int32 MOUSE_GetButtons
    (
    void
    )
-
    {
    union REGS inregs;
    union REGS outregs;
-
    inregs.w.ax = 3;
+
    int386( 0x33, &inregs, &outregs );
+
+
+
+
+
 
    return( outregs.h.bl );
    }
@@ -329,17 +331,18 @@ int32 MOUSE_GetButtons
 =================
 */
 
-boolean MOUSE_Init
-   (
-   void
-   )
 
+boolean MOUSE_Init ( void )
    {
    union REGS inregs;
    union REGS outregs;
 
    inregs.w.ax = 0;
+
    int386( 0x33, &inregs, &outregs );
+
+
+
 
    return( outregs.w.ax == 0xffff );
    }
