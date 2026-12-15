@@ -211,34 +211,44 @@ void DrawBlockShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
 
 void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
    {
-   int i;
-   int iu;
-   int iv;
-   int su;
-   int sv;
-   int lit;
+   int  sv;
+   int  i;
+   int  x;
+   int  iv;
+   byte shade;
+   int  su;
+   int  lit;
+   int  iu;
 
-   for ( i = 0; i <= count; i++ )
+   i = 0;
+   if ( i <= count )
       {
-      iu = u >> 16;
-      iv = v >> 16;
-      if ( iv < 0 )
-         iv = 0;
-      if ( iu < 0 )
-         iu = 0;
-      su = iu >> 4;
-      sv = iv >> 4;
-      iu >>= _miplevel;
-      iv >>= _miplevel;
-      if ( su > _currpoly->lightwidth - 2 )
-         su = _currpoly->lightwidth - 2;
-      if ( sv > _currpoly->lightheight - 2 )
-         sv = _currpoly->lightheight - 2;
-      lit = *( _shademap + su + ( _currpoly->lightwidth - 1 ) * sv );
-      lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
-      *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
-      u += du;
-      v += dv;
+      do
+         {
+         x = u >> 16;
+         iv = v >> 16;
+         iu = x;
+         if ( iv < 0 )
+            iv = 0;
+         if ( iu < 0 )
+            iu = 0;
+         su = iu >> 4;
+         sv = iv >> 4;
+         iu >>= _miplevel;
+         iv >>= _miplevel;
+         if ( su > _currpoly->lightwidth - 2 )
+            su = _currpoly->lightwidth - 2;
+         if ( sv > _currpoly->lightheight - 2 )
+            sv = _currpoly->lightheight - 2;
+         shade = *( _shademap + su + ( _currpoly->lightwidth - 1 ) * sv );
+         lit = shade;
+         lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
+         *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
+         u += du;
+         v += dv;
+         i++;
+         }
+      while ( i <= count );
       }
    }
 
