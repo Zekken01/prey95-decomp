@@ -53,11 +53,9 @@ typedef struct  // guess (DPMI free memory info)
 
 static memzone_t *MemoryZone[ MAXZONES ] = { NULL };
 static meminfo_t  MemInfo;
-
 void Z_FreeZone( int zonenum );
 int  Z_AvailHeap( void );
 void Z_DumpHeap( int lowtag, int hightag );
-
 /*
 =================
 =
@@ -65,7 +63,6 @@ void Z_DumpHeap( int lowtag, int hightag );
 =
 =================
 */
-
 static memzone_t *Z_GetZonePtr
    (
    int zonenum
@@ -87,6 +84,7 @@ static memzone_t *Z_GetZonePtr
 =
 =================
 */
+
 
 static void Z_SetZonePtr
    (
@@ -111,6 +109,7 @@ static void Z_SetZonePtr
 =================
 */
 
+
 static void Z_ClearZone
    (
    int zonenum,
@@ -119,19 +118,31 @@ static void Z_ClearZone
 
    {
    memblock_t *block;
-
    // set the entire zone to one free block
    block = ( memblock_t * )( ( byte * )zone + sizeof( memzone_t ) );
-   zone->blocklist.tag  = PU_STATIC;
-   zone->blocklist.zone = zonenum;
-   zone->blocklist.prev = zone->blocklist.next = block;
-   zone->blocklist.user = ( void ** )zone;
+
+
+
+
+
+
+
+
+   zone->blocklist.tag  = PU_STATIC; zone->blocklist.zone = zonenum; zone->blocklist.prev = zone->blocklist.next = block; zone->blocklist.user = ( void ** )zone;
    zone->rover = block;
+
+
+
 
    block->user = NULL; // free block
    block->prev = block->next = &zone->blocklist;
    block->size = zone->size - sizeof( memzone_t );
    block->zone = zonenum;
+
+
+
+
+
    }
 
 /*
@@ -141,6 +152,7 @@ static void Z_ClearZone
 =
 =================
 */
+
 
 static memzone_t *Z_AllocateZone
    (
@@ -159,6 +171,7 @@ static memzone_t *Z_AllocateZone
       }
 
    zone->size = size;
+
    Z_ClearZone( zonenum, zone );
 
    return( zone );
@@ -171,6 +184,7 @@ static memzone_t *Z_AllocateZone
 =
 =================
 */
+
 
 static int Z_GetFreeZone
    (
@@ -207,6 +221,7 @@ static int Z_GetFreeZone
 =================
 */
 
+
 int Z_Init
    (
    int size
@@ -215,10 +230,12 @@ int Z_Init
    {
    int zonenum;
 
+
    zonenum = Z_GetFreeZone();
    Z_SetZonePtr( zonenum, Z_AllocateZone( zonenum, size ) );
 
    return( zonenum );
+
    }
 
 /*
@@ -228,6 +245,7 @@ int Z_Init
 =
 =================
 */
+
 
 void Z_ShutDownZone
    (
@@ -251,6 +269,7 @@ void Z_ShutDownZone
 =================
 */
 
+
 void Z_ShutDown
    (
    void
@@ -261,12 +280,7 @@ void Z_ShutDown
 
    for( i = 0; i < MAXZONES; i++ )
       {
-      if ( Z_GetZonePtr( i ) != NULL )
-         {
-         Z_FreeZone( i );
-         free( Z_GetZonePtr( i ) );
-         Z_SetZonePtr( i, NULL );
-         }
+      if ( Z_GetZonePtr( i ) != NULL ) { Z_FreeZone( i ); free( Z_GetZonePtr( i ) ); Z_SetZonePtr( i, NULL ); }
       }
    }
 
@@ -277,6 +291,7 @@ void Z_ShutDown
 =
 =================
 */
+
 
 int Z_GetSize
    (
@@ -304,6 +319,7 @@ int Z_GetSize
 =================
 */
 
+
 void Z_Free
    (
    void *ptr
@@ -327,20 +343,23 @@ void Z_Free
       Error( "Z_Free: freed a freed pointer" );
       }
 
+
    if ( block->user > ( void ** )0x100 )
       {
       // smaller values are not pointers
       *block->user = 0;  // clear the user's mark
       }
 
-   block->user = NULL;  // mark as free
 
+   block->user = NULL;  // mark as free
    // NOTE: the volatile casts reproduce the read-modify-write 'add [mem],reg'
-   // the original binary has here; no plainer source found yet.
    other = block->prev;
+
    if ( !other->user )
       {
       // merge with previous free block
+
+
       ( ( volatile memblock_t * )other )->size += block->size;
       other->next = block->next;
       other->next->prev = other;
@@ -355,6 +374,8 @@ void Z_Free
    if ( !other->user )
       {
       // merge the next free block onto the end
+
+
       ( ( volatile memblock_t * )block )->size += other->size;
       block->next = other->next;
       block->next->prev = block;
@@ -373,6 +394,7 @@ void Z_Free
 =================
 */
 
+
 void Z_FreeTags
    (
    int zonenum,
@@ -386,28 +408,27 @@ void Z_FreeTags
    memzone_t  *zone;
 
    zone = Z_GetZonePtr( zonenum );
-   if ( zone == NULL )
-      {
-      return;
-      }
-
+   if ( zone == NULL ) {
+      return; }
    for( block = zone->blocklist.next; block != &zone->blocklist;
       block = next )
       {
       // get link before freeing
-      next = block->next;
 
-      // free block?
+
+      next = block->next;
       if ( !block->user )
          {
          continue;
          }
+
 
       if ( ( block->tag >= lowtag ) && ( block->tag <= hightag ) )
          {
          Z_Free( ( byte * )block + sizeof( memblock_t ) );
          }
       }
+
    }
 
 /*
@@ -460,6 +481,14 @@ void Z_FreeZone
 =================
 */
 
+
+
+
+
+
+
+
+
 void *Z_Malloc
    (
    int size,
@@ -484,9 +513,18 @@ void *Z_Malloc
          size, zonenum );
       }
 
+
+
+
+
+
+
    size += sizeof( memblock_t );   // account for size of block header
 
    // if there is a free block behind the rover, back up over it
+
+
+
    base = zone->rover;
    if ( !base->prev->user )
       {
@@ -513,14 +551,20 @@ void *Z_Malloc
          if ( rover->tag < PU_PURGELEVEL )
             {
             // hit a block that can't be purged, so move base past it
+
+
             base = rover->next;
             rover = base;
             }
          else
             {
             // free the rover block (adding the size to base)
+
+
             base = base->prev;  // the rover can be the base block
+
             Z_Free( ( byte * )rover + sizeof( memblock_t ) );
+
             base = base->next;
             rover = base->next;
             }
@@ -533,16 +577,20 @@ void *Z_Malloc
    while( base->user || ( base->size < size ) );
 
    // found a block big enough
+
+
    extra = base->size - size;
    if ( extra > MINFRAGMENT )
       {
       // there will be a free fragment after the allocated block
+
+
       newblock = ( memblock_t * )( ( byte * )base + size );
+
+
       newblock->user = NULL;    // free block
-      newblock->tag = 0;
-      newblock->size = extra;
-      newblock->prev = base;
-      newblock->zone = zonenum;
+      newblock->tag = 0; newblock->size = extra;
+      newblock->prev = base; newblock->zone = zonenum;
       newblock->next = base->next;
       newblock->next->prev = newblock;
       base->next = newblock;
@@ -553,6 +601,7 @@ void *Z_Malloc
       {
       // mark as an in use block
       base->user = user;
+
       *( void ** )user = ( void * )( ( byte * )base + sizeof( memblock_t ) );
       }
    else
@@ -571,7 +620,9 @@ void *Z_Malloc
    // next allocation will start looking here
    zone->rover = base->next;
 
+
    base->id = ZONEID;
+
 
    return( ( void * )( ( byte * )base + sizeof( memblock_t ) ) );
    }
@@ -583,6 +634,7 @@ void *Z_Malloc
 =
 =================
 */
+
 
 void Z_Realloc
    (
@@ -599,12 +651,11 @@ void Z_Realloc
    int         zonenum;
 
    block = ( memblock_t * )( ( byte * )*ptr - sizeof( memblock_t ) );
-   zonenum = block->zone;
 
+   zonenum = block->zone;
    if ( Z_GetZonePtr( zonenum ) == NULL )
       {
-      Error( "Z_Realloc: Tried to reallocate pointer to inactive zone %d.",
-         block->zone );
+      Error( "Z_Realloc: Tried to reallocate pointer to inactive zone %d.", block->zone );
       }
 
    oldsize = block->size;
@@ -629,6 +680,7 @@ void Z_Realloc
 =================
 */
 
+
 int Z_ZoneUsed
    (
    int zonenum
@@ -646,6 +698,7 @@ int Z_ZoneUsed
       }
 
    heapsize = 0;
+
    for( block = zone->blocklist.next; ; block = block->next )
       {
       if ( ( block->tag > 0 ) && ( block->user > 0 ) )
@@ -669,6 +722,7 @@ int Z_ZoneUsed
 =
 =================
 */
+
 
 int Z_ZoneFree
    (
@@ -698,6 +752,7 @@ int Z_ZoneFree
          {
          break;
          }
+
       }
 
    return( heapsize );
@@ -710,6 +765,7 @@ int Z_ZoneFree
 =
 =================
 */
+
 
 int Z_ZoneSize
    (
@@ -736,6 +792,7 @@ int Z_ZoneSize
 =================
 */
 
+
 void Z_ChangeTag
    (
    void *ptr,
@@ -746,7 +803,6 @@ void Z_ChangeTag
    memblock_t *block;
 
    block = ( memblock_t * )( ( byte * )ptr - sizeof( memblock_t ) );
-
    if ( Z_GetZonePtr( block->zone ) == NULL )
       {
       Error( "Z_ChangeTag: Received pointer to inactive zone %d.", block->zone );
@@ -763,6 +819,7 @@ void Z_ChangeTag
 =================
 */
 
+
 int Z_AvailHeap
    (
    void
@@ -772,13 +829,22 @@ int Z_AvailHeap
    union  REGS  regs;
    struct SREGS sregs;
 
+
    memset( &sregs, 0, sizeof( sregs ) );
+
    regs.x.eax = 0x500;
    sregs.es = FP_SEG( &MemInfo );
    regs.x.edi = FP_OFF( &MemInfo );
+
    int386x( 0x31, &regs, &regs, &sregs );
 
    return( MemInfo.LargestBlockAvail );
+
+
+
+
+
+
    }
 
 /*
@@ -788,6 +854,7 @@ int Z_AvailHeap
 =
 =================
 */
+
 
 void Z_DumpHeap
    (
@@ -806,15 +873,16 @@ void Z_DumpHeap
       zone = Z_GetZonePtr( i );
       if ( zone == NULL )
          {
-         SoftwareError( "ZONE %d not active.\n", i );
-         }
+         SoftwareError( "ZONE %d not active.\n", i ); }
       else
          {
-         totalsize = 0;
-         SoftwareError( "ZONE %d\n", i );
-         SoftwareError( "zone size: %i  location: %p\n", zone->size, zone );
-         SoftwareError( "tag range: %i to %i\n", lowtag, hightag );
 
+
+
+
+
+         totalsize = 0;
+         SoftwareError( "ZONE %d\n", i ); SoftwareError( "zone size: %i  location: %p\n", zone->size, zone ); SoftwareError( "tag range: %i to %i\n", lowtag, hightag );
          for( block = zone->blocklist.next; ; block = block->next )
             {
             if ( ( block->tag >= lowtag ) && ( block->tag <= hightag ) )
@@ -828,6 +896,7 @@ void Z_DumpHeap
                {
                break;  // all blocks have been hit
                }
+
 
             if ( ( byte * )block + block->size != ( byte * )block->next )
                {
@@ -844,8 +913,8 @@ void Z_DumpHeap
                SoftwareError( "ERROR: two consecutive free blocks\n" );
                }
             }
-         SoftwareError( "Total Size of blocks = %ld\n", totalsize );
-         }
+
+         SoftwareError( "Total Size of blocks = %ld\n", totalsize ); }
       }
    }
 
@@ -856,6 +925,8 @@ void Z_DumpHeap
 =
 =================
 */
+
+
 
 void Z_CheckHeap
    (
@@ -893,11 +964,18 @@ void Z_CheckHeap
             Error( "Z_CheckHeap: two consecutive free blocks\n" );
             }
 
+
+
          if ( ( block->tag > 0 ) && ( block->user > 0 ) &&
             ( block->id != ZONEID ) )
             {
+
             Error( "Z_CheckHeap: Corrupted pretag\n" );
             }
+
+
+
          }
+
       }
    }
