@@ -103,6 +103,39 @@ volatile kb_scancode KB_LastScan;
 =================
 */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void KB_KeyEvent
    (
    int scancode,
@@ -114,28 +147,34 @@ void KB_KeyEvent
 
    if ( !keypressed )
       {
+
       KB_KeyDown[ scancode ] = false;
       }
    else
       {
+
       KB_KeyDown[ scancode ] = true;
+
 
       KB_LastScan = scancode;
 
-      if ( !KB_KeypadActive() &&
-         ( ( ( scancode >= 0x47 ) && ( scancode <= 0x53 ) ) ||
-           ( ( scancode >= 0x67 ) && ( scancode <= 0x68 ) ) ||
-           ( scancode == 0x37 ) ) )
-         {
+
+      if ( !KB_KeypadActive() && ( ( ( scancode >= 0x47 ) && ( scancode <= 0x53 ) ) || ( ( scancode >= 0x67 ) && ( scancode <= 0x68 ) ) ||
+           ( scancode == 0x37 ) ) ) {
          c = 0;
-         }
-      else if ( KB_KeyDown[ sc_RightShift ] || KB_KeyDown[ sc_LeftShift ] )
-         {
-         c = ShiftNames[ scancode ];
          }
       else
          {
-         c = ASCIINames[ scancode ];
+
+         if ( KB_KeyDown[ sc_RightShift ] || KB_KeyDown[ sc_LeftShift ] )
+            {
+
+            c = ShiftNames[ scancode ];
+            }
+         else
+            {
+            c = ASCIINames[ scancode ];
+            }
          }
 
       KB_Addch( c );
@@ -154,6 +193,11 @@ void KB_KeyEvent
 =================
 */
 
+
+
+
+
+
 static void __interrupt __far KB_Isr
    (
    void
@@ -168,6 +212,9 @@ static void __interrupt __far KB_Isr
    char c;
 
    // Get the scan code
+
+
+
    scancode = inp( 0x60 );
 
    // Tell the XT keyboard controller to clear the key
@@ -175,7 +222,10 @@ static void __interrupt __far KB_Isr
    outp( 0x61, temp | 0x80 );
    outp( 0x61, temp );
 
+
    process = true;
+
+
    if ( scancode == PauseScanCode[ PauseCount ] )
       {
       PauseCount++;
@@ -193,10 +243,10 @@ static void __interrupt __far KB_Isr
          process = false;
          }
       }
-
    if ( process )
       {
       PauseCount = 0;
+
       if ( KB_KeyDown[ sc_Pause ] )
          {
          KB_KeyDown[ sc_Pause ] = false;
@@ -211,10 +261,15 @@ static void __interrupt __far KB_Isr
          keyup = scancode & 0x80;
          key = scancode & 0x7f;
 
+
+
+
+
          if ( ExtendedKeyFlag )
             {
             if ( ( key == sc_LeftShift ) || ( key == sc_RightShift ) )
                {
+
                scancode = 0;
                }
             else
@@ -227,30 +282,37 @@ static void __interrupt __far KB_Isr
             {
             if ( keyup )
                {
+
                KB_KeyDown[ key ] = false;
                }
             else
                {
+
                KB_KeyDown[ key ] = true;
+
 
                KB_LastScan = key;
 
-               if ( !KB_KeypadActive() &&
-                  ( ( ( key >= 0x47 ) && ( key <= 0x53 ) ) ||
-                    ( ( key >= 0x67 ) && ( key <= 0x68 ) ) ||
-                    ( key == 0x37 ) ) )
-                  {
+
+               if ( !KB_KeypadActive() && ( ( ( key >= 0x47 ) && ( key <= 0x53 ) ) || ( ( key >= 0x67 ) && ( key <= 0x68 ) ) ||
+                    ( key == 0x37 ) ) ) {
                   c = 0;
                   }
-               else if ( KB_KeyDown[ sc_RightShift ] || KB_KeyDown[ sc_LeftShift ] )
-                  {
-                  c = ShiftNames[ key ];
-                  }
+
                else
                   {
-                  c = ASCIINames[ key ];
-                  }
+                  if ( KB_KeyDown[ sc_RightShift ] || KB_KeyDown[ sc_LeftShift ] )
+                     {
 
+
+
+                     c = ShiftNames[ key ];
+                     }
+                  else
+                     {
+                     c = ASCIINames[ key ];
+                     }
+                  }
                if ( c == 0 )
                   {
                   KB_Addch( 0 );
@@ -262,9 +324,11 @@ static void __interrupt __far KB_Isr
                   }
                }
             }
+
          ExtendedKeyFlag = false;
          }
       }
+
 
    outp( 0x20, 0x20 );
    }
@@ -277,6 +341,9 @@ static void __interrupt __far KB_Isr
 =================
 */
 
+
+
+
 boolean KB_KeyWaiting
    (
    void
@@ -284,6 +351,9 @@ boolean KB_KeyWaiting
 
    {
    return( Keyhead != Keytail );
+
+
+
    }
 
 /*
@@ -294,6 +364,10 @@ boolean KB_KeyWaiting
 =================
 */
 
+
+
+
+
 char KB_Getch
    (
    void
@@ -302,10 +376,9 @@ char KB_Getch
    {
    char key;
 
+
    while ( !KB_KeyWaiting() )
-      {
       ServiceEvents();
-      }
 
    key = KeyboardQueue[ Keyhead ];
    Keyhead = ( Keyhead + 1 ) & ( KEYQUEUESIZE - 1 );
@@ -321,6 +394,9 @@ char KB_Getch
 =================
 */
 
+
+
+
 void KB_Addch
    (
    char ch
@@ -332,6 +408,7 @@ void KB_Addch
    tmp = ( Keytail + 1 ) & ( KEYQUEUESIZE - 1 );
    if ( tmp != Keyhead )
       {
+
       KeyboardQueue[ Keytail ] = ch;
       Keytail = tmp;
       }
@@ -344,6 +421,8 @@ void KB_Addch
 =
 =================
 */
+
+
 
 void KB_TurnKeypadOn
    (
@@ -362,6 +441,8 @@ void KB_TurnKeypadOn
 =================
 */
 
+
+
 void KB_TurnKeypadOff
    (
    void
@@ -379,6 +460,8 @@ void KB_TurnKeypadOff
 =================
 */
 
+
+
 boolean KB_KeypadActive
    (
    void
@@ -395,6 +478,8 @@ boolean KB_KeypadActive
 =
 =================
 */
+
+
 
 void KB_FlushKeyboardQueue
    (
@@ -414,6 +499,9 @@ void KB_FlushKeyboardQueue
 =================
 */
 
+
+
+
 void KB_ClearKeysDown
    (
    void
@@ -432,6 +520,7 @@ void KB_ClearKeysDown
 =================
 */
 
+
 char *KB_ScanCodeToString
    (
    kb_scancode scancode
@@ -439,10 +528,7 @@ char *KB_ScanCodeToString
 
    {
    if ( scancode >= MAXSCANCODES )
-      {
       scancode = 0;
-      }
-
    return( ScanStrings[ scancode ] );
    }
 
@@ -461,7 +547,6 @@ kb_scancode KB_StringToScanCode
 
    {
    kb_scancode i;
-
    for ( i = 0; i < MAXSCANCODES; i++ )
       {
       if ( !stricmp( ScanStrings[ i ], string ) )
@@ -469,7 +554,6 @@ kb_scancode KB_StringToScanCode
          return( i );
          }
       }
-
    return( 0 );
    }
 
@@ -481,30 +565,30 @@ kb_scancode KB_StringToScanCode
 =================
 */
 
+
 void KB_Startup
    (
    void
    )
 
    {
-   if ( KeyboardStarted )
-      {
-      return;
-      }
-
+   if ( KeyboardStarted ) {
+      return; }
    KeyboardStarted = true;
 
    KeyPadActive = false;
    KB_FlushKeyboardQueue();
    KB_ClearKeysDown();
 
+
    PauseCount = 0;
    ExtendedKeyFlag = false;
-
    oldkeyboardisr = _dos_getvect( 0x09 );
    _dos_setvect( 0x8009, KB_Isr );
 
+
    printf( "KB_Startup: Keyboard Started\n" );
+
    }
 
 /*
@@ -515,27 +599,27 @@ void KB_Startup
 =================
 */
 
+
 void KB_Shutdown
    (
    void
    )
 
    {
-   if ( !KeyboardStarted )
-      {
-      return;
-      }
+   if ( !KeyboardStarted ) return;
+
 
    _dos_setvect( 0x09, oldkeyboardisr );
-
    PauseCount = 0;
    ExtendedKeyFlag = false;
 
    // Clear out the BIOS keyboard buffer
    *( short * )0x41c = *( short * )0x41a;
 
+
    KeyboardStarted = false;
 
    KB_FlushKeyboardQueue();
    KB_ClearKeysDown();
+
    }
