@@ -337,116 +337,108 @@ void RenderSky( viewer_t *viewer )
 ===================
 */
 
-void BlockTextureSky( viewer_t *viewer )
-   {
-   int ul;
-   int v1;
-   int dvr;
-   int vr;
-   int v3;
-   int v4;
-   int u4;
-   int vl;
-   int row;
-   int x;
-   int col;
-   int dv;
-   int u;
-   vector3 bottomright;
-   int end;
-   int du;
-   int dur;
-   int dvl;
-   vector3 left;
-   vector3 topleft;
-   vector3 screen;
-   byte *dest;
-   vector3 right;
-   int v2;
-   int u3;
-   int u2;
-   float scale;
-   vector3 topright;
-   int ur;
-   int v;
-   int dul;
-   int u1;
-   vector3 bottomleft;
-
-   screen.x = -160;
-   screen.y = -100;
-   screen.z = viewer->viewdist;
-   topleft.x = viewer->invmatrix[ 0 ].x * screen.x + viewer->invmatrix[ 0 ].y * screen.y + viewer->invmatrix[ 0 ].z * screen.z;
-   topleft.y = viewer->invmatrix[ 1 ].x * screen.x + viewer->invmatrix[ 1 ].y * screen.y + viewer->invmatrix[ 1 ].z * screen.z;
-   topleft.z = viewer->invmatrix[ 2 ].x * screen.x + viewer->invmatrix[ 2 ].y * screen.y + viewer->invmatrix[ 2 ].z * screen.z;
-
-   VECTOR3_VectorAdd( &topright, &topleft, &rowinc );
-   VECTOR3_VectorAdd( &bottomleft, &topleft, &colinc );
-   VECTOR3_VectorAdd( &bottomright, &bottomleft, &rowinc );
-
-   scale = 26214400.0 / sqrt( topleft.x * topleft.x + topleft.y * topleft.y + topleft.z * topleft.z );
-   u1 = scale * topleft.x;
-   v1 = scale * topleft.z;
-
-   scale = 26214400.0 / sqrt( topright.x * topright.x + topright.y * topright.y + topright.z * topright.z );
-   u2 = scale * topright.x;
-   v2 = scale * topright.z;
-
-   scale = 26214400.0 / sqrt( bottomleft.x * bottomleft.x + bottomleft.y * bottomleft.y + bottomleft.z * bottomleft.z );
-   u3 = scale * bottomleft.x;
-   v3 = scale * bottomleft.z;
-
-   scale = 26214400.0 / sqrt( bottomright.x * bottomright.x + bottomright.y * bottomright.y + bottomright.z * bottomright.z );
-   u4 = scale * bottomright.x;
-   v4 = scale * bottomright.z;
-
-   left = bottomleft;
-   right = bottomright;
-   printf( "\n u1 %ld v1 %ld u2 %ld v2 %ld", u1 >> 16, v1 >> 16, u2 >> 16, v2 >> 16 );
-   printf( "\n u3 %ld v3 %ld u4 %ld v4 %ld", u3 >> 16, v3 >> 16, u4 >> 16, v4 >> 16 );
-
-   dul = ( u3 - u1 ) >> 6;
-   dvl = ( v3 - v1 ) >> 6;
-   end = 256;
-   dur = ( u4 - u2 ) >> 6;
-   dvr = ( v4 - v2 ) >> 6;
-
-   bottomleft = left;
-   bottomright = right;
-
-   col = 0;
-   dest = ( byte * )&col;              // guess: exe keeps col in memory (not const-propagated)
-   ul = u1;
-   vl = v1;
-   ur = u2;
-   vr = v2;
-   row = 0;
-   do
-      {
-      du = ( ur - ul ) >> 6;
-      dv = ( vr - vl ) >> 6;
-      v = vl;
-      dest = display_buffer + *( int * )( ( byte * )ylookup + row ) + col;
-      u = ul;
-      for ( x = 0; x < 64; x++ )
-         {
-         *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
-         v += dv;
-         u += du;
-         }
-      ul += dul;
-      vl += dvl;
-      ur += dur;
-      vr += dvr;
-      row += 4;
-      }
-   while ( row != end );
-
-   VECTOR3_VectorAdd( &topright, &topright, &rowinc );
-   VECTOR3_VectorAdd( &bottomright, &bottomright, &rowinc );
-   VECTOR3_VectorAdd( &left, &left, &colinc );
-   VECTOR3_VectorAdd( &right, &right, &colinc );
-   }
+void BlockTextureSky(viewer_t *viewer)
+{
+  int vr;
+  int v1;
+  long ul;
+  int dvr;
+  int v3;
+  int v4;
+  int u4;
+  long x;
+  int vl;
+  int row;
+  int col;
+  register int u;
+  int dv;
+  vector3 bottomright;
+  int end;
+  int du;
+  int dur;
+  int dvl;
+  vector3 left;
+  vector3 topleft;
+  vector3 screen;
+  byte *dest;
+  vector3 right;
+  int v2;
+  int u3;
+  float scale;
+  vector3 topright;
+  int u2, ur;
+  int v;
+  int dul;
+  int u1;
+  vector3 bottomleft;
+  screen.x = -160;
+  screen.y = -100;
+  screen.z = viewer->viewdist;
+  topleft.x = ((viewer->invmatrix[0].x * screen.x) + (viewer->invmatrix[0].y * screen.y)) + (viewer->invmatrix[0].z * screen.z);
+  topleft.y = ((screen.x * viewer->invmatrix[1].x) + (viewer->invmatrix[1].y * screen.y)) + (viewer->invmatrix[1].z * screen.z);
+  topleft.z = ((viewer->invmatrix[2].x * screen.x) + (viewer->invmatrix[2].y * screen.y)) + (viewer->invmatrix[2].z * screen.z);
+  VECTOR3_VectorAdd(&topright, &topleft, &rowinc);
+  VECTOR3_VectorAdd(&bottomleft, &topleft, &colinc);
+  VECTOR3_VectorAdd(&bottomright, &bottomleft, &rowinc);
+  scale = 26214400.0 / sqrt(((topleft.x * topleft.x) + (topleft.y * topleft.y)) + (topleft.z * topleft.z));
+  u1 = scale * topleft.x;
+  v1 = scale * topleft.z;
+  scale = 26214400.0 / sqrt(((topright.x * topright.x) + (topright.y * topright.y)) + (topright.z * topright.z));
+  u2 = scale * topright.x;
+  v2 = scale * topright.z;
+  scale = 26214400.0 / sqrt(((bottomleft.x * bottomleft.x) + (bottomleft.y * bottomleft.y)) + (bottomleft.z * bottomleft.z));
+  u3 = scale * bottomleft.x;
+  v3 = scale * bottomleft.z;
+  scale = 26214400.0 / sqrt(((bottomright.x * bottomright.x) + (bottomright.y * bottomright.y)) + (bottomright.z * bottomright.z));
+  u4 = scale * bottomright.x;
+  v4 = scale * bottomright.z;
+  left = bottomleft;
+  right = bottomright;
+  printf("\n u1 %ld v1 %ld u2 %ld v2 %ld", u1 >> 16, v1 >> 16, u2 >> 16, v2 >> 16);
+  printf("\n u3 %ld v3 %ld u4 %ld v4 %ld", u3 >> 16, v3 >> 16, u4 >> 16, v4 >> 16);
+  dul = (u3 - u1) >> 6;
+  dvl = (v3 - ((long) v1)) >> 6;
+  dvr = (v4 - v2) >> 6;
+  end = 256;
+  dur = (u4 - u2) >> 6;
+  bottomleft = left;
+  bottomright = right;
+  col = 0;
+  ur = (long) u2;
+  dest = (byte *) (&col);
+  ul = u1;
+  vl = (long) v1;
+  vr = v2;
+  row = 0;
+  do
+  {
+    du = (ur - ul) >> 6;
+    dv = (vr - vl) >> 6;
+    u = ul;
+    v = vl;
+    x = 0;
+    dest = (display_buffer + (*((int *) (((byte *) ylookup) + row)))) + col;
+    if ((long) (x < 64))
+      do
+    {
+      *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
+      v += dv;
+      u += du;
+      x += 1;
+    }
+    while (64 > x);
+    vl += dvl;
+    ul += dul;
+    vr += (long) dvr;
+    row += 4;
+    ur += dur;
+  }
+  while (row != end);
+  VECTOR3_VectorAdd(&topright, &topright, &rowinc);
+  VECTOR3_VectorAdd(&bottomright, &bottomright, &rowinc);
+  VECTOR3_VectorAdd(&left, &left, &colinc);
+  VECTOR3_VectorAdd(&right, &right, &colinc);
+}
 
 /*
 ===================
@@ -455,6 +447,14 @@ void BlockTextureSky( viewer_t *viewer )
 =
 ===================
 */
+
+
+
+
+
+
+
+
 
 
 
@@ -480,174 +480,191 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 = SkyTextureSpan
 ===================
 */
-void SkyTextureSpan( int x1, int y1, int x2, int y2 )
-   {
-   float posx, posy, posz;
-   float incx, incy, incz;
-   float len;
-   float scale;
-   int u, v;
-   int u2, v2;
-   float nextx, nexty, nextz;
-   int du, dv;
-   int x, y;
-   int xblock, xend;
-   int i, count;
-   byte *dest;
-   vector3 ray;
-   vector3 screen;
-   x = x1 >> 16;
-   y = y1 >> 16;
-   xend = x2 >> 16;
-   xblock = x & ~63;
-   screen.x = xblock - 160;
-   screen.y = y - 100;
-   screen.z = _viewer->viewdist;
-   ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
-   ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
-   ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
-   incx = rowinc.x;
-   incy = rowinc.y;
-   incz = rowinc.z;
-   nextx = ray.x;
-   nexty = fabs( ray.y ) + 130.0;
-   nextz = ray.z;
-   GetSkyUV( nextx, nexty, nextz, &u, &v );
-   nextx += incx;
-   nexty += incy;
-   nextz += incz;
-   GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
-   du = ( u2 - u ) >> 6;
-   dv = ( v2 - v ) >> 6;
-   u += FixedMul( ( x - xblock ) << 16, du );
-   v += FixedMul( ( x - xblock ) << 16, dv );
-   dest = display_buffer + ylookup[ y ] + x;
-   if ( xblock + 64 > xend )
-      {
-      i = x;
-      }
-   else
-      {
-      for ( i = x; i < xblock + 64; i++ )
-         {
-         *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
-         u += du;
-         v += dv;
-         }
-      u = u2;
-      v = v2;
-      count = xend - i;
-      posx = nextx + incx;
-      posy = nexty + incy;
-      posz = nextz + incz;
-      len = posx * posx + posy * posy + posz * posz;
-      while ( count >= 64 )
-         {
-         nextx = posx; nexty = posy; nextz = posz;
-         scale = 400.0 * 65536 / sqrt( len );
-         u2 = posx * scale;
-         v2 = posz * scale;
-         du = ( u2 - u ) >> 6;
-         dv = ( v2 - v ) >> 6;
-         for ( x = 0; x < 64; x++ )
-            {
-            *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
-            u += du;
-            v += dv;
-            }
-         u = u2;
-         v = v2;
-         count -= 64;
-         i += 64;
-         posx = nextx + incx;
-         posy = nexty + incy;
-         posz = nextz + incz;
-         len = posx * posx + posy * posy + posz * posz;
-         }
-      scale = 400.0 * 65536 / sqrt( len );
-      du = ( ( int )( posx * scale ) - u ) >> 6;
-      dv = ( ( int )( posz * scale ) - v ) >> 6;
-      }
-   for ( ; i <= xend; i++ )
-      {
-      *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
+void SkyTextureSpan(int x1, int y1, int x2, int y2)
+{
+  float posy;
+  float posz;
+  float incx;
+  float incz;
+  float len;
+  viewer_t *t2;
+  float scale;
+  int u;
+  float posx, incy;
+  long x;
+  int v;
+  int t4, u2;
+  int v2;
+  float nextz;
+  vector3 screen;
+  float nextx;
+  register int du;
+  int dv;
+  int y;
+  float nexty;
+  int xblock;
+  int xend;
+  int i;
+  int count;
+  byte *dest;
+  vector3 ray;
+  x = x1 >> 16;
+  y = y1 >> 16;
+  xend = x2 >> 16;
+  xblock = x & (~63);
+  screen.x = xblock - 160;
+  screen.y = y - 100;
+  t2 = _viewer;
+  screen.z = t2->viewdist;
+  ray.x = ((_viewer->invmatrix[0].x * screen.x) + (_viewer->invmatrix[0].y * screen.y)) + (_viewer->invmatrix[0].z * screen.z);
+  ray.y = ((_viewer->invmatrix[1].x * screen.x) + (_viewer->invmatrix[1].y * screen.y)) + (_viewer->invmatrix[1].z * screen.z);
+  ray.z = ((_viewer->invmatrix[2].x * screen.x) + (_viewer->invmatrix[2].y * screen.y)) + (_viewer->invmatrix[2].z * screen.z);
+  incx = rowinc.x;
+  incy = rowinc.y;
+  incz = rowinc.z;
+  nextz = ray.z;
+  nexty = fabs(ray.y) + 130.0;
+  nextx = ray.x;
+  GetSkyUV(nextx, nexty, nextz, &u, &v);
+  nextz += incz;
+  nexty += incy;
+  nextx += incx;
+  GetSkyUV(nextx, nexty, nextz, &u2, &v2);
+  du = (u2 - u) >> 6;
+  t4 = v2 - v;
+  dv = t4 >> 6;
+  u += FixedMul((x - xblock) << 16, du);
+  v += FixedMul((x - xblock) << 16, dv);
+  dest = (display_buffer + ylookup[y]) + x;
+  if ((xblock + 64) > xend)
+  {
+    i = x;
+  }
+  else
+  {
+    i = (int) x;
+    for (; i < (xblock + 64); i++)
+    {
+      *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
       u += du;
       v += dv;
+    }
+    u = u2;
+    count = xend - i;
+    posx = nextx + incx;
+    v = v2;
+    posy = nexty + incy;
+    posz = nextz + incz;
+    len = ((posx * posx) + (posy * posy)) + (posz * posz);
+    while (count >= 64)
+    {
+      nextx = posx;
+      nexty = posy;
+      nextz = posz;
+      scale = (400.0 * 65536) / sqrt(len);
+      u2 = scale * posx;
+      v2 = scale * posz;
+      du = (u2 - u) >> 6;
+      dv = (v2 - v) >> 6;
+      x = 0;
+      if (x < 64)
+        do
+      {
+        *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
+        u += du;
+        ++x;
+        v += dv;
       }
-   }
+      while (64 > x);
+      u = (long) u2;
+      v = v2;
+      posx = nextx + incx;
+      posz = nextz + incz;
+      count -= 64;
+      i += 64;
+      posy = nexty + incy;
+      len = ((posx * posx) + (posy * posy)) + (posz * posz);
+    }
+    scale = (400.0 * 65536) / sqrt(len);
+    dv = (((int) (scale * posz)) - v) >> 6;
+    du = (((int) (scale * posx)) - u) >> 6;
+  }
+  while (i <= xend)
+  {
+    *(dest++) = skytexture[(((v >> 16) << 6) + (63 & (u >> 16))) & 4095];
+    u += du;
+    v += dv;
+    i++;
+  }
+}
 /*
 ===================
 = CheckTransformAngles
 ===================
 */
-void CheckTransformAngles( viewer_t *viewer )
-   {
-   vector3 *forward;
-   float cy2;
-   float roll;
-   float sr;
-   float cr;
-   float sp2;
-   vector3 *right;
-   float cp2;
-   vector3 t[ 3 ];
-   float cp;
-   vector3 m[ 3 ];
-   float sy;
-   float yaw;
-   float pitch;
-   float sp;
-   float cy;
-   float sy2;
-   right = &viewer->right;
-   forward = &viewer->forward;
-   yaw = atan2( -forward->x, forward->z );
-   cy = cos( yaw );
-   sy = sin( yaw );
-   pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
-   cp = cos( pitch );
-   sp = sin( pitch );
-   roll = atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
-   cr = cos( -roll );
-   sr = sin( -roll );
-   cp2 = cos( -pitch );
-   sp2 = sin( -pitch );
-   cy2 = cos( -yaw );
-   sy2 = sin( -yaw );
-   m[ 0 ].x = sy2 * sp2 * sr + cy2 * cr;
-   m[ 0 ].y = cy2 * sr - sy2 * sp2 * cr;
-   m[ 0 ].z = sy2 * cp2;
-   m[ 1 ].x = sr * -cp2;
-   m[ 1 ].y = cp2 * cr;
-   m[ 1 ].z = sp2;
-   m[ 2 ].x = cy2 * sp2 * sr + -sy2 * cr;
-   m[ 2 ].y = -sy2 * sr - cy2 * sp2 * cr;
-   m[ 2 ].z = cy2 * cp2;
-   t[ 0 ].x = m[ 0 ].x * _IVEC.x + m[ 0 ].y * _IVEC.y + m[ 0 ].z * _IVEC.z;
-   t[ 0 ].y = m[ 1 ].x * _IVEC.x + m[ 1 ].y * _IVEC.y + m[ 1 ].z * _IVEC.z;
-   t[ 0 ].z = m[ 2 ].x * _IVEC.x + m[ 2 ].y * _IVEC.y + m[ 2 ].z * _IVEC.z;
-   t[ 1 ].x = m[ 0 ].x * _JVEC.x + m[ 0 ].y * _JVEC.y + m[ 0 ].z * _JVEC.z;
-   t[ 1 ].y = m[ 1 ].x * _JVEC.x + m[ 1 ].y * _JVEC.y + m[ 1 ].z * _JVEC.z;
-   t[ 1 ].z = m[ 2 ].x * _JVEC.x + m[ 2 ].y * _JVEC.y + m[ 2 ].z * _JVEC.z;
-   t[ 2 ].x = m[ 0 ].x * _KVEC.x + m[ 0 ].y * _KVEC.y + m[ 0 ].z * _KVEC.z;
-   t[ 2 ].y = m[ 1 ].x * _KVEC.x + m[ 1 ].y * _KVEC.y + m[ 1 ].z * _KVEC.z;
-   t[ 2 ].z = m[ 2 ].x * _KVEC.x + m[ 2 ].y * _KVEC.y + m[ 2 ].z * _KVEC.z;
-   if (
-      ( fabs( viewer->right.x - t[ 0 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->right.y - t[ 0 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->right.z - t[ 0 ].z ) >= 0.001 ) ||
-      ( fabs( viewer->up.x - t[ 1 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->up.y - t[ 1 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->up.z - t[ 1 ].z ) >= 0.001 ) ||
-      ( fabs( viewer->forward.x - t[ 2 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->forward.y - t[ 2 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->forward.z - t[ 2 ].z ) >= 0.001 )
-      )
-      {
-      printf( "\n goddamnit!" );
-      fflush( stdout );
-      }
-   }
+void CheckTransformAngles(viewer_t *viewer)
+{
+  float sp, cy, sy;
+  int t6;
+  vector3 t[3];
+  float cy2;
+  float roll;
+  vector3 *forward;
+  register float cp2;
+  float cp;
+  float sp2;
+  vector3 *right;
+  float t13;
+  float sr;
+  vector3 m[3];
+  float sy2;
+  float t12;
+  float pitch;
+  float t1;
+  float yaw, cr;
+  float t0;
+  right = &viewer->right;
+  forward = &viewer->forward;
+  yaw = atan2(-forward->x, forward->z);
+  t13 = (t12 = yaw);
+  cy = cos(t13);
+  sy = sin(t12);
+  pitch = atan2(-forward->y, (cy * forward->z) + ((-sy) * forward->x));
+  cp = cos(pitch);
+  sp = sin(pitch);
+  roll = atan2(((cy * sp) * right->z) + ((((-sp) * sy) * right->x) + (cp * right->y)), (cy * right->x) + (sy * right->z));
+  cr = cos(-roll);
+  sr = sin(-roll);
+  cp2 = cos(-pitch);
+  sp2 = sin(-pitch);
+  t1 = -yaw;
+  cy2 = cos(-yaw);
+  sy2 = sin(t1);
+  m[0].x = ((sy2 * sp2) * sr) + (cy2 * cr);
+  m[0].y = (cy2 * sr) - ((sy2 * sp2) * cr);
+  m[0].z = sy2 * cp2;
+  m[1].x = sr * (-cp2);
+  m[1].y = cp2 * cr;
+  (*(m + 1)).z = sp2;
+  (*(m + 2)).x = ((cy2 * sp2) * sr) + ((-sy2) * cr);
+  m[2].y = ((-sy2) * sr) - ((cy2 * sp2) * cr);
+  m[2].z = (t0 = cy2 * cp2);
+  t[0].x = ((m[0].x * _IVEC.x) + (m[0].y * _IVEC.y)) + (_IVEC.z * m[0].z);
+  t[0].y = (((*(1 + m)).x * _IVEC.x) + ((*(m + 1)).y * _IVEC.y)) + (m[1].z * _IVEC.z);
+  t[0].z = ((m[2].x * _IVEC.x) + (m[2].y * _IVEC.y)) + (m[2].z * _IVEC.z);
+  t[1].x = ((_JVEC.y * m[0].y) + (_JVEC.x * (*m).x)) + (m[0].z * _JVEC.z);
+  t[1].y = ((m[1].x * _JVEC.x) + (m[1].y * _JVEC.y)) + (m[1].z * _JVEC.z);
+  t[1].z = ((m[2].x * _JVEC.x) + (m[2].y * _JVEC.y)) + (m[2].z * _JVEC.z);
+  t6 = 0;
+  t[2].x = (_KVEC.z * (*m).z) + ((m[t6].x * _KVEC.x) + (m[(long) 0].y * _KVEC.y));
+  (*(t + 2)).y = ((_KVEC.y * (*(1 + m)).y) + (m[1].x * _KVEC.x)) + ((m + 1)[0].z * _KVEC.z);
+  (*(t + 2)).z = ((m[2].x * _KVEC.x) + ((*(2 + m)).y * _KVEC.y)) + (m[2].z * _KVEC.z);
+  if (((((((((fabs(viewer->right.x - t[0].x) >= 0.001) || (fabs(viewer->right.y - t[0].y) >= 0.001)) || (fabs(viewer->right.z - t[0].z) >= 0.001)) || (fabs(viewer->up.x - t[1].x) >= 0.001)) || (fabs(viewer->up.y - t[1].y) >= 0.001)) || (fabs(viewer->up.z - t[1].z) >= 0.001)) || (fabs(viewer->forward.x - (*(2 + t)).x) >= 0.001)) || (fabs(viewer->forward.y - t[2].y) >= 0.001)) || (fabs(viewer->forward.z - t[2].z) >= 0.001))
+  {
+    printf("\n goddamnit!");
+    fflush(stdout);
+  }
+}
 /*
 ===================
 = TransformComponentArray
@@ -676,29 +693,19 @@ void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy
    zx = viewer->forward.x;
    zy = viewer->forward.y;
    zz = viewer->forward.z;
-
    TransformComponentArray( level->comps[ 0 ], level->numcomps[ 0 ], xx, yx, zx, viewer->origin.x );
    TransformComponentArray( level->comps[ 1 ], level->numcomps[ 1 ], xy, yy, zy, viewer->origin.y );
    TransformComponentArray( level->comps[ 2 ], level->numcomps[ 2 ], xz, yz, zz, viewer->origin.z );
-
    vert = level->verts;
    ref = level->vertrefs;
-   for ( i = 0; i < level->numverts; )
-      {
-      comp = comp2 = ref->comp;
+   for ( i = 0; i < level->numverts; ) { comp = comp2 = ref->comp;
       cy = comp2[ 1 ];
-      cz = ref->comp[ 2 ];
-      cx = comp[ 0 ];
+      cz = ref->comp[ 2 ]; cx = comp[ 0 ];
       x = cx->v.x + cy->v.x + cz->v.x;
       y = cx->v.y + cy->v.y + cz->v.y;
       z = cx->v.z + cy->v.z + cz->v.z;
-
       vert->pcvert = NULL;
-
       vert->xformed.x = x;
-
-
-
       ref++; i++; vert->xformed.y = y; vert->xformed.z = z; vert++; }
    }
 /*
@@ -706,13 +713,8 @@ void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy
 = MouseFunction
 ===================
 */
-void MouseFunction( viewer_t *viewer, node_t *root ) {
-   vector3    start;
-   vector3    screen;
-   vector3    ray;
-   int y; int buttons; int x; float fx; int i; vertex_t *vert; float fy;
+void MouseFunction( viewer_t *viewer, node_t *root ) { vector3    start; vector3    screen; vector3    ray; int y; int buttons; int x; float fx; int i; vertex_t *vert; float fy;
    MOUSE_GetPosition( &x, &y );
-
    buttons = MOUSE_GetButtons();
    fx = x - 160;
    fy = y - 100;
@@ -720,12 +722,10 @@ void MouseFunction( viewer_t *viewer, node_t *root ) {
    ray.x = viewer->invmatrix[ 0 ].x * screen.x + viewer->invmatrix[ 0 ].y * screen.y + viewer->invmatrix[ 0 ].z * screen.z; ray.y = viewer->invmatrix[ 1 ].x * screen.x + viewer->invmatrix[ 1 ].y * screen.y + viewer->invmatrix[ 1 ].z * screen.z; ray.z = viewer->invmatrix[ 2 ].x * screen.x + viewer->invmatrix[ 2 ].y * screen.y + viewer->invmatrix[ 2 ].z * screen.z;
    VECTOR3_NormalizeVector( &screen );
    start.x = viewer->origin.x; start.y = viewer->origin.y; start.z = viewer->origin.z;
-   if ( buttons & 1 )
-      {
+   if ( buttons & 1 ) {
       CLI_printf( " rayx %f rayy %f rayz %f\n", ray.x, ray.y, ray.z );
       CLI_printf( "x %ld y %ld\n", x, y );
       }
-
    _blocker = NULL;
    _mint = 1e20;
    PolygonRayHit( root, &start, &ray );
@@ -1023,8 +1023,8 @@ void BuildEdgeTable( pcvert_t *brep ) {
             list = _rightedgelist->next;
             while ( ( list != _rightedgelist ) && ( _newedge->y > list->y ) ) list = list->next; _newedge->next = list; _newedge->prev = list->prev; list->prev->next = _newedge; list->prev = _newedge;
             _maxscanline = max( _maxscanline, y1 );
-            }
 
+            }
          _newedge++; _numedges++; }
       prev = v; }
    }
@@ -1798,8 +1798,8 @@ void BresenhamLine( int x1, int y1, int x2, int y2, byte color )
 
             err -= dx;
             ofs += yinc;
-            }
 
+            }
          err += dy; x += xinc;
          }
       }
@@ -1822,8 +1822,8 @@ void BresenhamLine( int x1, int y1, int x2, int y2, byte color )
 
             err -= dy;
             x += xinc;
-            }
 
+            }
          err += dx; ofs += yinc;
          }
       }
