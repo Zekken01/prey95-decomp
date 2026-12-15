@@ -675,20 +675,23 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
 
 void CheckTransformAngles( viewer_t *viewer )
    {
-   vector3 t[ 3 ];
+    vector3 t[ 3 ];
+   vector3 m[ 3 ];
    vector3 *forward;
    float yaw;
    float cr;
    float cp;
    float sr;
-   vector3 m[ 3 ];
    vector3 *right;
    float cy;
    float sy;
    float roll;
    float sp;
    float pitch;
-   float cy2, sy2, cp2, sp2;
+   float cy2;
+   float sy2;
+   float cp2;
+   float sp2;
 
    right = &viewer->right;
    forward = &viewer->forward;

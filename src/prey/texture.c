@@ -302,27 +302,28 @@ void EndDivide( float *dest, float value );
 
 void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg of the span function type, unused
    {
-   float winv;
+   int   u0;
    int   count;
+   float div;
+   int   dv;
+   int   v0;
+   int   yy;
+   byte *dest;
+   float u;
+   int   x;
+   float winv;
    int   v1;
    int   u1;
-   int   v0;
-   int   u0;
-   int   yy;
    float v;
-   float u;
-   byte *dest;
    float w;
-   int   x;
    int   du;
-   int   dv;
-   float div;
 
+   x2 >>= 16;
    x = x1 >> 16;
    yy = y >> 16;
-   x2 >>= 16;
    x1 &= 0xffff0000;
    y &= 0xffff0000;
+
 
    u = dudx * x1 + dudy * y + dudc;
    v = dvdx * x1 + dvdy * y + dvdc;

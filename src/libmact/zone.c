@@ -810,11 +810,10 @@ void Z_DumpHeap
          }
       else
          {
+         totalsize = 0;
          SoftwareError( "ZONE %d\n", i );
          SoftwareError( "zone size: %i  location: %p\n", zone->size, zone );
          SoftwareError( "tag range: %i to %i\n", lowtag, hightag );
-
-         totalsize = 0;
 
          for( block = zone->blocklist.next; ; block = block->next )
             {

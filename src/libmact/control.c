@@ -515,13 +515,13 @@ void CONTROL_CenterJoystick
    void ( *LowerRight )( void )
    )
    {
-   UserInput info;
    word minx;
-   word centery;
-   word centerx;
-   word maxy;
-   word maxx;
    word miny;
+   word maxx;
+   word maxy;
+   word centerx;
+   word centery;
+   UserInput info;
 
    CenterCenter();
    memset( &info, 0, sizeof( info ) );
