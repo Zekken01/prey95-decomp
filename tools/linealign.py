@@ -81,17 +81,69 @@ def unbrace(out, first, text, nxt):
     return True
 
 
+def comment_state(out):
+    """for each line: True if it starts inside a block comment or leaves one open."""
+    res, inside = [], False
+    for text in out:
+        start = inside
+        i = 0
+        while i < len(text):
+            if inside:
+                j = text.find('*/', i)
+                if j < 0:
+                    break
+                inside, i = False, j + 2
+            else:
+                j = text.find('/*', i)
+                k = text.find('//', i)
+                if j < 0 or 0 <= k < j:
+                    break
+                inside, i = True, j + 2
+        res.append(start or inside)
+    return res
+
+
+def shrink_comments(out, first, t):
+    """Collapse multi-line block comments in out[first:] to one line, then drop them, until the
+    next line lands on t. Returns the number of lines saved."""
+    saved = 0
+    for drop in (False, True):
+        k = len(out) - 1
+        while len(out) + 1 > t and k >= first:
+            s = out[k].strip()
+            if s.endswith('*/') and ('/*' not in s or drop):
+                j = k
+                while j >= first and '/*' not in out[j]:
+                    j -= 1
+                if j >= first and out[j].strip().startswith('/*') and (j < k or drop):
+                    if drop:
+                        del out[j:k + 1]
+                        saved += k + 1 - j
+                    else:
+                        words = ' '.join(x.strip().strip('/*=-').strip() for x in out[j:k + 1])
+                        words = ' '.join(w for w in words.split() if w.strip('=-*'))
+                        out[j:k + 1] = ['/* ' + words + ' */' if words else '/* */']
+                        saved += k - j
+                    k = j
+            k -= 1
+    return saved
+
+
 def squeeze_lines(out, first, t):
     """Join unanchored lines out[first:] (0-based; out[first-1] is the previous anchor) onto the
     line before them until the next line lands on t. Continuations of an unfinished expression go
     first, then lone braces, then anything else (declarations). Returns the number of joins."""
+    cs = comment_state(out)
+
     def ok(k):
         a, b = out[k - 1].lstrip(), out[k].lstrip()
         return not a.startswith('#') and not b.startswith('#') and b != '' and \
-            not (a.rstrip().endswith('\\') or '/*' in a and '*/' not in a)
+            not a.rstrip().endswith('\\') and not cs[k - 1] and not cs[k]
+
     def join(k):
         out[k - 1] = comment_free(out[k - 1]).rstrip() + ' ' + out[k].strip()
         del out[k]
+        del cs[k]
 
     n = 0
     # 1. a parameter list on its own lines goes onto the function name, 2. unfinished expressions
@@ -159,6 +211,7 @@ def main():
     joined = squeezed = 0
     last_anchor_out = 0     # output index (1-based) of the previous anchored line
     prev_t = 0
+    unbraced = False        # the previous anchor lost its braces: nothing may join it
     pending = []            # unanchored lines since the previous anchor (indices into out)
     skip = set()
     for i, text in enumerate(lines, 1):
@@ -166,7 +219,7 @@ def main():
             continue
         t = target.get(i)
         pre = text.lstrip().startswith('#')
-        if t is not None and t == prev_t and join and not pre and last_anchor_out:
+        if t is not None and t == prev_t and join and not pre and last_anchor_out and not unbraced:
             # same original line as the previous anchor: join everything since it onto it
             tail = [x for x in out[last_anchor_out:] if x.strip()]
             if all(removable(x) for x in tail) and out[last_anchor_out - 1].rstrip().endswith(';'):
@@ -178,6 +231,7 @@ def main():
                 continue
         if t is not None and t > prev_t:
             cur = len(out) + 1
+            unbraced = False
             if cur < t:
                 out.extend([''] * (t - cur))
             elif cur > t:
@@ -193,7 +247,10 @@ def main():
                 if squeeze and last_anchor_out and len(out) + 1 > t and \
                         unbrace(out, last_anchor_out, text, lines[i] if i < len(lines) else None):
                     skip.add(i + 1)
+                    unbraced = True
                     squeezed += 1
+                if squeeze and last_anchor_out and len(out) + 1 > t:
+                    squeezed += shrink_comments(out, last_anchor_out, t)
                 if squeeze and last_anchor_out:
                     squeezed += squeeze_lines(out, last_anchor_out, t)
                 if len(out) + 1 < t:
