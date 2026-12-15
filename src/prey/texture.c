@@ -116,18 +116,18 @@ byte  *_texture;
 
 void TexturePrep( polygon_t *p, view_t *view )
    {
-   vector3 v;
-   float g;
-   vector3 o;
-   float a;
-   vector3 d;
-   float h;
    vector3 u;
    float f;
-   float b;
-   float c;
    vector3 normal;
    float e;
+   vector3 d;
+   vector3 v;
+   float b;
+   float g;
+   float h;
+   float a;
+   float c;
+   vector3 o;
 
    if ( _miplevel < 0 )
       _miplevel = 0;
