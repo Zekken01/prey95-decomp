@@ -114,3 +114,22 @@ Findings so far:
 - [ ] `vector3.c`: 6/10 functions match (VectorLength, Normalize, Decompose, RotateVAV left)
 - [ ] Data structures (BSP/WAD formats from `loader.c` + `DEMO4.BSP`)
 - [ ] Module-by-module source reconstruction
+
+## Finishing: identical PREY.EXE
+
+`python -I tools\link.py` relinks everything in the original module order; `python -I tools\exediff.py`
+then reports per LE object and for the debug block. Once every function matches, objects 1-3 and the
+fixup tables follow automatically. The trailing Watcom debug block (line numbers, `-d1`) also has to
+match for a byte-identical file: every statement must sit on its original source line
+(`docs/lines.txt` has the original line of each code address) and the module names must be the
+original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from a `subst`ed drive.
+
+## Search tools
+
+- `tools\mperm.py SRC FUNC --tag T --minutes M`: random semantics-preserving source mutations
+  (decl order, temps, statement swaps, ...), scored per function; `--start best.c --simplify` walks a hit
+  back towards the committed source. Most late matches came from it (local order + one temp).
+- `tools\permute.py`: exhaustive/random local declaration orders.
+- `tools\splicefn.py SRC FUNC NEW.c`: replace one function definition (keeps CRLF).
+- Watcom stack slots (OW `bld/cg/c/temps.c`): sorted by size, FPU temps after others when esp is
+  aligned, ties in reverse creation order; single-block temps can share slots.
