@@ -1068,7 +1068,6 @@ void InstantiateBlockActor
    {
    actor_t   *actor;
    actor_t   *a;
-   vertex_t  *v;
    polygon_t *p;
    vector3    org;
    vector3    size;
@@ -1076,11 +1075,13 @@ void InstantiateBlockActor
    vector3    z;
    float      d;
    float      maxdist;
+   vertex_t  *v;
    float      c;
    float      s;
-   double     cp;
-   double     sp;
+   float      cp;
+   float      sp;
    int        i;
+   double     t;
 
    a = actor = ( actor_t * )SafeMalloc( sizeof( actor_t ) );
    actor->next = ActorList;
@@ -1179,7 +1180,8 @@ void InstantiateBlockActor
    a->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( a->pitch );
    sp = sin( a->pitch );
-   a->roll = atan2( x.y * cp + -( sp * s * x.x ) + sp * c * x.z, c * x.x + s * x.z );
+   t = -sp * s * x.x + cp * x.y + sp * c * x.z;
+   a->roll = atan2( t, c * x.x + s * x.z );
    }
 
 /*

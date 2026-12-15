@@ -203,6 +203,7 @@ void SURFACE_Create
 
    {
    int  rowstep;
+   int  shift;
    int  start;
    int  mask;
    int  h;
@@ -240,7 +241,8 @@ void SURFACE_Create
 
    dest = Z_Malloc( mw * mh, 104, surfacezone, surface );
    *surface = dest;
-   rowstep = mw << ( BLOCKSHIFT - mip );
+   shift = BLOCKSHIFT - mip;
+   rowstep = mw << shift;
    for( y = 0; y < h; y += BLOCKSIZE )
       {
       u = 0;
@@ -255,7 +257,7 @@ void SURFACE_Create
          u += BLOCKSIZE >> mip;
          d += BLOCKSIZE >> mip;
          }
-      start += ( tex->width >> mip ) << ( BLOCKSHIFT - mip );
+      start += ( tex->width >> mip ) << shift;
       shades += xblocks;
       dest += rowstep;
       }
