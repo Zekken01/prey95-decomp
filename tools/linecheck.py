@@ -2,7 +2,8 @@
 
 usage: python -I tools/linecheck.py [module ...]   (default: every obj in build/obj)
 For each module prints how many (offset, line) entries agree, and the line offset (ours - orig)
-seen most often, which is the shift needed when the code is otherwise placed identically.
+seen most often, which is the shift needed when the code is otherwise placed identically. For a
+module whose code differs, also how many entries agree inside the functions that match.
 """
 import collections
 import os
@@ -68,8 +69,20 @@ def main():
         ok = sum(1 for o, ln in want.items() if have.get(o) == ln)
         deltas = collections.Counter(have[o] - ln for o, ln in want.items() if o in have)
         common = deltas.most_common(1)[0] if deltas else (0, 0)
-        print('%-10s %4d/%-4d lines agree; most common shift %+d (%d entries); offsets missing %d' % (
-            m, ok, len(want), common[0], common[1], sum(1 for o in want if o not in have)))
+        extra = ''
+        r = compare.compare(os.path.join(objdir, m + '.obj'), m, quiet=True)
+        if not r['ok']:
+            # code differs: offsets only line up inside functions that match, relative to their start
+            fok = fall = 0
+            for name, off, oo, n, good in r['func_list']:
+                if good:
+                    for o, ln in want.items():
+                        if off <= o < off + n:
+                            fall += 1
+                            fok += have.get(o - off + oo) == ln
+            extra = '; in matching functions %d/%d' % (fok, fall)
+        print('%-10s %4d/%-4d lines agree; most common shift %+d (%d entries); offsets missing %d%s' % (
+            m, ok, len(want), common[0], common[1], sum(1 for o in want if o not in have), extra))
         tot += len(want)
         tot_ok += ok
     print('total %d/%d' % (tot_ok, tot))

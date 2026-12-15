@@ -60,6 +60,7 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
 
     total_bad = 0
     nok = 0
+    flist = []          # (name, exe offset in module, obj offset, size, ok)
     out('%s: exe %X bytes @ %X, obj %X bytes' % (modname, size, 0x10000 + start, len(got)))
     for k, (off, name) in enumerate(funcs):
         end = funcs[k + 1][0] if k + 1 < len(funcs) else size
@@ -84,6 +85,7 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
         tag = '' if name in ostart else ' (static?)'
         status = 'OK' if not bad else 'DIFF %d bytes, first at +%X (obj size %X)' % (len(bad), bad[0], oend - oo)
         nok += not bad
+        flist.append((name, off, oo, n, not bad))
         out('  %-32s %08X %4X  %s%s' % (name, 0x10000 + start + off, n, status, tag))
         if bad and verbose:
             i = bad[0]
@@ -94,7 +96,8 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
         out('  size mismatch: obj %X vs exe %X' % (len(got), size))
     ok = total_bad == 0 and len(got) == size
     out('MATCH' if ok else 'NO MATCH (%d bytes differ)' % total_bad)
-    return {'ok': ok, 'funcs': len(funcs), 'funcs_ok': nok, 'bad': total_bad, 'size': size}
+    return {'ok': ok, 'funcs': len(funcs), 'funcs_ok': nok, 'bad': total_bad, 'size': size,
+            'func_list': flist}
 
 
 if __name__ == '__main__':

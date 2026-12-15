@@ -170,29 +170,47 @@ def squeeze_lines(out, first, t):
     return n
 
 
+def func_map(mod):
+    """[(obj start, obj end, exe start, exe end)] of the functions whose code matches, or None
+    when the whole module matches (then obj and exe offsets agree)."""
+    r = compare.compare(os.path.join(ROOT, 'build', 'obj', mod + '.obj'), mod, quiet=True)
+    if r['ok']:
+        return None
+    return [(oo, oo + n, off, off + n) for name, off, oo, n, ok in r['func_list'] if ok and n]
+
+
 def targets(mod):
-    """our line -> original line, from the line in effect at each of our LINNUM offsets."""
+    """our line -> (original line, function index), from the line in effect at each of our LINNUM
+    offsets. In a module that only partly matches, only functions whose code matches count."""
     b, _ = compare.exe_image()
     _, start, _ = compare.module_chunk(WatcomDebug(b), mod)
     orig = sorted((off - start, ln) for seg, off, ln in orig_lines()[mod] if seg == 1)
     want = dict(orig)
     offs = [o for o, _ in orig]
     have = obj_lines(os.path.join(ROOT, 'build', 'obj', mod + '.obj'))
+    fm = func_map(mod)
     exact, effect = {}, {}
     for off, ln in have:
+        fid, lo = 0, 0
+        if fm is not None:
+            hit = [(k, f) for k, f in enumerate(fm) if f[0] <= off < f[1]]
+            if not hit:
+                continue
+            fid, (o0, o1, e0, e1) = hit[0]
+            off, lo = off - o0 + e0, e0
         if off in want:
-            exact.setdefault(ln, []).append(want[off])
+            exact.setdefault(ln, []).append((want[off], fid))
         else:
             k = bisect.bisect_right(offs, off) - 1
-            if k >= 0:
-                effect.setdefault(ln, []).append(orig[k][1])
+            if k >= 0 and offs[k] >= lo:
+                effect.setdefault(ln, []).append((orig[k][1], fid))
     target, conflicts = {}, []
     for ln in set(exact) | set(effect):
         ts = exact.get(ln) or effect[ln]
-        if len(set(ts)) > 1:
-            conflicts.append((ln, sorted(set(ts))))
+        if len(set(t for t, _ in ts)) > 1:
+            conflicts.append((ln, sorted(set(t for t, _ in ts))))
         target[ln] = ts[0]
-    return target, conflicts
+    return target, conflicts, fm is not None
 
 
 def main():
@@ -202,7 +220,11 @@ def main():
     squeeze = '--nosqueeze' not in sys.argv
     mod = os.path.splitext(os.path.basename(src))[0]
     build(src)
-    target, conflicts = targets(mod)
+    target, conflicts, partial = targets(mod)
+    fids = {ln: f for ln, (t, f) in target.items()}
+    target = {ln: t for ln, (t, f) in target.items()}
+    if partial:
+        print('%s: code differs; using only functions that match' % mod)
     raw = open(src, 'rb').read().decode('latin-1')
     crlf = '\r\n' in raw
     lines = raw.replace('\r\n', '\n').split('\n')
@@ -211,6 +233,7 @@ def main():
     joined = squeezed = 0
     last_anchor_out = 0     # output index (1-based) of the previous anchored line
     prev_t = 0
+    prev_f = None
     unbraced = False        # the previous anchor lost its braces: nothing may join it
     pending = []            # unanchored lines since the previous anchor (indices into out)
     skip = set()
@@ -218,6 +241,8 @@ def main():
         if i in skip:
             continue
         t = target.get(i)
+        # in a partly matching module, only squeeze within one matching function
+        local = not partial or (t is not None and fids.get(i) == prev_f)
         pre = text.lstrip().startswith('#')
         if t is not None and t == prev_t and join and not pre and last_anchor_out and not unbraced:
             # same original line as the previous anchor: join everything since it onto it
@@ -244,14 +269,14 @@ def main():
                         k -= 1
                     if len(out) + 1 <= t:
                         break
-                if squeeze and last_anchor_out and len(out) + 1 > t and \
+                if squeeze and local and last_anchor_out and len(out) + 1 > t and \
                         unbrace(out, last_anchor_out, text, lines[i] if i < len(lines) else None):
                     skip.add(i + 1)
                     unbraced = True
                     squeezed += 1
-                if squeeze and last_anchor_out and len(out) + 1 > t:
+                if squeeze and local and last_anchor_out and len(out) + 1 > t:
                     squeezed += shrink_comments(out, last_anchor_out, t)
-                if squeeze and last_anchor_out:
+                if squeeze and local and last_anchor_out:
                     squeezed += squeeze_lines(out, last_anchor_out, t)
                 if len(out) + 1 < t:
                     out.extend([''] * (t - len(out) - 1))
@@ -259,6 +284,7 @@ def main():
                     late.append((i, t, len(out) + 1))
             last_anchor_out = len(out) + 1
             prev_t = t
+            prev_f = fids.get(i)
         out.append(text)
     while len(out) > 1 and out[-1].strip() == '' and out[-2].strip() == '':
         out.pop()
