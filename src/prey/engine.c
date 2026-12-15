@@ -799,20 +799,22 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
 
 void TransformVertices( level_t *level, viewer_t *viewer )
    {
-   float xx;
-   float yx;
-   float zy;
-   float yy;
-   float xy;
-   float xz;
-   float zx;
-   float yz;
-   float zz;
-   float      x, y, z;
-   int        i;
-   vertex_t  *vert;
-   component_t *cx, *cy, *cz;
-   vertref_t *ref;
+   float        xx, xy;
+   float        yx;
+   float        zx;
+   float        yy;
+   float        zy, zz, x;
+   float        xz;
+   component_t **comp2;          // guess: the vertref's component list, read through two names
+   component_t **comp;
+   float        y;
+   float        z, yz;
+   int          i;
+   vertex_t    *vert;
+   component_t *cz;
+   component_t *cy;
+   component_t *cx;
+   vertref_t   *ref;
 
    xx = viewer->right.x;
    xy = viewer->right.y;
@@ -832,11 +834,12 @@ void TransformVertices( level_t *level, viewer_t *viewer )
 
    vert = level->verts;
    ref = level->vertrefs;
-   for ( i = 0; i < level->numverts; i++ )
+   for ( i = 0; i < level->numverts; )
       {
-      cx = ref->comp[ 0 ];
-      cy = ref->comp[ 1 ];
+      comp = comp2 = ref->comp;
+      cy = comp2[ 1 ];
       cz = ref->comp[ 2 ];
+      cx = comp[ 0 ];
 
       x = cx->v.x + cy->v.x + cz->v.x;
       y = cx->v.y + cy->v.y + cz->v.y;
@@ -845,10 +848,10 @@ void TransformVertices( level_t *level, viewer_t *viewer )
       vert->pcvert = NULL;
 
       vert->xformed.x = x;
+      ref++;
+      i++;
       vert->xformed.y = y;
       vert->xformed.z = z;
-
-      ref++;
       vert++;
       }
    }

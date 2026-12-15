@@ -12,9 +12,14 @@ raw = open(src, 'rb').read().decode('latin-1')
 crlf = '\r\n' in raw
 t = raw.replace('\r\n', '\n')
 new = open(newf, 'rb').read().decode('latin-1').replace('\r\n', '\n').strip('\n') + '\n'
-m = re.search(r'^[A-Za-z_][\w \*]*\b%s\s*\(' % re.escape(func), t, re.M)
+m = None
+for c in re.finditer(r'^[A-Za-z_][\w \*]*\b%s\s*\(' % re.escape(func), t, re.M):
+    b = t.find('{', c.end())
+    if b >= 0 and ';' not in t[c.end():b]:      # a definition, not a prototype
+        m = c
+        break
 if not m:
-    sys.exit('function not found')
+    sys.exit('function definition not found')
 start = m.start()
 # find the opening brace, then match braces
 i = t.index('{', m.end())
