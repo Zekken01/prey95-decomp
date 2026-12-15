@@ -800,19 +800,19 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
 void TransformVertices( level_t *level, viewer_t *viewer )
    {
    float xx;
-   float xy;
-   float yy;
    float yx;
    float zy;
+   float yy;
+   float xy;
    float xz;
    float zx;
    float yz;
    float zz;
    float      x, y, z;
    int        i;
-   vertref_t *ref;
    vertex_t  *vert;
    component_t *cx, *cy, *cz;
+   vertref_t *ref;
 
    xx = viewer->right.x;
    xy = viewer->right.y;
