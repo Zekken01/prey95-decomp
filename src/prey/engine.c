@@ -447,37 +447,37 @@ void RenderSky( viewer_t *viewer )
 
 void BlockTextureSky( viewer_t *viewer )
    {
-   int dul;
+   int ul;
    int v1;
-   int dur;
    int dvr;
+   int vr;
    int v3;
    int v4;
    int u4;
+   int vl;
    int row;
-   int v;
-   int u;
+   int x;
    int col;
    int dv;
-   int end;
-   int vr;
+   int u;
    vector3 bottomright;
-   int ul;
+   int end;
    int du;
+   int dur;
    int dvl;
    vector3 left;
    vector3 topleft;
-   float scale;
-   int x;
+   vector3 screen;
+   byte *dest;
    vector3 right;
-   int vl;
+   int v2;
    int u3;
    int u2;
+   float scale;
    vector3 topright;
-   vector3 screen;
    int ur;
-   byte *dest;
-   int v2;
+   int v;
+   int dul;
    int u1;
    vector3 bottomleft;
 
