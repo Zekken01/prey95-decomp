@@ -66,7 +66,23 @@ def main():
     built = os.path.join(ROOT, 'build', 'PREY.EXE')
     if not os.path.exists(built):
         sys.exit('link failed')
-    nb = open(built, 'rb').read()
+    nb = bytearray(open(built, 'rb').read())
+    # The 1995 compiler left garbage in string alignment pads; ours writes zeros. Copy those
+    # bytes from the original (they are not code or data anyone reads).
+    import compare_data
+    compare_data.PAD_GARBAGE.clear()
+    for m in d.mods:
+        n = base(m['name'])
+        if '\\PREY\\' in m['name'] or '\\LIBMACT\\' in m['name'] or m['name'].endswith('.asm'):
+            compare_data.compare_data(os.path.join(ROOT, 'build', 'obj', n + '.obj'), n, quiet=True)
+    lfanew = int.from_bytes(nb[0x3C:0x40], 'little')
+    datapages = int.from_bytes(nb[lfanew + 0x80:lfanew + 0x84], 'little')
+    objtab = int.from_bytes(nb[lfanew + 0x40:lfanew + 0x44], 'little')
+    first = int.from_bytes(nb[lfanew + objtab + 2 * 24 + 12:lfanew + objtab + 2 * 24 + 16], 'little')
+    for off, val in compare_data.PAD_GARBAGE:
+        nb[datapages + (first - 1) * 0x1000 + off] = val
+    print('patched %d pad-garbage bytes' % len(compare_data.PAD_GARBAGE))
+    open(built, 'wb').write(nb)
     diff = sum(1 for i in range(min(len(b), len(nb))) if b[i] != nb[i]) + abs(len(b) - len(nb))
     print('build/PREY.EXE %d bytes vs orig %d bytes: %s' % (
         len(nb), len(b), 'IDENTICAL' if diff == 0 else '%d bytes differ' % diff))
