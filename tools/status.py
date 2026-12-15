@@ -39,7 +39,7 @@ def main():
             continue
         name = path.split('\\')[-1].rsplit('.', 1)[0]
         size = sum(c[2] for c in d.chunks.values() if c[3] == i and c[0] in (1, 2))
-        nfun = sum(1 for g in d.gbls if g['mod'] == i and g['kind'] & 4)
+        nfun = sum(1 for g in d.gbls if g['mod'] == i and (g['kind'] & 4 or g['seg'] == 2))
         src = os.path.join(ROOT, 'src', sub, name + ext)
         obj = os.path.join(ROOT, 'build', 'obj', name + '.obj')
         code = data = None

@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 261 / 440. Modules fully matching (code + data): 5 / 30 (1.1% of code bytes).
+Functions matching: 266 / 445. Modules fully matching (code + data): 5 / 30 (1.1% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -25,11 +25,11 @@ Functions matching: 261 / 440. Modules fully matching (code + data): 5 / 30 (1.1
 | prey/cli | 7 | 6 | 0x280 | no | no | started |
 | prey/cli_util | 45 | 39 | 0x1D10 | no | no | started |
 | prey/actor | 30 | 0 | 0x17D0 | - | - | - |
-| asm/raster | 0 | 0 | 0x160 | yes | yes | MATCH |
+| asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
 | libmact/clrmap | 11 | 0 | 0x8D7 | - | - | - |
 | libmact/util_lib | 13 | 12 | 0x390 | no | no | started |
 | libmact/vidmsdos | 14 | 12 | 0x2D0 | no | no | started |
-| asm/precise | 0 | 0 | 0x3D | yes | yes | MATCH |
+| asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
 | libmact/wad | 26 | 0 | 0xCC2 | - | - | - |
 | libmact/keyboard | 14 | 13 | 0x4C0 | no | no | started |
 | libmact/file_lib | 23 | 18 | 0x7B0 | no | no | started |
