@@ -1,6 +1,6 @@
 # Compile one source file with Watcom C 10.0a.
 # usage: tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r ..."]
-# Writes build\obj\<name>.obj. Flags default to $env:PREY_CFLAGS or the project default.
+# Writes build\obj\<name>.obj (or $env:PREY_OBJDIR). Flags default to $env:PREY_CFLAGS or the project default.
 param([Parameter(Mandatory)][string]$Src, [string]$Flags)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -8,7 +8,7 @@ $root = Split-Path $PSScriptRoot -Parent
 function Get-Short([string]$p) { (New-Object -ComObject Scripting.FileSystemObject).GetFolder($p).ShortPath }
 $w = Join-Path (Get-Short (Join-Path $root '..\toolchains\watcom10a')) 'WATCOM'
 $env:WATCOM = $w
-$env:INCLUDE = "$w\H"
+$env:INCLUDE = "$w\H$(if ($env:PREY_INCLUDE) { ';' + $env:PREY_INCLUDE })"
 $env:PATH = "$w\BINNT;$env:PATH"
 $default = '-d1 -5r -fp5 -oneatx -s'
 $srcPath = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue
@@ -21,7 +21,7 @@ $Flags = $Flags -split ' +'
 $srcFull = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue
 if (-not $srcFull) { $srcFull = Resolve-Path $Src }
 $srcDir = Get-Short (Split-Path $srcFull)
-$objDir = Join-Path $root 'build\obj'
+$objDir = if ($env:PREY_OBJDIR) { $env:PREY_OBJDIR } else { Join-Path $root 'build\obj' }
 New-Item -ItemType Directory -Force $objDir | Out-Null
 $objDir = Get-Short $objDir
 $name = [IO.Path]::GetFileNameWithoutExtension($srcFull)

@@ -549,31 +549,38 @@ boolean SphereInBlock
    )
 
    {
-   float dist;
+   float   dist;
 
    dist = DotProduct( node->normal, *pt ) + node->d;
 
    if ( dist < -radius )
       {
-      if ( node->back == NULL )
+      if ( node->back )
+         return( SphereInBlock( node->back, pt, radius ) );
+      else
          return( true );
-      return( SphereInBlock( node->back, pt, radius ) );
       }
-
-   if ( dist > radius )
+   else if ( dist > radius )
       {
-      if ( node->front == NULL )
+      if ( node->front )
+         return( SphereInBlock( node->front, pt, radius ) );
+      else
          return( false );
-      return( SphereInBlock( node->front, pt, radius ) );
       }
-
-   if ( node->back == NULL )
-      return( true );
-   if ( SphereInBlock( node->back, pt, radius ) == true )
-      return( true );
-   if ( node->front == NULL )
-      return( false );
-   return( SphereInBlock( node->front, pt, radius ) );
+   else
+      {
+      if ( node->back )
+         {
+         if ( SphereInBlock( node->back, pt, radius ) == true )
+            return( true );
+         else if ( node->front )
+            return( SphereInBlock( node->front, pt, radius ) );
+         else
+            return( false );
+         }
+      else
+         return( true );
+      }
    }
 
 /*
@@ -599,26 +606,33 @@ block_t *WhichBlockSphereIsIn
 
    if ( dist < -radius )
       {
-      if ( node->back == NULL )
+      if ( node->back )
+         return( WhichBlockSphereIsIn( node->back, pt, radius ) );
+      else
          return( node->block );
-      return( WhichBlockSphereIsIn( node->back, pt, radius ) );
       }
-
-   if ( dist > radius )
+   else if ( dist > radius )
       {
-      if ( node->front == NULL )
+      if ( node->front )
+         return( WhichBlockSphereIsIn( node->front, pt, radius ) );
+      else
          return( NULL );
-      return( WhichBlockSphereIsIn( node->front, pt, radius ) );
       }
-
-   if ( node->back == NULL )
-      return( node->block );
-   block = WhichBlockSphereIsIn( node->back, pt, radius );
-   if ( block )
-      return( block );
-   if ( node->front == NULL )
-      return( NULL );
-   return( WhichBlockSphereIsIn( node->front, pt, radius ) );
+   else
+      {
+      if ( node->back )
+         {
+         block = WhichBlockSphereIsIn( node->back, pt, radius );
+         if ( block )
+            return( block );
+         else if ( node->front )
+            return( WhichBlockSphereIsIn( node->front, pt, radius ) );
+         else
+            return( NULL );
+         }
+      else
+         return( node->block );
+      }
    }
 
 /*
@@ -679,23 +693,25 @@ void CollectBlockingCandidates
 
    node->dist = dist = NewDist( node, pt );
 
-   if ( dist <= _sphere_radius )
+   if ( dist > _sphere_radius )
       {
-      if ( dist < -_sphere_radius )
-         {
-         if ( node->back == NULL )
-            AddBlockingCandidate( node );
-         else
-            CollectBlockingCandidates( node->back, pt );
-         return;
-         }
-
+      CollectBlockingCandidates( node->front, pt );
+      }
+   else if ( dist < -_sphere_radius )
+      {
       if ( node->back == NULL )
          AddBlockingCandidate( node );
       else
          CollectBlockingCandidates( node->back, pt );
       }
-   CollectBlockingCandidates( node->front, pt );
+   else
+      {
+      if ( node->back == NULL )
+         AddBlockingCandidate( node );
+      else
+         CollectBlockingCandidates( node->back, pt );
+      CollectBlockingCandidates( node->front, pt );
+      }
    }
 
 /*

@@ -586,7 +586,7 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    screen.y = y - 100;
    screen.z = _viewer->viewdist;
    ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
-   ray.y = fabs( _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z ) + 0.0;
+   ray.y = fabs( _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z ) + 130.0;
    ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
    inc = rowinc;
    xend = x2 >> 16;
@@ -1213,7 +1213,7 @@ void ZBufferFill( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
    vertex_t *v;
    short    *left, *right;
    short     y;
-   int       x1;
+   short     x1;
    short     x2;
    int       ofs;
    int       z, dz;
@@ -1227,8 +1227,8 @@ void ZBufferFill( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
    k = ( 1 << 24 ) / ( v->xformed.x * n.x + v->xformed.y * _inv_aspect_ratio * n.y + v->xformed.z * n.z );
    dzdx = n.x * k;
    dzdy = n.y * k;
-   z0 = n.z * k * viewer->viewdist;
    dz = dzdx;
+   z0 = n.z * k * viewer->viewdist;
 
    BuildEdgeTable( brep );
    if ( _numedges < 2 )

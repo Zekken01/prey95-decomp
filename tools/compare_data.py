@@ -39,6 +39,46 @@ def is_pad(got, k):
     return e - s <= 3 and e % 2 == 0  # pad after binary data (e.g. a double)
 
 
+def textish(c):
+    return 0x20 <= c <= 0x7E or c in (9, 10, 13)
+
+
+def group_pad(got, want, k):
+    """Items are 4-byte aligned: bytes after a NUL inside the same aligned group are pads when
+    both sides hold text-like leftovers (the garbage is always fragments of source text)."""
+    g = k & ~3
+    return (any(got[p] == 0 for p in range(g, k)) and textish(want[k])
+            and (got[k] == 0 or textish(got[k])))
+
+
+def probe_obj(mod):
+    """Compile a copy of the module's source with different text in front of it. Watcom 10.0a
+    fills alignment pads with leftovers of its own buffers, so the bytes that change between
+    the two compiles are pads, not data. Returns the probe obj path or None."""
+    import subprocess
+    for sub in ('prey', 'libmact'):
+        src = os.path.join(ROOT, 'src', sub, mod + '.c')
+        if os.path.exists(src):
+            break
+    else:
+        return None
+    pdir = os.path.join(ROOT, 'build', 'padprobe')
+    os.makedirs(pdir, exist_ok=True)
+    psrc = os.path.join(pdir, mod + '.c')
+    pobj = os.path.join(pdir, mod + '.obj')
+    if os.path.exists(pobj) and os.path.getmtime(pobj) > os.path.getmtime(src):
+        return pobj
+    text = open(src, 'rb').read()
+    open(psrc, 'wb').write(b'/* ' + b'QZ' * 3000 + b' */\n' + text)
+    flags = os.path.splitext(src)[0] + '.flags'
+    if os.path.exists(flags):
+        open(os.path.splitext(psrc)[0] + '.flags', 'wb').write(open(flags, 'rb').read())
+    env = dict(os.environ, PREY_OBJDIR=pdir, PREY_INCLUDE=os.path.dirname(src))
+    subprocess.run(['pwsh', '-NoProfile', '-File', os.path.join(ROOT, 'tools', 'wcc.ps1'), psrc],
+                   cwd=ROOT, env=env, capture_output=True)
+    return pobj if os.path.exists(pobj) else None
+
+
 def compare_data(objpath, mod=None, verbose=False, quiet=False):
     out = (lambda *a: None) if quiet else print
     mod = (mod or os.path.splitext(os.path.basename(objpath))[0]).lower()
@@ -48,6 +88,8 @@ def compare_data(objpath, mod=None, verbose=False, quiet=False):
               if m['name'].lower().split('\\')[-1].rsplit('.', 1)[0] == mod)
     chunks = sorted((c[1], c[2]) for c in d.chunks.values() if c[3] == mi and c[0] == 3)
     o = Obj(objpath)
+    pobj = probe_obj(mod)
+    po = Obj(pobj) if pobj else None
     segs = [(n, o.seg_index(n)) for n in ORDER]
     segs = [(n, i) for n, i in segs if i and o.segs[i][1]]
     ok = True
@@ -69,7 +111,11 @@ def compare_data(objpath, mod=None, verbose=False, quiet=False):
         got = bytes(o.text.get(i, bytearray(osize)))
         mask = o.fix.get(i, set())
         bad = [k for k in range(osize) if k not in mask and got[k] != want[k]]
-        pads = [k for k in bad if is_pad(got, k)]
+        pgot = None
+        if po and po.seg_index(name) and po.segs[po.seg_index(name)][1] == osize:
+            pgot = bytes(po.text.get(po.seg_index(name), bytearray(osize)))
+        pads = [k for k in bad if is_pad(got, k) or (pgot is not None and pgot[k] != got[k])
+                or group_pad(got, want, k)]
         bad = [k for k in bad if k not in pads]
         if pads:
             PAD_GARBAGE.extend((start + k, want[k]) for k in pads)
