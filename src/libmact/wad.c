@@ -1,19 +1,15 @@
 /*
    wad.c - WAD file management (3D Realms MACT library, P:\LIBMACT\wad.c)
 */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <io.h>
-
 typedef int boolean;
 typedef unsigned char byte;
-
 #define true  1
 #define false 0
-
 void   Error( char *error, ... );
 void  *SafeMalloc( int size );
 void   SafeRealloc( void **ptr, int newsize );
@@ -30,18 +26,14 @@ void   DefaultExtension( char *path, char *extension );
 int    CalculateCRC( void *source, int size );  // guess
 void  *Z_Malloc( int size, int tag, int zonenum, void *user );
 void   Z_ChangeTag( void *ptr, int tag );
-
 #define filetype_binary 0
-
 #define MAXLUMPS        4096
-
 typedef struct
    {
    char identification[ 4 ];     // should be IWAD
    long numlumps;
    long infotableofs;
    } wadinfo_t;
-
 typedef struct
    {
    long filepos;
@@ -49,7 +41,6 @@ typedef struct
    long type;
    char name[ 8 ];
    } filelump_t;
-
 typedef struct
    {
    char  name[ 8 ];
@@ -58,14 +49,12 @@ typedef struct
    int   position;
    int   size;
    } lumpinfo_t;
-
 typedef struct  // guess
    {
    int         handle;
    int         numlumps;
    filelump_t *lumps;
    } wadheader_t;
-
 static boolean wadfileopened = false;
 static char   *lumptypenames[] =
    {
@@ -88,7 +77,6 @@ static char   *lumptypenames[] =
    "<LABEL>",
    "colormap"
    };
-
 static char        wadfilename[ 128 ];
 static void      **lumpcache;
 static filelump_t *table_p;
@@ -96,27 +84,20 @@ static filelump_t *table;
 static lumpinfo_t *lumpinfo;
 static int         numlumps;
 static int         wadhandle;
-
 void WAD_WriteWadLump( void *data, int size, char *name, int type, boolean quiet );
-
 /*
 ====================
-=
 = WAD_ReadHeader
-=
 ====================
 */
-
 wadheader_t *WAD_ReadHeader
    (
    char *filename
    )
-
    {
    wadheader_t *wad;
    wadinfo_t    header;
    int          length;
-
    wad = SafeMalloc( sizeof( wadheader_t ) );
    wad->handle = SafeOpenRead( filename, filetype_binary );
 
@@ -133,11 +114,15 @@ wadheader_t *WAD_ReadHeader
    else
       {
       // WAD file
+
+
+
       SafeRead( wad->handle, &header, sizeof( header ) );
       if ( strncmp( header.identification, "IWAD", 4 ) )
          {
          Error( "Wad file %s doesn't have IWAD id\n", filename );
          }
+
       header.numlumps = IntelLong( header.numlumps );
       header.infotableofs = IntelLong( header.infotableofs );
       length = header.numlumps * sizeof( filelump_t );
@@ -146,7 +131,6 @@ wadheader_t *WAD_ReadHeader
       lseek( wad->handle, header.infotableofs, SEEK_SET );
       SafeRead( wad->handle, wad->lumps, length );
       }
-
    return( wad );
    }
 
@@ -157,6 +141,10 @@ wadheader_t *WAD_ReadHeader
 =
 ====================
 */
+
+
+
+
 
 void WAD_AddFile
    (
@@ -169,23 +157,25 @@ void WAD_AddFile
    int          i;
 
    wad = WAD_ReadHeader( filename );
-
    printf( "    Adding %s.\n", filename );
+
+
 
    SafeRealloc( ( void ** )&lumpinfo,
       ( wad->numlumps + numlumps ) * sizeof( lumpinfo_t ) );
 
    lump_p = &lumpinfo[ numlumps ];
-
-   for( i = 0; i < wad->numlumps; i++, lump_p++, wad->lumps++ )
+   for( i = 0; i < wad->numlumps; i++ )
       {
       lump_p->handle   = wad->handle;
       lump_p->position = IntelLong( wad->lumps->filepos );
       lump_p->size     = IntelLong( wad->lumps->size );
       lump_p->type     = IntelLong( wad->lumps->type );
       strncpy( lump_p->name, wad->lumps->name, 8 );
-      }
 
+      lump_p++;
+      wad->lumps++;
+      }
    numlumps += wad->numlumps;
    SafeFree( wad );
    }
@@ -198,13 +188,18 @@ void WAD_AddFile
 ====================
 */
 
+
+
 int WAD_GetWADCRC
    (
    void
    )
 
    {
+
+
    return( CalculateCRC( lumpinfo, numlumps * sizeof( lumpinfo_t ) ) );
+
    }
 
 /*
@@ -215,24 +210,46 @@ int WAD_GetWADCRC
 ====================
 */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 void WAD_InitMultipleFiles
    (
    char **filenames
    )
 
    {
+
+
+
    numlumps = 0;
+
+
    lumpinfo = SafeMalloc( 1000 );
 
-   for( ; *filenames; filenames++ )
+   while ( *filenames )
       {
       WAD_AddFile( *filenames );
+      filenames++;
       }
 
    if ( !numlumps )
       {
       Error( "WAD_InitFiles: no files found" );
       }
+
+
+
 
    lumpcache = calloc( numlumps, sizeof( *lumpcache ) );
    if ( !lumpcache )
@@ -242,6 +259,11 @@ void WAD_InitMultipleFiles
       }
 
    printf( "Wad: Wad Manager Started NUMLUMPS=%ld\n", numlumps );
+
+
+
+
+
    }
 
 /*
@@ -251,6 +273,10 @@ void WAD_InitMultipleFiles
 =
 ====================
 */
+
+
+
+
 
 void WAD_InitFile
    (
@@ -273,6 +299,8 @@ void WAD_InitFile
 ====================
 */
 
+
+
 int WAD_NumLumps
    (
    void
@@ -290,6 +318,13 @@ int WAD_NumLumps
 ====================
 */
 
+
+
+
+
+
+
+
 int WAD_CheckNumForName
    (
    char *name
@@ -305,8 +340,12 @@ int WAD_CheckNumForName
    int         v2;
 
    // make the name into two integers for easy compares
+
    memset( name8, 0, sizeof( name8 ) );
+
+
    strncpy( name8, name, 8 );
+
 
    i = 0;
    while( name8[ i ] && ( i < 9 ) )
@@ -318,9 +357,16 @@ int WAD_CheckNumForName
    v1 = *( int * )&name8[ 0 ];
    v2 = *( int * )&name8[ 4 ];
 
+
+
+
    endlump = lumpinfo + numlumps;
    for( lump_p = lumpinfo; lump_p < endlump; lump_p++ )
       {
+
+
+
+
       if ( ( *( int * )&lump_p->name[ 0 ] == v1 ) &&
          ( *( int * )&lump_p->name[ 4 ] == v2 ) )
          {
@@ -338,6 +384,9 @@ int WAD_CheckNumForName
 =
 ====================
 */
+
+
+
 
 int WAD_GetNumForName
    (
@@ -363,6 +412,9 @@ int WAD_GetNumForName
 =
 ====================
 */
+
+
+
 
 int WAD_LumpLength
    (
@@ -436,7 +488,10 @@ int WAD_GetTypeForName
    )
 
    {
-   return( lumpinfo[ WAD_GetNumForName( name ) ].type );
+   int lump;
+
+   lump = WAD_GetNumForName( name );
+   return( lumpinfo[ lump ].type );
    }
 
 /*
@@ -448,6 +503,8 @@ int WAD_GetTypeForName
 */
 
 int WAD_CountType( int type );
+
+
 
 int WAD_GetLumpNumsOfType
    (
@@ -463,21 +520,20 @@ int WAD_GetLumpNumsOfType
    lumpinfo_t *endlump;
 
    count = WAD_CountType( type );
-
-   *list = SafeMalloc( ( count + 1 ) * sizeof( int ) );
-   ptr = *list;
+   ptr = SafeMalloc( ( count + 1 ) * sizeof( int ) );
+   *list = ptr;
 
    i = 0;
    endlump = lumpinfo + numlumps;
    for( lump_p = lumpinfo; lump_p < endlump; lump_p++, i++ )
-
       {
       if ( lump_p->type == type )
          {
-         *ptr++ = i;
+         *ptr = i;
+         ptr++;
          }
-      }
 
+      }
    *ptr = -1;
 
    return( count );
@@ -502,6 +558,8 @@ int WAD_CountType
    lumpinfo_t *endlump;
 
    count = 0;
+
+
    endlump = lumpinfo + numlumps;
    for( lump_p = lumpinfo; lump_p < endlump; lump_p++ )
       {
@@ -522,6 +580,9 @@ int WAD_CountType
 ====================
 */
 
+
+
+
 void WAD_ReadLump
    (
    int lump,
@@ -537,6 +598,7 @@ void WAD_ReadLump
       }
 
    l = lumpinfo + lump;
+
    lseek( l->handle, l->position, SEEK_SET );
    SafeRead( l->handle, dest, l->size );
    }
@@ -548,6 +610,9 @@ void WAD_ReadLump
 =
 ====================
 */
+
+
+
 
 void WAD_WriteLump
    (
@@ -564,6 +629,7 @@ void WAD_WriteLump
       }
 
    l = lumpinfo + lump;
+
    lseek( l->handle, l->position, SEEK_SET );
    SafeWrite( l->handle, src, l->size );
    }
@@ -601,8 +667,122 @@ void *WAD_CacheLumpNum
       }
    else
       {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       Z_ChangeTag( lumpcache[ lump ], tag );
       }
+
+
 
    return( lumpcache[ lump ] );
    }
@@ -615,6 +795,7 @@ void *WAD_CacheLumpNum
 ====================
 */
 
+
 void *WAD_CacheLumpName
    (
    char *name,
@@ -623,7 +804,11 @@ void *WAD_CacheLumpName
    )
 
    {
-   return( WAD_CacheLumpNum( WAD_GetNumForName( name ), zonenum, tag ) );
+   int lump;
+
+   lump = WAD_GetNumForName( name );
+
+   return( WAD_CacheLumpNum( lump, zonenum, tag ) );
    }
 
 /*
@@ -633,6 +818,9 @@ void *WAD_CacheLumpName
 =
 ====================
 */
+
+
+
 
 void *WAD_CacheLumpDec
    (
@@ -645,6 +833,8 @@ void *WAD_CacheLumpDec
    {
    char numstr[ 12 ];
    char lumpname[ 8 ];
+   int lump;
+
 
    strcpy( lumpname, name );
    sprintf( numstr, "%ld", num );
@@ -655,7 +845,10 @@ void *WAD_CacheLumpDec
       }
    strcat( lumpname, numstr );
 
-   return( WAD_CacheLumpNum( WAD_GetNumForName( lumpname ), zonenum, tag ) );
+   lump = WAD_GetNumForName( lumpname );
+   return( WAD_CacheLumpNum( lump, zonenum, tag ) );
+
+
    }
 
 /*
@@ -665,6 +858,7 @@ void *WAD_CacheLumpDec
 =
 ====================
 */
+
 
 void *WAD_CacheLumpHex
    (
@@ -678,6 +872,7 @@ void *WAD_CacheLumpHex
    char numstr[ 12 ];
    char lumpname[ 8 ];
 
+
    strcpy( lumpname, name );
    sprintf( numstr, "%lx", num );
    if ( strlen( numstr ) + strlen( lumpname ) > 8 )
@@ -688,6 +883,8 @@ void *WAD_CacheLumpHex
    strcat( lumpname, numstr );
 
    return( WAD_CacheLumpNum( WAD_GetNumForName( lumpname ), zonenum, tag ) );
+
+
    }
 
 /*
@@ -698,11 +895,7 @@ void *WAD_CacheLumpHex
 ====================
 */
 
-char *WAD_LumptypeToString
-   (
-   int type
-   )
-
+char *WAD_LumptypeToString ( int type )
    {
    return( lumptypenames[ type ] );
    }
@@ -714,7 +907,6 @@ char *WAD_LumptypeToString
 =
 ====================
 */
-
 void WAD_ShootWAD
    (
    char *filename,
@@ -734,16 +926,24 @@ void WAD_ShootWAD
    DefaultExtension( name, ext );
 
    buffer = SafeMalloc( 0x40000 );
-
    wad = WAD_ReadHeader( name );
-   for( i = 0; i < wad->numlumps; i++, wad->lumps++ )
+
+
+
+   for( i = 0; i < wad->numlumps; i++ )
       {
       lseek( wad->handle, wad->lumps->filepos, SEEK_SET );
       SafeRead( wad->handle, buffer, wad->lumps->size );
       WAD_WriteWadLump( buffer, wad->lumps->size, wad->lumps->name,
          wad->lumps->type, quiet );
-      }
 
+
+
+
+
+
+      wad->lumps++;
+      }
    SafeFree( wad );
    SafeFree( buffer );
    }
@@ -756,50 +956,37 @@ void WAD_ShootWAD
 ====================
 */
 
-void WAD_OpenWadFile
-   (
-   char *filename,
-   boolean quiet
-   )
 
-   {
+
+void WAD_OpenWadFile ( char *filename, boolean quiet ) {
    char name[ 1025 ];
    char ext[ 20 ];
    int  i;
-
    if ( wadfileopened )
-      {
       Error( "OpenWadFile: Wad file already open\n" );
-      }
    wadfileopened = true;
-
    table_p = table = malloc( MAXLUMPS * sizeof( filelump_t ) );
-
    strcpy( name, filename );
    strcpy( ext, "." );
    strcat( ext, "wad" );
    DefaultExtension( name, ext );
-
    wadhandle = SafeOpenWrite( name, filetype_binary );
    strcpy( wadfilename, name );
    lseek( wadhandle, sizeof( wadinfo_t ), SEEK_SET );
-
    if ( !quiet )
       {
+
+
       printf( "\n" );
       printf( "WAD file    : %s\n", name );
       printf( "\n" );
       printf( "lump name" );
       for( i = 0; i < 4; i++ )
-         {
          printf( "%c", ' ' );
-         }
       printf( " size   lumptype\n" );
       printf( "---- " );
       for( i = 0; i < 8; i++ )
-         {
          printf( "%c", '-' );
-         }
       printf( " ------ --------\n" );
       }
    }
@@ -812,18 +999,16 @@ void WAD_OpenWadFile
 ====================
 */
 
-void WAD_WriteWadTable
-   (
-   void
-   )
 
+
+void WAD_WriteWadTable ( void )
    {
    wadinfo_t header;
    int       pos;
-
+   int       size;
    pos = lseek( wadhandle, 0, SEEK_CUR );
-   SafeWrite( wadhandle, table, ( table_p - table ) * sizeof( filelump_t ) );
-
+   size = ( table_p - table ) * sizeof( filelump_t );
+   SafeWrite( wadhandle, table, size );
    lseek( wadhandle, 0, SEEK_SET );
    header.numlumps = IntelLong( table_p - table );
    header.infotableofs = IntelLong( pos );
@@ -839,50 +1024,48 @@ void WAD_WriteWadTable
 ====================
 */
 
-void WAD_WriteWadLump
-   (
-   void *data,
-   int size,
-   char *name,
-   int type,
-   boolean quiet
-   )
 
+
+void WAD_WriteWadLump ( void *data, int size, char *name, int type, boolean quiet )
    {
    char buf[ 20 ];
    int  i;
 
-   if ( table_p - table == MAXLUMPS )
-      {
-      Error( "Too many lumps grabbed for %s!", wadfilename );
-      }
 
+
+
+
+   if ( table_p - table == MAXLUMPS )
+      Error( "Too many lumps grabbed for %s!", wadfilename );
    table_p->filepos = IntelLong( lseek( wadhandle, 0, SEEK_CUR ) );
    table_p->size = IntelLong( size );
    table_p->type = type;
    strncpy( table_p->name, name, 8 );
-
    if ( !quiet )
       {
+
+
+
       memset( buf, 0, sizeof( buf ) );
       buf[ 8 ] = 0;
       strncpy( buf, name, 8 );
       i = 7;
-      while( ( i >= 0 ) && ( buf[ i ] == 0 ) )
-         {
+      while( ( i >= 0 ) && ( buf[ i ] == 0 ) ) {
          buf[ i ] = ' ';
-         i--;
-         }
+         i--; }
+
       printf( "%4ld %s %6ld %s\n", table_p - table, buf, table_p->size,
          lumptypenames[ table_p->type ] );
       }
 
-   table_p++;
 
+
+
+
+
+   table_p++;
    if ( size > 0 )
-      {
       SafeWrite( wadhandle, data, size );
-      }
    }
 
 /*
@@ -893,26 +1076,19 @@ void WAD_WriteWadLump
 ====================
 */
 
-void WAD_CloseWadFile
-   (
-   boolean quiet
-   )
 
+
+void WAD_CloseWadFile ( boolean quiet )
    {
    if ( !wadfileopened )
-      {
       Error( "CloseWadFile: Wad file not open\n" );
-      }
    wadfileopened = false;
-
    WAD_WriteWadTable();
    SafeClose( wadhandle );
    SafeFree( table );
-
    if ( !quiet )
       {
       printf( "Total Lumps in file: %ld\n", table_p - table );
       }
-
    table_p = table = NULL;
    }
