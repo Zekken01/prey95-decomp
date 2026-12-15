@@ -1033,15 +1033,18 @@ polygon_t *NodeBlockingPoly( polygon_t **polys, int numpolys, vector3 *point, ve
 void PerspectiveProject( vertex_t *v, viewer_t *viewer )
    {
    float invz;
+   pcvert_t *cur;
    pcvert_t *pc;
+   pcvert_t *next;
 
    if ( v->pcvert == NULL )
       {
       pc = _newpcvertptr;
       v->pcvert = pc;
       invz = viewer->projscale / v->xformed.z;
+      cur = v->pcvert;
       pc->invz = invz;
-      _newpcvertptr = pc + 1;
+      _newpcvertptr = next = cur + 1;
       FloatToFixed( &v->pcvert->x, v->xformed.x * invz + 160 * 65536 );
       FloatToFixed( &v->pcvert->y, v->xformed.y * invz * _inv_aspect_ratio + 100 * 65536 );
       }
