@@ -40,12 +40,7 @@ char                token[ MAXTOKEN ];
 =
 ==============
 */
-
-int TOKEN_GetLineNumber
-   (
-   int tokenhandle
-   )
-
+int TOKEN_GetLineNumber ( int tokenhandle )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
@@ -63,11 +58,7 @@ int TOKEN_GetLineNumber
 ==============
 */
 
-void TOKEN_Reset
-   (
-   int tokenhandle
-   )
-
+void TOKEN_Reset ( int tokenhandle )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
@@ -87,12 +78,7 @@ void TOKEN_Reset
 ==============
 */
 
-boolean SkipToEOL
-   (
-   char **ptr,
-   char *end
-   )
-
+boolean SkipToEOL ( char **ptr, char *end )
    {
    while( **ptr != '\n' )
       {
@@ -102,7 +88,6 @@ boolean SkipToEOL
          }
       ( *ptr )++;
       }
-
    return( false );
    }
 
@@ -114,11 +99,7 @@ boolean SkipToEOL
 ==============
 */
 
-void TOKEN_CheckOverflow
-   (
-   int tokenhandle
-   )
-
+void TOKEN_CheckOverflow ( int tokenhandle )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
@@ -140,17 +121,17 @@ void TOKEN_CheckOverflow
 ==============
 */
 
-void TOKEN_SkipWhiteSpace
-   (
-   int tokenhandle,
-   boolean crossline
-   )
-
+void TOKEN_SkipWhiteSpace ( int tokenhandle, boolean crossline )
    {
+
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_SkipWhiteSpace: not a valid tokenhandle\n" );
       }
+
+
+
+
 
    TOKEN_CheckOverflow( tokenhandle );
 
@@ -177,30 +158,30 @@ void TOKEN_SkipWhiteSpace
 =
 ==============
 */
-
-void TOKEN_SkipNonToken
-   (
-   int tokenhandle,
-   boolean crossline
-   )
-
+void TOKEN_SkipNonToken ( int tokenhandle, boolean crossline )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_SkipNonToken: not a valid tokenhandle\n" );
       }
 
+
+
+
    while( 1 )
       {
       TOKEN_SkipWhiteSpace( tokenhandle, crossline );
-
       if ( *tokenfiles[ tokenhandle ]->ptr != ';' )
          {
          break;
          }
-
       SkipToEOL( &tokenfiles[ tokenhandle ]->ptr, tokenfiles[ tokenhandle ]->end );
       }
+
+
+
+
+
    }
 
 /*
@@ -211,12 +192,15 @@ void TOKEN_SkipNonToken
 ==============
 */
 
-boolean TOKEN_TokenAvailable
-   (
-   int tokenhandle,
-   boolean crossline
-   )
 
+
+
+
+
+
+
+
+boolean TOKEN_TokenAvailable ( int tokenhandle, boolean crossline )
    {
    char *ptr;
 
@@ -226,29 +210,30 @@ boolean TOKEN_TokenAvailable
       }
 
    ptr = tokenfiles[ tokenhandle ]->ptr;
+
    if ( ptr >= tokenfiles[ tokenhandle ]->end )
-      {
       return( false );
-      }
 
    while( 1 )
       {
       while( *ptr <= ' ' )
          {
-         if ( ( *ptr == '\n' ) && ( !crossline ) )
+         if ( *ptr == '\n' )
             {
-            return( false );
+            if ( !crossline )
+               {
+               return( false );
+               }
             }
-
          ptr++;
          if ( ptr >= tokenfiles[ tokenhandle ]->end )
-            {
             return( false );
-            }
          }
-
       if ( *ptr == ';' )
          {
+
+
+
          if ( SkipToEOL( &ptr, tokenfiles[ tokenhandle ]->end ) == true )
             {
             return( false );
@@ -256,9 +241,10 @@ boolean TOKEN_TokenAvailable
          }
       else
          {
-         return( true );
-         }
-      }
+
+
+
+         return( true ); } }
    }
 
 /*
@@ -269,12 +255,7 @@ boolean TOKEN_TokenAvailable
 ==============
 */
 
-boolean TOKEN_CommentAvailable
-   (
-   int tokenhandle,
-   boolean crossline
-   )
-
+boolean TOKEN_CommentAvailable ( int tokenhandle, boolean crossline )
    {
    char *ptr;
 
@@ -284,25 +265,23 @@ boolean TOKEN_CommentAvailable
       }
 
    ptr = tokenfiles[ tokenhandle ]->ptr;
+
    if ( ptr >= tokenfiles[ tokenhandle ]->end )
-      {
       return( false );
-      }
 
    while( *ptr <= ' ' )
       {
-      if ( ( *ptr == '\n' ) && ( !crossline ) )
+      if ( *ptr == '\n' )
          {
-         return( false );
+         if ( !crossline )
+            {
+            return( false );
+            }
          }
-
       ptr++;
       if ( ptr >= tokenfiles[ tokenhandle ]->end )
-         {
          return( false );
-         }
       }
-
    return( true );
    }
 
@@ -314,17 +293,22 @@ boolean TOKEN_CommentAvailable
 ==============
 */
 
-void TOKEN_UnGet
-   (
-   int tokenhandle
-   )
 
+
+
+
+
+
+
+
+
+
+void TOKEN_UnGet ( int tokenhandle )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_UnGet: not a valid tokenhandle\n" );
       }
-
    tokenfiles[ tokenhandle ]->ungot = true;
    }
 
@@ -344,7 +328,6 @@ void TOKEN_Get
 
    {
    char *buf;
-
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_Get: not a valid tokenhandle\n" );
@@ -356,25 +339,31 @@ void TOKEN_Get
       return;
       }
 
+
+
+
+
    TOKEN_SkipNonToken( tokenhandle, crossline );
+
+
+
+
 
    buf = token;
    while( ( *tokenfiles[ tokenhandle ]->ptr > ' ' ) &&
       ( *tokenfiles[ tokenhandle ]->ptr != ';' ) )
       {
+
+
       *buf++ = *tokenfiles[ tokenhandle ]->ptr++;
       if ( tokenfiles[ tokenhandle ]->ptr == tokenfiles[ tokenhandle ]->end )
          {
          break;
          }
-
       if ( buf == &token[ MAXTOKEN ] )
-         {
-         Error( "Token too large on line %i\nin file %s\n",
-            tokenfiles[ tokenhandle ]->line,
-            tokenfiles[ tokenhandle ]->filename );
-         }
+         Error( "Token too large on line %i\nin file %s\n", tokenfiles[ tokenhandle ]->line, tokenfiles[ tokenhandle ]->filename );
       }
+
 
    *buf = 0;
    }
@@ -408,7 +397,15 @@ void TOKEN_GetLine
       return;
       }
 
+
+
+
+
    TOKEN_SkipNonToken( tokenhandle, crossline );
+
+
+
+
 
    start = tokenfiles[ tokenhandle ]->ptr;
    SkipToEOL( &tokenfiles[ tokenhandle ]->ptr, tokenfiles[ tokenhandle ]->end );
@@ -435,11 +432,7 @@ void TOKEN_GetLine
 ==============
 */
 
-void TOKEN_GetRaw
-   (
-   int tokenhandle
-   )
-
+void TOKEN_GetRaw ( int tokenhandle )
    {
    char *start;
    int   length;
@@ -449,11 +442,18 @@ void TOKEN_GetRaw
       Error( "TOKEN_GetRaw: not a valid tokenhandle\n" );
       }
 
+
+
+
+
    TOKEN_SkipWhiteSpace( tokenhandle, true );
+
+
+
+
 
    start = tokenfiles[ tokenhandle ]->ptr;
    SkipToEOL( &tokenfiles[ tokenhandle ]->ptr, tokenfiles[ tokenhandle ]->end );
-
    length = tokenfiles[ tokenhandle ]->ptr - start;
    if ( length < MAXTOKEN )
       {
@@ -475,19 +475,12 @@ void TOKEN_GetRaw
 =
 ==============
 */
-
-void TOKEN_GetSpecific
-   (
-   int tokenhandle,
-   char *string
-   )
-
+void TOKEN_GetSpecific ( int tokenhandle, char *string )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_GetSpecific: not a valid tokenhandle\n" );
       }
-
    do
       {
       TOKEN_Get( tokenhandle, true );
@@ -503,19 +496,12 @@ void TOKEN_GetSpecific
 ==============
 */
 
-void TOKEN_GetInteger
-   (
-   int tokenhandle,
-   int *number,
-   boolean crossline
-   )
-
+void TOKEN_GetInteger ( int tokenhandle, int *number, boolean crossline )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_GetInteger: not a valid tokenhandle\n" );
       }
-
    TOKEN_Get( tokenhandle, crossline );
    *number = atoi( token );
    }
@@ -528,19 +514,12 @@ void TOKEN_GetInteger
 ==============
 */
 
-void TOKEN_GetDouble
-   (
-   int tokenhandle,
-   double *number,
-   boolean crossline
-   )
-
+void TOKEN_GetDouble ( int tokenhandle, double *number, boolean crossline )
    {
    if ( tokenfiles[ tokenhandle ] == NULL )
       {
       Error( "TOKEN_GetDouble: not a valid tokenhandle\n" );
       }
-
    TOKEN_Get( tokenhandle, crossline );
    *number = strtod( token, NULL );
    }
@@ -552,12 +531,7 @@ void TOKEN_GetDouble
 =
 ==============
 */
-
-int TOKEN_LinesInFile
-   (
-   int tokenhandle
-   )
-
+int TOKEN_LinesInFile ( int tokenhandle )
    {
    tokenfile_t save;
    int         lines;
@@ -566,19 +540,16 @@ int TOKEN_LinesInFile
       {
       Error( "TOKEN_LinesInFile: not a valid tokenhandle\n" );
       }
+   lines = 0;
 
    memcpy( &save, tokenfiles[ tokenhandle ], sizeof( tokenfile_t ) );
-
-   lines = 0;
    TOKEN_Reset( tokenhandle );
    while( TOKEN_TokenAvailable( tokenhandle, true ) )
       {
       TOKEN_GetLine( tokenhandle, true );
       lines++;
       }
-
    memcpy( tokenfiles[ tokenhandle ], &save, sizeof( tokenfile_t ) );
-
    return( lines );
    }
 
@@ -589,12 +560,7 @@ int TOKEN_LinesInFile
 =
 ==============
 */
-
-int TOKEN_New
-   (
-   void
-   )
-
+int TOKEN_New ( void )
    {
    int i;
 
@@ -603,18 +569,14 @@ int TOKEN_New
       tokenlibrarycalled = true;
       memset( tokenfiles, 0, sizeof( tokenfiles ) );
       }
-
    i = 0;
-   while( i < MAXTOKENFILES )
-      {
+   while( i < MAXTOKENFILES ) {
       if ( tokenfiles[ i ] == NULL )
          {
          tokenfiles[ i ] = SafeMalloc( sizeof( tokenfile_t ) );
          return( i );
          }
-      i++;
-      }
-
+      i++; }
    Error( "TOKEN_New: No free token file slots available\n" );
    return( -1 );
    }
@@ -626,25 +588,15 @@ int TOKEN_New
 =
 ==============
 */
-
-void TOKEN_Free
-   (
-   int tokenhandle
-   )
-
+void TOKEN_Free ( int tokenhandle )
    {
-   if ( tokenfiles[ tokenhandle ] == NULL )
-      {
-      return;
-      }
+   if ( tokenfiles[ tokenhandle ] == NULL ) return;
 
    if ( tokenfiles[ tokenhandle ]->data )
-      {
       SafeFree( tokenfiles[ tokenhandle ]->data );
-      }
-
    SafeFree( tokenfiles[ tokenhandle ] );
    tokenfiles[ tokenhandle ] = NULL;
+
    }
 
 /*
@@ -655,25 +607,17 @@ void TOKEN_Free
 ==============
 */
 
-int TOKEN_Parse
-   (
-   char *data,
-   int length,
-   char *filename
-   )
 
+int TOKEN_Parse ( char *data, int length, char *filename )
    {
    int handle;
 
    handle = TOKEN_New();
-
    tokenfiles[ handle ]->data = SafeMalloc( length );
    memcpy( tokenfiles[ handle ]->data, data, length );
-
    TOKEN_Reset( handle );
    tokenfiles[ handle ]->end = tokenfiles[ handle ]->ptr + length;
    strcpy( tokenfiles[ handle ]->filename, filename );
-
    return( handle );
    }
 
@@ -685,11 +629,8 @@ int TOKEN_Parse
 ==============
 */
 
-int TOKEN_Load
-   (
-   char *filename
-   )
 
+int TOKEN_Load ( char *filename )
    {
    char *buffer;
    int   length;
@@ -698,6 +639,5 @@ int TOKEN_Load
    length = LoadFile( filename, ( void ** )&buffer );
    handle = TOKEN_Parse( buffer, length, filename );
    SafeFree( buffer );
-
    return( handle );
    }
