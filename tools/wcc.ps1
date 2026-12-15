@@ -11,6 +11,11 @@ $env:WATCOM = $w
 $env:INCLUDE = "$w\H"
 $env:PATH = "$w\BINNT;$env:PATH"
 $default = '-d1 -5r -fp5 -oneatx -s'
+$srcPath = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue
+if (-not $srcPath) { $srcPath = Resolve-Path $Src }
+# per-module override: src\prey\foo.flags next to foo.c (one line of wcc386 flags)
+$flagFile = [IO.Path]::ChangeExtension($srcPath, '.flags')
+if (-not $Flags -and (Test-Path $flagFile)) { $Flags = (Get-Content $flagFile -Raw).Trim() }
 if (-not $Flags) { $Flags = $(if ($env:PREY_CFLAGS) { $env:PREY_CFLAGS } else { $default }) }
 $Flags = $Flags -split ' +'
 $srcFull = Resolve-Path (Join-Path $root $Src) -ErrorAction SilentlyContinue

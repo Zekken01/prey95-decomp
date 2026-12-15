@@ -32,7 +32,8 @@ def module_chunk(dbg, modname):
     sys.exit('module %s not found in debug info' % modname)
 
 
-def compare(objpath, modname=None, verbose=False):
+def compare(objpath, modname=None, verbose=False, quiet=False):
+    out = (lambda *a: None) if quiet else print
     modname = modname or os.path.splitext(os.path.basename(objpath))[0]
     b, dp = exe_image()
     dbg = WatcomDebug(b)
@@ -52,7 +53,8 @@ def compare(objpath, modname=None, verbose=False):
     ostarts = sorted(set(ostart.values()) | {len(got)})
 
     total_bad = 0
-    print('%s: exe %X bytes @ %X, obj %X bytes' % (modname, size, 0x10000 + start, len(got)))
+    nok = 0
+    out('%s: exe %X bytes @ %X, obj %X bytes' % (modname, size, 0x10000 + start, len(got)))
     for k, (off, name) in enumerate(funcs):
         end = funcs[k + 1][0] if k + 1 < len(funcs) else size
         n = end - off
@@ -65,19 +67,21 @@ def compare(objpath, modname=None, verbose=False):
         total_bad += len(bad)
         tag = '' if name in ostart else ' (static?)'
         status = 'OK' if not bad else 'DIFF %d bytes, first at +%X (obj size %X)' % (len(bad), bad[0], oend - oo)
-        print('  %-32s %08X %4X  %s%s' % (name, 0x10000 + start + off, n, status, tag))
+        nok += not bad
+        out('  %-32s %08X %4X  %s%s' % (name, 0x10000 + start + off, n, status, tag))
         if bad and verbose:
             i = bad[0]
             lo = max(0, i - 8)
-            print('      exe: %s' % want[off + lo:off + i + 16].hex(' '))
-            print('      obj: %s' % got[oo + lo:oo + i + 16].hex(' '))
+            out('      exe: %s' % want[off + lo:off + i + 16].hex(' '))
+            out('      obj: %s' % got[oo + lo:oo + i + 16].hex(' '))
     if len(got) != size:
-        print('  size mismatch: obj %X vs exe %X' % (len(got), size))
-    print('MATCH' if total_bad == 0 and len(got) == size else 'NO MATCH (%d bytes differ)' % total_bad)
-    return total_bad == 0 and len(got) == size
+        out('  size mismatch: obj %X vs exe %X' % (len(got), size))
+    ok = total_bad == 0 and len(got) == size
+    out('MATCH' if ok else 'NO MATCH (%d bytes differ)' % total_bad)
+    return {'ok': ok, 'funcs': len(funcs), 'funcs_ok': nok, 'bad': total_bad, 'size': size}
 
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('-')]
-    ok = compare(args[0], args[1] if len(args) > 1 else None, '-v' in sys.argv)
-    sys.exit(0 if ok else 1)
+    r = compare(args[0], args[1] if len(args) > 1 else None, '-v' in sys.argv)
+    sys.exit(0 if r['ok'] else 1)
