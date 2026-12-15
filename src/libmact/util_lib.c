@@ -35,12 +35,15 @@ static void  ( *Switch )( char *, char * );
 =================
 */
 
-void Error
-   (
-   char *error,
-   ...
-   )
 
+
+
+
+
+
+
+
+void Error ( char *error, ... )
    {
    va_list argptr;
    static boolean inerror = false;
@@ -57,6 +60,7 @@ void Error
    va_start( argptr, error );
    vprintf( error, argptr );
    va_end( argptr );
+
    printf( "\n" );
 
    exit( 1 );
@@ -74,11 +78,8 @@ void Error
 =================
 */
 
-byte CheckParm
-   (
-   char *check
-   )
 
+byte CheckParm ( char *check )
    {
    byte i;
    char *parm;
@@ -89,41 +90,25 @@ byte CheckParm
       {
       strcpy( tempstring, _argv[ i ] );
       parm = strtok( tempstring, delims );
-      if ( parm == NULL )
-         {
+      if ( parm == NULL ) {
          continue;
          }
-
       if ( !stricmp( check, parm ) )
-         {
          return( i );
-         }
       }
-
    return( 0 );
    }
-
 /*
 =============================================================================
-
                   PARSING STUFF
-
 =============================================================================
 */
-
 /*
 =================
-=
 = ParseHex
-=
 =================
 */
-
-int32 ParseHex
-   (
-   char *hex
-   )
-
+int32 ParseHex ( char *hex )
    {
    char  *str;
    int32 num;
@@ -135,24 +120,15 @@ int32 ParseHex
       {
       num <<= 4;
       if ( ( *str >= '0' ) && ( *str <= '9' ) )
-         {
          num += *str - '0';
-         }
       else if ( ( *str >= 'a' ) && ( *str <= 'f' ) )
-         {
          num += *str - 'a' + 10;
-         }
       else if ( ( *str >= 'A' ) && ( *str <= 'F' ) )
-         {
          num += *str - 'A' + 10;
-         }
       else
-         {
          Error( "Bad hex number: %s", hex );
-         }
       str++;
       }
-
    return( num );
    }
 
@@ -164,28 +140,20 @@ int32 ParseHex
 =================
 */
 
-int32 ParseNum
-   (
-   char *str
-   )
 
+int32 ParseNum ( char *str )
    {
    if ( str[ 0 ] == '$' )
-      {
       return( ParseHex( str + 1 ) );
-      }
    if ( ( str[ 0 ] == '0' ) && ( str[ 1 ] == 'x' ) )
-      {
       return( ParseHex( str + 2 ) );
-      }
    return( atol( str ) );
    }
 
-int16 MotoShort
-   (
-   int16 l
-   )
 
+
+
+int16 MotoShort ( int16 l )
    {
    byte b1, b2;
 
@@ -199,16 +167,10 @@ int16 IntelShort
    (
    int16 l
    )
-
    {
    return( l );
    }
-
-int32 MotoLong
-   (
-   int32 l
-   )
-
+int32 MotoLong ( int32 l )
    {
    byte b1, b2, b3, b4;
 
@@ -239,6 +201,9 @@ int32 IntelLong
 
 static void newsift_down( int32 L, int32 U );
 
+
+
+
 void HeapSort
    (
    char  *base,
@@ -266,81 +231,80 @@ void HeapSort
       Switch( base, Base + i );
       newsift_down( Width, i -= Width );
       }
+
    }
 
-static void newsift_down
-   (
-   int32 L,
-   int32 U
-   )
 
+static void newsift_down ( int32 L, int32 U )
    {
    int32 c;
-
    while ( 1 )
       {
+
       c = L + L;
-      if ( c > U )
-         {
+      if ( c > U ) {
          break;
          }
-
       if ( ( c + Width <= U ) && ( Comp( Base + c + Width, Base + c ) > 0 ) )
          {
+
          c += Width;
          }
-
-      if ( Comp( Base + L, Base + c ) >= 0 )
-         {
+      if ( Comp( Base + L, Base + c ) >= 0 ) {
          break;
          }
-
       Switch( Base + L, Base + c );
+
       L = c;
       }
    }
 
-void *SafeMalloc
-   (
-   int32 size
-   )
 
+
+
+
+
+
+
+
+void *SafeMalloc ( int32 size )
    {
    void *ptr;
 
    ptr = malloc( size );
+
    if ( !ptr )
-      {
       Error( "SafeMalloc failure for %lu bytes", size );
-      }
 
    return( ptr );
    }
 
-void SafeRealloc
-   (
-   void **x,
-   int32 size
-   )
 
+
+
+
+
+
+
+void SafeRealloc ( void **x, int32 size )
    {
    *x = realloc( *x, size );
    if ( *x == NULL )
-      {
       Error( "SafeRealloc failure for %ld bytes", size );
-      }
    }
 
-void SafeFree
-   (
-   void *ptr
-   )
 
+
+
+
+
+
+
+
+void SafeFree ( void *ptr )
    {
    if ( ptr == NULL )
-      {
       Error( "SafeFree : Tried to free a freed pointer\n" );
-      }
 
    free( ptr );
    }
