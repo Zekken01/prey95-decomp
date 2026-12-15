@@ -1176,15 +1176,18 @@ void CLI_DrawInput( cliframe_t *frame, int erase, int cursor )
 
 void CLI_CheckForInput( cliframe_t *frame )
    {
-   char         saved[ 80 ];
    char        *input;
-   inputline_t *first;
+   char        *text;
+   inputline_t *prev;
+   inputline_t *line;
+   int          length;
+   char         saved[ 80 ];
    inputline_t *last;
    byte         ch;
    int          i;
-   int          length;
+   inputline_t *first;
 
-   last = frame->inputs->prev;
+   last = prev = frame->inputs->prev;
    first = frame->inputs->next;
    input = frame->input;
    while ( KB_KeyWaiting() )
@@ -1255,7 +1258,8 @@ void CLI_CheckForInput( cliframe_t *frame )
                if ( frame->currentinput != last )
                   {
                   frame->currentinput = frame->currentinput->next;
-                  if ( frame->currentinput == last )
+                  line = frame->currentinput;
+                  if ( line == last )
                      {
                      memset( input, 0, 80 );
                      frame->inputpos = 0;
@@ -1263,7 +1267,8 @@ void CLI_CheckForInput( cliframe_t *frame )
                   else
                      {
                      strcpy( input, frame->currentinput->text );
-                     frame->inputpos = strlen( frame->currentinput->text );
+                     text = frame->currentinput->text;
+                     frame->inputpos = strlen( text );
                      }
                   }
                break;
