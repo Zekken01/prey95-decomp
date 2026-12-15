@@ -605,24 +605,25 @@ void SkyTextureSpan(int x1, int y1, int x2, int y2)
 void CheckTransformAngles( viewer_t *viewer )
    {
    vector3          *right;
-   register float    sr, sy;
+   float             sr, sy;
+
    vector3          *forward;
    float             nsy;      // guess: copy of sy, only read negated
    float             pitch;
    float             roll;
-   vector3           t1;
    float             b;
    float             sp;
    float             cp;
    float             a;
    float             cr;
-   vector3           m0;
+   vector3           t2;
    vector3           m2;
    float             yaw;
-   vector3           t2;
    vector3           m1;
    vector3           t0;
-   float             npitch, cy;
+   vector3           m0;
+   vector3           t1;
+   float             cy;
 
    right = &viewer->right;
    forward = &viewer->forward;
@@ -637,13 +638,12 @@ void CheckTransformAngles( viewer_t *viewer )
    roll = atan2( a, b );
    cr = cos( -roll );
    sr = sin( -roll );
-   npitch = -pitch;
-   sp = sin( npitch );
    cp = cos( -pitch );
+   sp = sin( -pitch );
    cy = cos( -yaw );
    sy = sin( -yaw );
    m0.x = sy * sp * sr + cy * cr;
-   m0.y = sr * cy - sy * sp * cr;
+   m0.y = cy * sr - sy * sp * cr;
    nsy = sy;
    m1.x = sr * -cp;
    m0.z = sy * cp;
