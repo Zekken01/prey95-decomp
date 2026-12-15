@@ -564,7 +564,7 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-    vector3 pos;
+   vector3 pos;
    vector3 inc;
    int count;
    int v;
@@ -688,6 +688,7 @@ void CheckTransformAngles( viewer_t *viewer )
    float roll;
    float sp;
    float pitch;
+   float cy2, sy2, cp2, sp2;
 
    right = &viewer->right;
    forward = &viewer->forward;
@@ -695,26 +696,26 @@ void CheckTransformAngles( viewer_t *viewer )
    yaw = atan2( -forward->x, forward->z );
    cy = cos( yaw );
    sy = sin( yaw );
+   cy2 = cos( -yaw );
+   sy2 = sin( -yaw );
    pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
    cp = cos( pitch );
    sp = sin( pitch );
+   cp2 = cos( -pitch );
+   sp2 = sin( -pitch );
    roll = -atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
    cr = cos( roll );
    sr = sin( roll );
-   cy = cos( -yaw );
-   sy = sin( -yaw );
-   cp = cos( -pitch );
-   sp = sin( -pitch );
 
-   m[ 0 ].x = sy * sp * sr + cy * cr;
-   m[ 0 ].y = cy * sr - sy * sp * cr;
-   m[ 0 ].z = sy * cp;
-   m[ 1 ].x = sr * -cp;
-   m[ 1 ].y = cp * cr;
-   m[ 1 ].z = sp;
-   m[ 2 ].x = cy * sp * sr + -sy * cr;
-   m[ 2 ].y = -sy * sr - cy * sp * cr;
-   m[ 2 ].z = cy * cp;
+   m[ 0 ].x = sy2 * sp2 * sr + cy2 * cr;
+   m[ 0 ].y = cy2 * sr - sy2 * sp2 * cr;
+   m[ 0 ].z = sy2 * cp2;
+   m[ 1 ].x = sr * -cp2;
+   m[ 1 ].y = cp2 * cr;
+   m[ 1 ].z = sp2;
+   m[ 2 ].x = cy2 * sp2 * sr + -sy2 * cr;
+   m[ 2 ].y = -sy2 * sr - cy2 * sp2 * cr;
+   m[ 2 ].z = cy2 * cp2;
 
    t[ 0 ].x = m[ 0 ].x * _IVEC.x + m[ 0 ].y * _IVEC.y + m[ 0 ].z * _IVEC.z;
    t[ 0 ].y = m[ 1 ].x * _IVEC.x + m[ 1 ].y * _IVEC.y + m[ 1 ].z * _IVEC.z;

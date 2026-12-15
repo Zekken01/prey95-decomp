@@ -229,12 +229,12 @@ void RenderActor
    )
 
    {
-   vector3    zaxis;
    vector3    pos;
-   vector3    yaxis;
-   vector3    diff;
-   vector3    delta;
    vector3    xaxis;
+   vector3    yaxis;
+   vector3    zaxis;
+   vector3    delta;
+   vector3    diff;
 
 
    vertex_t  *vert;
@@ -487,13 +487,13 @@ void UpdateCamera
    )
 
    {
-   float   sp;
+   double  sp;
    float   s;
    vector3 z;
    vector3 y;
    vector3 x;
    vector3 t;
-   float   cp;
+   double  cp;
    float   c;
 
    x = cam->xaxis;
@@ -1179,7 +1179,7 @@ void InstantiateBlockActor
    a->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( a->pitch );
    sp = sin( a->pitch );
-   a->roll = atan2( -sp * s * x.x + ( cp * x.y + sp * c * x.z ), c * x.x + s * x.z );
+   a->roll = atan2( -sp * s * x.x + cp * x.y + sp * c * x.z, c * x.x + s * x.z );
    }
 
 /*

@@ -54,7 +54,7 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
 
     # the linker pads each module to 16 bytes with zeros; the obj can't contain that tail
     tail = want[len(got):] if len(got) < size else b''
-    padded = len(tail) < 16 and not tail.strip(b'\0')
+    padded = 0 < len(tail) < 16 and not tail.strip(b'\0')
     if padded:
         want, size = want[:len(got)], len(got)
 
@@ -71,6 +71,11 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
         oo = ostart.get(name, off)
         oend = next((s for s in ostarts if s > oo), len(got))
         n = min(n, size - off)
+        if k + 1 == len(funcs) and oend - oo < n:
+            # last function: the exe chunk ends in the linker's zero padding
+            extra = want[off + (oend - oo):off + n]
+            if len(extra) < 16 and not extra.strip(b'\0'):
+                n = oend - oo
         bad = [i for i in range(n)
                if (oo + i) not in mask and (oo + i >= oend or got[oo + i] != want[off + i])]
         if oend - oo > n:
