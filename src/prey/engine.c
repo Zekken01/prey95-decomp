@@ -1694,9 +1694,9 @@ void DrawBox( short x, short y, short size, byte color )
 
 void IncrementalLine( int x1, int y1, int x2, int y2, int color )
    {
-   int t;
    int slope;
    int x, y;
+   int t;
    int i, end;
 
    if ( abs( y2 - y1 ) > abs( x2 - x1 ) )
@@ -1737,8 +1737,9 @@ void IncrementalLine( int x1, int y1, int x2, int y2, int color )
          }
       slope = FixedDiv( y2 - y1, x2 - x1 );
       y = y1 + FixedMul( ( -x1 ) & 0xFFFF, slope );
+      i = x1 >> 16;
       x = x2 >> 16;
-      for ( i = x1 >> 16; i < x; i++ )
+      for ( ; i < x; i++ )
          {
          display_buffer[ ylookup[ y >> 16 ] + i ] = color;
          y += slope;
