@@ -230,11 +230,11 @@ void RenderActor
 
    {
    vector3    zaxis;
-   vector3    xaxis;
-   vector3    yaxis;
-   vector3    delta;
    vector3    pos;
+   vector3    yaxis;
    vector3    diff;
+   vector3    delta;
+   vector3    xaxis;
 
 
    vertex_t  *vert;

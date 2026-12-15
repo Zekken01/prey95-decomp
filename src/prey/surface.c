@@ -375,19 +375,14 @@ void SURFACE_MungeShadeMap
       {
       for( i = 0; i < width - 1; i++ )
          {
-         *dest++ = blockshading ?
-            ( byte )( ( ( unsigned )src[ j * width + i ] +
-              src[ j * width + i + 1 ] +
-              src[ ( j + 1 ) * width + i ] +
-              src[ ( j + 1 ) * width + i + 1 ] ) >> 5 )
-            :
-            SURFACE_AddMapToList(
 
-              ( ( src[ j * width + i ] >> 4 ) << 12 ) +
-              ( ( src[ j * width + i + 1 ] >> 4 ) << 8 ) +
-              ( ( src[ ( j + 1 ) * width + i ] >> 4 ) << 4 ) +
-              ( src[ ( j + 1 ) * width + i + 1 ] >> 4 ) );
-
+         p1 = src + j * width + i;
+         p2 = src + ( j + 1 ) * width + i;
+         if ( blockshading )
+            *dest = ( ( unsigned )p1[ 0 ] + p1[ 1 ] + p2[ 0 ] + p2[ 1 ] ) >> 5;
+         else
+            *dest = SURFACE_AddMapToList( ( ( p1[ 0 ] >> 4 ) << 12 ) + ( ( p1[ 1 ] >> 4 ) << 8 ) + ( ( p2[ 0 ] >> 4 ) << 4 ) + ( p2[ 1 ] >> 4 ) );
+         dest++;
          }
       }
    shademapsize += ( width - 1 ) * ( height - 1 );

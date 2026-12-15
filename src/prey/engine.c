@@ -475,20 +475,20 @@ void BlockTextureSky( viewer_t *viewer )
    VECTOR3_VectorAdd( &bottomright, &bottomleft, &rowinc );
 
    scale = 26214400.0 / sqrt( topleft.x * topleft.x + topleft.y * topleft.y + topleft.z * topleft.z );
-   u1 = topleft.x * scale;
-   v1 = topleft.z * scale;
+   u1 = scale * topleft.x;
+   v1 = scale * topleft.z;
 
    scale = 26214400.0 / sqrt( topright.x * topright.x + topright.y * topright.y + topright.z * topright.z );
-   u2 = topright.x * scale;
-   v2 = topright.z * scale;
+   u2 = scale * topright.x;
+   v2 = scale * topright.z;
 
    scale = 26214400.0 / sqrt( bottomleft.x * bottomleft.x + bottomleft.y * bottomleft.y + bottomleft.z * bottomleft.z );
-   u3 = bottomleft.x * scale;
-   v3 = bottomleft.z * scale;
+   u3 = scale * bottomleft.x;
+   v3 = scale * bottomleft.z;
 
    scale = 26214400.0 / sqrt( bottomright.x * bottomright.x + bottomright.y * bottomright.y + bottomright.z * bottomright.z );
-   u4 = bottomright.x * scale;
-   v4 = bottomright.z * scale;
+   u4 = scale * bottomright.x;
+   v4 = scale * bottomright.z;
 
    left = bottomleft;
    right = bottomright;
