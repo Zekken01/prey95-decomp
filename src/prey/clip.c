@@ -1,50 +1,7 @@
 #include <math.h>
 #include <string.h>
 
-#define MAXPOLYVERTS  64                  // guess
-#define MAXSPLITVERTS 128                 // guess
-#define MINZ          80                  // guess
-
-typedef struct
-   {
-   float  wx;                             // guess
-   float  wy;                             // guess
-   float  wz;                             // guess
-   float  x;
-   float  y;
-   float  z;
-   void  *pvertex;                        // guess: projected vertex (engine.c)
-   char   clipcode;
-   char   pad[ 3 ];                      // guess
-   } vertex_t;                            // guess
-
-typedef struct
-   {
-   int        color;                      // guess
-   int        numverts;
-   vertex_t **verts;
-   } polygon_t;                           // guess: full layout in texture.c
-
-typedef struct
-   {
-   char       pad[ 0x84 ];                // guess: matrix at 0xC, origin at 0x60
-   float      dist;                       // guess
-   } view_t;                              // guess
-
-typedef struct
-   {
-   double x1;
-   double y1;
-   double x2;
-   double y2;
-   } line_t;                              // guess
-
-extern float _texture_unit_length;
-extern int   _miplevel;
-
-void MakeLinkedBrep( vertex_t **verts, int numverts, view_t *view );
-void RenderPolygon( polygon_t *p, view_t *view );
-void BresenhamLine( int x1, int y1, int x2, int y2, int color );
+#include "clip.h"
 
 static vertex_t *Invertarray[ MAXSPLITVERTS ];
 static vertex_t *Outvertarray[ MAXSPLITVERTS ];
@@ -70,6 +27,17 @@ line_t ClipLine[ 4 ] =
       { 0, 199, 0, 0 }
    };
 
+
+
+
+
+
+
+
+
+
+
+
 void EncodeVertex( vertex_t *v )
    {
    v->clipcode = ( v->x < v->z ) << 1;
@@ -84,19 +52,21 @@ void EncodeVertex( vertex_t *v )
    }
 
 
+
 vertex_t *Intersect( float t, vertex_t *a, vertex_t *b )
    {
    vertex_t *v;
 
-   v = _emptyvertexptr;
-   _emptyvertexptr++;
-   v->x = ( b->x - a->x ) * t + a->x;
-   v->y = ( b->y - a->y ) * t + a->y;
-   v->z = ( b->z - a->z ) * t + a->z;
-   v->pvertex = NULL;
 
+   v = _emptyvertexptr;
+
+
+
+   _emptyvertexptr++; v->x = ( b->x - a->x ) * t + a->x; v->y = ( b->y - a->y ) * t + a->y; v->z = ( b->z - a->z ) * t + a->z;
+   v->pvertex = NULL;
    return( v );
    }
+
 
 
 void PointerSetup( void )
@@ -104,13 +74,13 @@ void PointerSetup( void )
    memcpy( Preclipvert, Postclipvert, Numclippedverts * sizeof( vertex_t * ) );
    }
 
+
 void ClipAgainstFront( void )
    {
    int i;
    vertex_t *cur;
    vertex_t *last;
    float t;
-
    PointerSetup();
    cvcount = 0;
 
@@ -127,18 +97,15 @@ void ClipAgainstFront( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else
-         {
-         if ( last->z > MINZ )
-            {
+      else {
+         if ( last->z > MINZ ) {
             t = ( 80.0 - last->z ) / ( cur->z - last->z );
             Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            }
-         }
-      last = cur;
-      }
+            } }
+      last = cur; }
    Numclippedverts = cvcount;
    }
+
 
 
 void ClipAgainstTop( void )
@@ -147,7 +114,6 @@ void ClipAgainstTop( void )
    vertex_t *cur;
    vertex_t *last;
    float t;
-
    PointerSetup();
    cvcount = 0;
 
@@ -164,18 +130,15 @@ void ClipAgainstTop( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else
-         {
-         if ( -last->z < last->y )
-            {
+      else {
+         if ( -last->z < last->y ) {
             t = ( last->y + last->z ) / ( ( last->y + last->z ) - cur->y - cur->z );
             Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            }
-         }
-      last = cur;
-      }
+            } }
+      last = cur; }
    Numclippedverts = cvcount;
    }
+
 
 void ClipAgainstRight( void )
    {
@@ -183,7 +146,6 @@ void ClipAgainstRight( void )
    vertex_t *cur;
    vertex_t *last;
    float t;
-
    PointerSetup();
    cvcount = 0;
 
@@ -200,18 +162,16 @@ void ClipAgainstRight( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else
-         {
-         if ( last->x < last->z )
-            {
+      else {
+         if ( last->x < last->z ) {
             t = ( last->z - last->x ) / ( ( last->z - last->x ) - cur->z + cur->x );
             Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            }
-         }
-      last = cur;
-      }
+            } }
+      last = cur; }
    Numclippedverts = cvcount;
    }
+
+
 
 
 void ClipAgainstBottom( void )
@@ -220,7 +180,6 @@ void ClipAgainstBottom( void )
    vertex_t *cur;
    vertex_t *last;
    float t;
-
    PointerSetup();
    cvcount = 0;
 
@@ -237,18 +196,15 @@ void ClipAgainstBottom( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else
-         {
-         if ( last->y < last->z )
-            {
+      else {
+         if ( last->y < last->z ) {
             t = ( last->z - last->y ) / ( ( last->z - last->y ) - cur->z + cur->y );
             Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            }
-         }
-      last = cur;
-      }
+            } }
+      last = cur; }
    Numclippedverts = cvcount;
    }
+
 
 void ClipAgainstLeft( void )
    {
@@ -256,7 +212,6 @@ void ClipAgainstLeft( void )
    vertex_t *cur;
    vertex_t *last;
    float t;
-
    PointerSetup();
    cvcount = 0;
 
@@ -273,25 +228,55 @@ void ClipAgainstLeft( void )
             }
          Postclipvert[ cvcount++ ] = cur;
          }
-      else
-         {
-         if ( -last->z < last->x )
-            {
+      else {
+         if ( -last->z < last->x ) {
             t = ( last->x + last->z ) / ( ( last->x + last->z ) - cur->x - cur->z );
             Postclipvert[ cvcount++ ] = Intersect( t, last, cur );
-            }
-         }
-      last = cur;
-      }
+            } }
+      last = cur; }
    Numclippedverts = cvcount;
    }
 
 
+
+
 void Clip( polygon_t *p )
    {
+
+
+
    _emptyvertexptr = EmptyVertex;
+
    memcpy( Postclipvert, p->verts, p->numverts * sizeof( vertex_t * ) );
    Numclippedverts = p->numverts;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
    ClipAgainstRight();
    if ( Numclippedverts == 0 )
@@ -313,6 +298,14 @@ void Clip( polygon_t *p )
    }
 
 
+
+
+
+
+
+
+
+
 void SetMipdists( view_t *view )
    {
    int i;
@@ -323,17 +316,12 @@ void SetMipdists( view_t *view )
 
 
 void ZSplit( float z, vertex_t **verts, int numverts );
-
-void MipmapSubdivide( polygon_t *p, view_t *view )
-   {
+void MipmapSubdivide( polygon_t *p, view_t *view ) {
    vertex_t *v;
    vertex_t **verts;
    int num;
    int i;
-   float split;
-   float minz;
-   float maxz;
-
+   float split; float minz; float maxz;
    minz = maxz = Postclipvert[ 0 ]->z;
    for ( i = 1; i < Numclippedverts; i++ )
       {
@@ -342,15 +330,19 @@ void MipmapSubdivide( polygon_t *p, view_t *view )
       maxz = ( maxz > v->z ) ? maxz : v->z;
       }
 
+
    for ( _minmip = 0; minz > _Mipdist[ _minmip ]; _minmip++ );
    for ( _maxmip = 0; maxz > _Mipdist[ _maxmip ]; _maxmip++ );
 
    if ( _maxmip > _minmip )
       {
+
+
+
       verts = Postclipvert;
       num = Numclippedverts;
-      Numoutverts = 0;
-      Numinverts = 0;
+      Numoutverts = 0; Numinverts = 0;
+
       for ( i = _minmip; i < _maxmip; i++ )
          {
          split = _Mipdist[ i ];
@@ -376,6 +368,7 @@ void MipmapSubdivide( polygon_t *p, view_t *view )
    }
 
 
+
 void ZSplit( float z, vertex_t **verts, int numverts )
    {
    int i;
@@ -383,15 +376,18 @@ void ZSplit( float z, vertex_t **verts, int numverts )
    vertex_t *last;
    vertex_t *v;
 
+
    last = verts[ numverts - 1 ];
    for ( i = 0; i < numverts; i++ )
       {
       cur = verts[ i ];
+
       if ( cur->z < z )
          {
          if ( last->z >= z )
             {
             v = Intersect( ( z - last->z ) / ( cur->z - last->z ), last, cur );
+
             Outvertarray[ Numoutverts++ ] = v;
             Invertarray[ Numinverts++ ] = v;
             }
@@ -402,27 +398,45 @@ void ZSplit( float z, vertex_t **verts, int numverts )
          if ( last->z < z )
             {
             v = Intersect( ( z - last->z ) / ( cur->z - last->z ), last, cur );
+
             Invertarray[ Numinverts++ ] = v;
             Outvertarray[ Numoutverts++ ] = v;
             }
          Outvertarray[ Numoutverts++ ] = cur;
          }
-      last = cur;
-      }
+      last = cur; }
    }
 
 
-int InView( line_t line, double x, double y )
-   {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int InView( line_t line, double x, double y ) {
    double ny;
    double dx;
    double nx;
    double dy;
-
    dx = x - line.x1;
-   ny = line.y1 - line.y2;
-   dy = line.y1 - y;
+   ny = line.y1 - line.y2; dy = line.y1 - y;
    nx = line.x1 - line.x2;
+
    if ( ny * dx + nx * dy > 0 )
       return( 1 );
    else
@@ -430,20 +444,12 @@ int InView( line_t line, double x, double y )
    }
 
 
-void LineIntersect( line_t line, double x1, double y1, double *x2, double *y2 )
-   {
+void LineIntersect( line_t line, double x1, double y1, double *x2, double *y2 ) {
    double t;
    double lx1;
    double ly1;
    double lx2;
-   double ly2;
-   double ldy;
-   double ldx;
-   double ax;
-   double ay;
-   double bx;
-   double by;
-
+   double ly2; double ldy; double ldx; double ax; double ay; double bx; double by;
    lx1 = line.x1;
    ly1 = line.y1;
    lx2 = line.x2;
@@ -462,18 +468,16 @@ void LineIntersect( line_t line, double x1, double y1, double *x2, double *y2 )
 
    *x2 = x1 + t * bx;
    *y2 = y1 - by * t;
+
    }
 
 
-void LineClip( double px1, double py1, double px2, double py2 )
-   {
+void LineClip( double px1, double py1, double px2, double py2 ) {
    int i;
    int visible;
    double x1;
    double y1;
-   double x2;
-   double y2;
-
+   double x2; double y2;
    x1 = px1;
    y1 = py1;
    x2 = px2;
@@ -492,6 +496,7 @@ void LineClip( double px1, double py1, double px2, double py2 )
       else
          visible = 0;
       }
+
    if ( visible )
       BresenhamLine( x1, y1, x2, y2, 30 );
    }
