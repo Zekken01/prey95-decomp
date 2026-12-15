@@ -8,6 +8,11 @@ typedef struct
    float z;
    } vector3;
 
+vector3 _IVEC = { 1, 0, 0 };
+vector3 _JVEC = { 0, 1, 0 };
+vector3 _KVEC = { 0, 0, 1 };
+vector3 _ZEROVEC = { 0, 0, 0 };
+
 void VECTOR3_VectorAdd( vector3 *c, vector3 *a, vector3 *b )
    {
    c->x = a->x + b->x;
@@ -36,8 +41,10 @@ float VECTOR3_VectorLength( vector3 *a )
    float length;
 
    length = sqrt( a->x * a->x + a->y * a->y + a->z * a->z );
-   errno;
-
+   if ( ( errno == EDOM ) && 0 )
+      {
+      length = 0;
+      }
    return( length );
    }
 
@@ -49,7 +56,7 @@ void VECTOR3_NormalizeVector( vector3 *a )
    float scale;
 
    length = VECTOR3_VectorLength( a );
-   scale = 1.0 / length;
+   scale = 1.0f / length;
    a->x *= scale;
    a->y *= scale;
    a->z *= scale;
@@ -81,7 +88,7 @@ void VECTOR3_DecomposeVector( vector3 *a, vector3 *dir, float *length )
    float scale;
 
    *length = VECTOR3_VectorLength( a );
-   scale = 1.0 / *length;
+   scale = 1.0f / *length;
    dir->x = a->x * scale;
    dir->y = a->y * scale;
    dir->z = a->z * scale;
@@ -99,10 +106,11 @@ vector3 VECTOR3_RotateVAV( vector3 *v, vector3 *axis, float cosa, float sina )
    VECTOR3_ScaleVector( &a, v, cosa );
    VECTOR3_CrossProduct( &b, axis, v );
    VECTOR3_ScaleVector( &b, &b, sina );
-   dot = ( axis->x * v->x + axis->y * v->y + axis->z * v->z ) * ( 1.0 - cosa );
+   dot = ( axis->x * v->x + axis->y * v->y + axis->z * v->z ) * ( 1.0f - cosa );
    VECTOR3_ScaleVector( &c, axis, dot );
-   VECTOR3_VectorAdd( &result, &a, &b );
-   VECTOR3_VectorAdd( &result, &result, &c );
+   result.x = a.x + b.x + c.x;
+   result.y = a.y + b.y + c.y;
+   result.z = a.z + b.z + c.z;
 
    return( result );
    }
