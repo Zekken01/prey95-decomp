@@ -197,46 +197,45 @@ void SURFACE_CalculateShadeBlock
 =================
 */
 
-void SURFACE_Create
-   (
-   byte *shades,
-   byte **surface,
-   texture_t *tex,
-   float x1,
-   float y1,
-   float x2,
-   float y2,
-   int mip
-   )
 
+void SURFACE_Create( byte *shades, byte **surface, texture_t *tex, float x1, float y1, float x2, float y2, int mip )
    {
-   int  xblocks;
-   int  rowstep;
+   int   mh, xblocks;
+   int   rowstep, mw;
    byte *s;
-   int  y;
-   int  start;
+   int   y;
    byte *dest;
-   int  mh;
-   int  x;
-   int  h;
-   int  u;
-   int  mw;
-   int  mask;
-   int  w;
+   int   w;
+   int   start;
+   int   x;
+   int   h;
+   int   size;          // guess: needs its own variable to keep the multiply ahead of the call
+   int   mask;
+   int   u;
    byte *d;
 
 
+
+
+
+
+
+
+
+
+
+
+
+
    if ( mip > BLOCKSHIFT )
-      {
       Error( "SURFACE_Create: miplevel above BLOCKSHIFT value\n" );
-      }
    mask = ( ( tex->width >> mip ) * ( tex->height >> mip ) ) - 1;
-   start = ( ( ( int )y1 * tex->width ) >> ( mip * 2 ) ) +
-      ( ( int )x1 >> mip );
-   start &= mask;
+   start = ( ( ( int )y1 * tex->width ) >> ( mip * 2 ) ) + ( ( int )x1 >> mip );
+
+
    w = x2 - x1;
    h = y2 - y1;
-
+   start &= mask;
    xblocks = w >> BLOCKSHIFT;
 
    mw = w >> mip;
@@ -246,22 +245,29 @@ void SURFACE_Create
    if ( mh < 1 )
       mh = 1;
 
-   dest = Z_Malloc( mw * mh, 104, surfacezone, surface );
+   size = mw * mh;
+   dest = Z_Malloc( size, 104, surfacezone, surface );
    *surface = dest;
-   y = 0;
    rowstep = mw << ( BLOCKSHIFT - mip );
-   for( ; y < h; y += BLOCKSIZE )
+   for ( y = 0; y < h; y += BLOCKSIZE )
       {
       u = 0;
       s = shades;
       d = dest;
-      for( x = 0; x < w; x += BLOCKSIZE )
+      for ( x = 0; x < w; x += BLOCKSIZE )
          {
-         SURFACE_CalculateShadeBlock( tex, d,
-            start + ( u & ( ( tex->width >> mip ) - 1 ) ),
-            *s, mip, mw, mask );
-         s++;
+         SURFACE_CalculateShadeBlock( tex, d, start + ( u & ( ( tex->width >> mip ) - 1 ) ), *s, mip, mw, mask );
          u += BLOCKSIZE >> mip;
+
+
+
+
+
+
+
+
+
+         s++;
          d += BLOCKSIZE >> mip;
          }
       start += ( tex->width >> mip ) << ( BLOCKSHIFT - mip );
@@ -277,12 +283,6 @@ void SURFACE_Create
 =
 =================
 */
-
-
-
-
-
-
 void SURFACE_InitMapList ( void )
    {
    shademapsize = 0;
