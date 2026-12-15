@@ -60,6 +60,8 @@ def main():
         f.write('option stub=%s\\BINB\\WSTUB.EXE\n' % w)
         f.write('debug watcom lines\n')
         f.write('option stack=0x19000\n')   # DGROUP ends 0x18000 past the 4K STACK segment
+        f.write('segment type code loadoncall\n')   # original objects lack the preload flag
+        f.write('segment type data loadoncall\n')
         f.write('option quiet\n')
         f.write('option map=%s\n' % os.path.join(short(os.path.join(ROOT, 'build')), 'PREY.MAP'))
         for x in sys.argv[1:]:
