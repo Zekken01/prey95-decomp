@@ -780,10 +780,10 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
 
 void TransformVertices( level_t *level, viewer_t *viewer )
    {
-   float yx;
+   float xx;
    float xy;
    float yy;
-   float xx;
+   float yx;
    float zy;
    float xz;
    float zx;
@@ -811,8 +811,8 @@ void TransformVertices( level_t *level, viewer_t *viewer )
    TransformComponentArray( level->comps[ 1 ], level->numcomps[ 1 ], xy, yy, zy, viewer->origin.y );
    TransformComponentArray( level->comps[ 2 ], level->numcomps[ 2 ], xz, yz, zz, viewer->origin.z );
 
-   ref = level->vertrefs;
    vert = level->verts;
+   ref = level->vertrefs;
    for ( i = 0; i < level->numverts; i++ )
       {
       cx = ref->comp[ 0 ];
