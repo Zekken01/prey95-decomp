@@ -458,9 +458,9 @@ void LineIntersect( line_t line, double x1, double y1, double *x2, double *y2 )
    bx = *x2 - x1;
    by = y1 - *y2;
 
-   t = ( ax * ldy + ay * ldx ) / ( ldy * bx + ldx * by );
+   t = ( ldy * ax + ldx * ay ) / ( ldy * bx + ldx * by );
 
-   *x2 = x1 + bx * t;
+   *x2 = x1 + t * bx;
    *y2 = y1 - by * t;
    }
 

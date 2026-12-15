@@ -114,7 +114,7 @@ extern char token[];
 #define filetype_text 1   // guess
 
 static boolean scriptlibrarycalled = false;
-script * scriptfiles[MAXSCRIPTFILES];
+static script * scriptfiles[MAXSCRIPTFILES];
 
 #define SC(s) (scriptfiles[s])
 
@@ -626,15 +626,14 @@ int32 SCRIPT_NumberSections( int32 scripthandle )
    if (SC(scripthandle) == NULL)
       Error( "SCRIPT_NumberSections not a valid scripthandle\n" );
 
-   numsections = 0;
    s = SC(scripthandle)->apScript->nextsection;
+   numsections = 0;
    while (s != SC(scripthandle)->apScript)
       {
       numsections++;
       s = s->nextsection;
       }
-   return numsections;
-   }
+   return numsections;   }
 
 /*
 ==============

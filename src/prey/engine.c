@@ -265,7 +265,7 @@ void CheckTransformAngles( viewer_t *viewer );
 void TransformVertices( level_t *level, viewer_t *viewer );
 void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir );
 polygon_t *NodeBlockingPoly( polygon_t **polys, int numpolys, vector3 *point, vector3 *normal );
-void IncrementalLine( int x1, int y1, int x2, int y2, byte color );
+void IncrementalLine( int x1, int y1, int x2, int y2, int color );
 void InitEdgeLists( void );
 void SolidFillSpan( int x1, int y1, int x2, int y2 );
 void RenderIncell( cell_t *cell, viewer_t *viewer );
@@ -550,8 +550,8 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
    float scale;
 
    scale = 26214400.0 / sqrt( x * x + y * y + z * z );
-   *u = x * scale;
-   *v = z * scale;
+   *u = scale * x;
+   *v = scale * z;
    }
 
 /*
@@ -811,13 +811,15 @@ void TransformVertices( level_t *level, viewer_t *viewer )
 void MouseFunction( viewer_t *viewer, node_t *root )
    {
    vector3    start;
-   vector3    ray;
    vector3    screen;
-   int        x, y;
-   float      fx, fy;
-   int        buttons;
-   int        i;
-   vertex_t  *vert;
+   vector3    ray;
+   int y;
+   int buttons;
+   int x;
+   float fx;
+   int i;
+   vertex_t *vert;
+   float fy;
 
    MOUSE_GetPosition( &x, &y );
    buttons = MOUSE_GetButtons();
@@ -830,7 +832,9 @@ void MouseFunction( viewer_t *viewer, node_t *root )
    ray.y = viewer->invmatrix[ 1 ].x * screen.x + viewer->invmatrix[ 1 ].y * screen.y + viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = viewer->invmatrix[ 2 ].x * screen.x + viewer->invmatrix[ 2 ].y * screen.y + viewer->invmatrix[ 2 ].z * screen.z;
    VECTOR3_NormalizeVector( &screen );
-   start = viewer->origin;
+   start.x = viewer->origin.x;
+   start.y = viewer->origin.y;
+   start.z = viewer->origin.z;
 
    if ( buttons & 1 )
       {
@@ -871,7 +875,9 @@ void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir )
    if ( node == NULL )
       return;
 
-   normal = node->normal;
+   normal.x = node->normal.x;
+   normal.y = node->normal.y;
+   normal.z = node->normal.z;
    num = normal.x * start->x + normal.y * start->y + normal.z * start->z + node->dist;
    denom = normal.x * dir->x + normal.y * dir->y + normal.z * dir->z;
    t = -num / denom;
@@ -889,8 +895,8 @@ void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir )
          p = NodeBlockingPoly( node->frontpolys, node->numfrontpolys, &hit, &normal );
          if ( p )
             {
-            _blocker = p;
             _mint = t;
+            _blocker = p;
             }
          }
       PolygonRayHit( node->back, start, dir );
@@ -906,8 +912,8 @@ void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir )
          p = NodeBlockingPoly( node->backpolys, node->numbackpolys, &hit, &normal );
          if ( p )
             {
-            _blocker = p;
             _mint = t;
+            _blocker = p;
             }
          }
       PolygonRayHit( node->front, start, dir );
@@ -1647,7 +1653,7 @@ void DrawBox( short x, short y, short size, byte color )
 ===================
 */
 
-void IncrementalLine( int x1, int y1, int x2, int y2, byte color )
+void IncrementalLine( int x1, int y1, int x2, int y2, int color )
    {
    int t;
    int slope;
@@ -1712,11 +1718,14 @@ void IncrementalLine( int x1, int y1, int x2, int y2, byte color )
 
 void BresenhamLine( int x1, int y1, int x2, int y2, byte color )
    {
-   int dx, dy;
-   int xinc, yinc;
+   int endofs;
    int err;
+   int xinc;
+   int dx;
+   int ofs;
+   int dy;
    int x;
-   int ofs, endofs;
+   int yinc;
 
    dx = ( x2 - x1 ) * 2;
    xinc = 1;
@@ -1753,8 +1762,8 @@ void BresenhamLine( int x1, int y1, int x2, int y2, byte color )
       }
    else
       {
-      endofs = ylookup[ y2 ];
       err = dx - ( dy >> 1 );
+      endofs = ylookup[ y2 ];
       while ( 1 )
          {
          display_buffer[ ofs + x ] = color;

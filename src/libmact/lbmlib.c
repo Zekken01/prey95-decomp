@@ -159,7 +159,7 @@ void MungeBitPlanes
    int  x;
    int  p;
    int  bit;
-   byte color;
+   int  color;
    int  offset;
 
    offset = 0;

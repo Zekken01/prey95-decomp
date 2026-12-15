@@ -111,19 +111,20 @@ int    _miplevel;
 int    _fixed_dwdx;
 int    _fixed_dwdy;
 byte  *_shademap;
+static int unused1;                       // guess: unnamed 4-byte hole in the exe BSS
 byte  *_texture;
 
 void TexturePrep( polygon_t *p, view_t *view )
    {
-   vector3 normal;
    vector3 v;
    vector3 u;
+   vector3 normal;
    vector3 d;
-   vector3 o;
+   float   c;
    float   a;
    float   b;
-   float   c;
    float   e;
+   vector3 o;
    float   f;
    float   g;
    float   h;
@@ -299,7 +300,7 @@ void ZBufferSpan( short *zbuf, int count, int w )
 float StartDivide( float *w );
 void EndDivide( float *dest, float value );
 
-void TextureSpan( int x1, int y, int x2 )
+void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg of the span function type, unused
    {
    float winv;
    int   count;

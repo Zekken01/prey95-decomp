@@ -427,15 +427,14 @@ int ReadBSPPolygon( world_t *world )
    int           *p;
    int            n;
    int            i;
-   unsigned char *texture;
 
    TOKEN_GetInteger( thandle, &index, 0 );
    poly = &world->polys[ index ];
+   p = list;
    poly->id = polyid++;
 
    TOKEN_GetSpecific( thandle, "verts" );
    n = 0;
-   p = list;
    while ( TOKEN_TokenAvailable( thandle, 0 ) == 1 )
       {
       TOKEN_GetInteger( thandle, p, 0 );
@@ -446,20 +445,19 @@ int ReadBSPPolygon( world_t *world )
    poly->verts = SafeMalloc( n * sizeof( vertex_t * ) );
    for ( i = 0; i < poly->numverts; i++ )
       {
-      poly->verts[ i ] = &world->vertices[ list[ i ] ];
+      poly->verts[ i ] = world->vertices + list[ i ];
       }
 
    TOKEN_GetSpecific( thandle, "tname" );
    TOKEN_Get( thandle, 0 );
    if ( strcmp( token, "NULL" ) )
       {
-      texture = WAD_CacheLumpName( token, mainzone, 1 );
+      poly->texture = WAD_CacheLumpName( token, mainzone, 1 );
       }
    else
       {
-      texture = NULL;
+      poly->texture = NULL;
       }
-   poly->texture = texture;
 
    TOKEN_GetSpecific( thandle, "tu" );
    TOKEN_Get( thandle, 0 );
@@ -502,11 +500,12 @@ void ReadBSPNode( world_t *world )
    {
    node_t *node;
    int     list[ 1000 ];
-   int     id;
    int     frontid;
+   int     id;
    int     backid;
    int     first;
    int     done;
+   int     done2;
    int     outid;
    int     index;
    int     i;
@@ -585,7 +584,7 @@ void ReadBSPNode( world_t *world )
 
    if ( !strcmp( token, "oppnormal" ) )
       {
-      done = 0;
+      done2 = 0;
       do
          {
          TOKEN_Get( thandle, 1 );
@@ -596,7 +595,7 @@ void ReadBSPNode( world_t *world )
             }
          else
             {
-            done = 1;
+            done2 = 1;
             }
          node->opppolys = SafeMalloc( node->numopp * sizeof( polygon_t * ) );
          for ( i = 0; i < node->numopp; i++ )
@@ -604,7 +603,7 @@ void ReadBSPNode( world_t *world )
             node->opppolys[ i ] = &world->polys[ list[ i ] ];
             }
          }
-      while ( !done );
+      while ( !done2 );
       }
 
    if ( !strcmp( token, "front" ) )
@@ -660,8 +659,8 @@ void FreeBSPNode( node_t *node )
 
 void LoadVertexComponents( component_t **components, int *num, char *name )
    {
-   component_t *c;
    int          i;
+   component_t *c;
 
    TOKEN_GetSpecific( thandle, name );
    TOKEN_GetInteger( thandle, num, 0 );
@@ -783,16 +782,16 @@ int LoadMap( char *name, world_t *world, camera_t *cam )
 
 void InsureDataIntegrity( world_t *world )
    {
-   FILE      *fp;
-   node_t    *node;
-   polygon_t *poly;
-   vertex_t  *v;
-   double     dist;
    float      u;
+   node_t    *node;
+   int        k;
+   double     dist;
+   polygon_t *poly;
    float      vv;
    int        i;
+   FILE      *fp;
    int        j;
-   int        k;
+   vertex_t  *v;
 
    fp = fopen( "enguv.dat", "wt" );
    for ( i = 0; i < world->numnodes; i++ )
@@ -817,9 +816,9 @@ void InsureDataIntegrity( world_t *world )
       {
       poly = &world->polys[ i ];
       fprintf( fp, "\n\npoly %ld\n", i );
-      for ( k = 0; k < poly->numverts; k++ )
+      for ( j = 0; j < poly->numverts; j++ )
          {
-         v = poly->verts[ k ];
+         v = poly->verts[ j ];
          UVatXYZ( poly, &u, &vv, v->p.x, v->p.y, v->p.z );
          fprintf( fp, "\nu %f v %f", u, vv );
          }
@@ -858,14 +857,14 @@ void FreeWorld( world_t *world )
 
 void InitCellPolyhedron( cell_t *cell, int *handle )
    {
-   vertex_t  *pt;
-   polygon_t *poly;
    vertex_t **vp;
-   double     x;
-   double     y;
+   int        i;
+   polygon_t *poly;
    double     z;
    int        index;
-   int        i;
+   double     x;
+   double     y;
+   vertex_t  *pt;
    int        j;
 
    memset( cell, 0, sizeof( cell_t ) );
@@ -912,8 +911,8 @@ void InitCellPolyhedron( cell_t *cell, int *handle )
 
 void FreeCellPolyhedron( cell_t *cell )
    {
-   polygon_t *poly;
    int        i;
+   polygon_t *poly;
 
    if ( cell->numpoints )
       {
@@ -1034,8 +1033,8 @@ void InitPolygonShademaps( int handle, world_t *world )
    polygon_t     *poly;
    unsigned char *temp;
    double         value;
-   int            index;
    int            num;
+   int            index;
    int            size;
    int            offset;
    int            i;
@@ -1100,17 +1099,27 @@ void GetNodeOffsets( node_t *node )
    ay = fabs( node->b );
    az = fabs( node->c );
 
-   if ( ( ax > ay ) && ( ax > az ) )
+   if ( ax > ay )
       {
-      node->xoffset = 4; node->yoffset = 8; node->positive = ( node->a > 0 );
-      }
-   else if ( ay > az )
-      {
-      node->xoffset = 8; node->yoffset = 0; node->positive = ( node->b > 0 );
+      if ( ax > az )
+         {
+         node->xoffset = 4; node->yoffset = 8; node->positive = ( node->a > 0 );
+         }
+      else
+         {
+         node->xoffset = 0; node->yoffset = 4; node->positive = ( node->c > 0 );
+         }
       }
    else
       {
-      node->xoffset = 0; node->yoffset = 4; node->positive = ( node->c > 0 );
+      if ( ay > az )
+         {
+         node->xoffset = 8; node->yoffset = 0; node->positive = ( node->b > 0 );
+         }
+      else
+         {
+         node->xoffset = 0; node->yoffset = 4; node->positive = ( node->c > 0 );
+         }
       }
    }
 
@@ -1119,13 +1128,20 @@ void GetNodeOffsets( node_t *node )
 
 void InitPolygon( polygon_t *poly )
    {
-   vertex_t **vp;
    vertex_t  *v;
-   float      minx, miny, minz;
-   float      maxx, maxy, maxz;
-   float      sumx, sumy, sumz;
+   float      minx;
+   float      miny;
+   float      minz;
+   float      maxx;
+   float      maxy;
+   float      maxz;
+   float      sumx;
+   float      sumy;
+   float      sumz;
    float      scale;
-   float      dx, dy, dz;
+   float      dx;
+   float      dy;
+   float      dz;
    float      dist;
    float      maxdist;
    int        i;
@@ -1134,10 +1150,9 @@ void InitPolygon( polygon_t *poly )
    maxx = maxy = maxz = -1e20;
    sumx = sumy = sumz = 0;
 
-   vp = poly->verts;
    for ( i = 0; i < poly->numverts; i++ )
       {
-      v = *vp;
+      v = poly->verts[ i ];
       minx = MIN( minx, v->tp.x );
       miny = MIN( miny, v->tp.y );
       minz = MIN( minz, v->tp.z );
@@ -1147,31 +1162,28 @@ void InitPolygon( polygon_t *poly )
       sumx += v->tp.x;
       sumy += v->tp.y;
       sumz += v->tp.z;
-      vp++;
       }
 
-   scale = 1.0 / poly->numverts;
    poly->mins.x = minx;
    poly->mins.y = miny;
    poly->mins.z = minz;
    poly->maxs.x = maxx;
    poly->maxs.y = maxy;
    poly->maxs.z = maxz;
+   scale = 1.0 / poly->numverts;
    poly->center.x = sumx * scale;
    poly->center.y = sumy * scale;
    poly->center.z = sumz * scale;
 
    maxdist = 0;
-   vp = poly->verts;
    for ( i = 0; i < poly->numverts; i++ )
       {
-      v = *vp;
+      v = poly->verts[ i ];
       dx = v->tp.x - poly->center.x;
       dy = v->tp.y - poly->center.y;
       dz = v->tp.z - poly->center.z;
       dist = dx * dx + dy * dy + dz * dz;
       maxdist = MAX( maxdist, dist );
-      vp++;
       }
    poly->radius = sqrt( maxdist );
    }

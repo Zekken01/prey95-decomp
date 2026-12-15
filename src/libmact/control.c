@@ -306,7 +306,7 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
       }
    else
       {
-      Joy_x = 0; Joy_y = 0; Joy_yb = 2; Joy_ys = 1; Joy_xb = 1; Joy_xs = 0;
+      Joy_x = 0; Joy_y = 0; Joy_xs = 0; Joy_ys = 1; Joy_xb = 1; Joy_yb = 2;
       }
    JoyStick_Vals();
    *x = Joy_x;
@@ -1317,7 +1317,7 @@ void CONTROL_Startup
    GetTime = TimeFunction;
    ticrate = ticspersecond;
    CONTROL_DoubleClickSpeed = (ticspersecond*57)/100;
-   if (CONTROL_DoubleClickSpeed <= 0)
+   if (CONTROL_DoubleClickSpeed < 1)
       CONTROL_DoubleClickSpeed = 1;
 
    mouse = false;
@@ -1330,8 +1330,7 @@ void CONTROL_Startup
          mouse = true;
          break;
       case controltype_keyboardandgamepad:
-         CONTROL_GamePadPresent = true;
-         joystick = true;
+         joystick = CONTROL_GamePadPresent = true;
          break;
       case controltype_keyboardandjoystick:
          joystick = true;
