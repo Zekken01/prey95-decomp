@@ -80,8 +80,8 @@ void LoadPreyMap( char *filename )
 
       if ( maploaded )
          FreeWorld( &world );
-
-      world = newworld; maploaded = 1;
+      maploaded = 1;
+      world = newworld;
       Camera = newcamera;
       _BSPTNode = world.bsptree;
       frames = 0;
@@ -102,8 +102,6 @@ void main( int argc, char *argv[] )
    {
    int lasttime;
    int tics;
-   int timingactive;
-   int count;
 
 
 
@@ -111,12 +109,14 @@ void main( int argc, char *argv[] )
 
 
 
+   int timingactive = 0;
+   int count, t;
 
 
 
 
    StartUp();
-   timingactive = 0;
+
    if ( argc > 1 )
       LoadPreyMap( argv[ 1 ] );
 
@@ -150,9 +150,9 @@ void main( int argc, char *argv[] )
 
 
 
-
+         tics--;
          ServiceEvents();
-         KeyboardControl( &world, &Camera ); tics--;
+         KeyboardControl( &world, &Camera );
          if ( maploaded )
             PlayerTryMove( world.bsptree, &Camera );
          }
@@ -161,19 +161,19 @@ void main( int argc, char *argv[] )
       frames++;
       if ( timing )
          {
-
-         timing = 0;
          timingactive = 1;
+         timing = 0;
+         count = 50;
          TIMELIB_StartTiming();
-         count = 50; }
+         }
       if ( timingactive )
          {
          count--;
          if ( count == 0 )
             {
 
-            CLI_printf( "time = %f", 500000.0 / TIMELIB_StopTiming() );
-
+            t = TIMELIB_StopTiming();
+            CLI_printf( "time = %f", 500000.0 / t );
             timingactive = 0;
             }
          }
@@ -213,7 +213,7 @@ int GetTime( void )
 */
 void StartUp( void )
    {
-
+   void *font;
 
 
 
@@ -251,8 +251,8 @@ void StartUp( void )
    InitBlockerList();
    InitActorList();
 
-   CLI_Startup( Palette, 100, WAD_CacheLumpName( "FONT", mainzone, 1 ) );
-
+   font = WAD_CacheLumpName( "FONT", mainzone, 1 );
+   CLI_Startup( Palette, 100, font );
    TimerID = TIME_AddTimer( 100, &Timer );
    VID_Init( Palette, videotype, videosize );
    CONTROL_Startup( 1, GetTime, 100 );
