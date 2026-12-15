@@ -6,7 +6,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 # Watcom 10.0a mangles argv paths with spaces, so use 8.3 names everywhere.
 function Get-Short([string]$p) { (New-Object -ComObject Scripting.FileSystemObject).GetFolder($p).ShortPath }
-$w = Join-Path (Get-Short (Join-Path $root '..\toolchains\watcom10a')) 'WATCOM'
+# $env:PREY_WATCOM picks another toolchain dir under ..\toolchains (e.g. watcom10beta)
+$tc = if ($env:PREY_WATCOM) { $env:PREY_WATCOM } else { 'watcom10a' }
+$w = Join-Path (Get-Short (Join-Path $root "..\toolchains\$tc")) 'WATCOM'
 $env:WATCOM = $w
 $env:INCLUDE = "$w\H$(if ($env:PREY_INCLUDE) { ';' + $env:PREY_INCLUDE })"
 $env:PATH = "$w\BINNT;$env:PATH"

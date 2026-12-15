@@ -94,6 +94,11 @@ Flags: game modules `-d1 -5r -fp5 -fpi87 -oneatx -s`; the MACT library was built
 `-fp5` gives the `and esp,-8` frames, register calling convention (`-5r`).
 `docs/asm/` has the IDA listing of every game/MACT function (`ida/dump_asm.py`).
 
+The Watcom 10.0 "Limited Availability" beta (1994-03-16) was also tried (`$env:PREY_WATCOM='watcom10beta'`
+makes `wcc.ps1` use `..\toolchains\watcom10beta`): it is worse on every module, so the original is 10.0a.
+Its install packs are WPACK archives; `tools\wunpack.py OUTDIR PACK [PACK.2]` unpacks them (port of
+Open Watcom's decoder plus the 1994 `qsort` from `WPACK.EXE`, whose tie order the code tables depend on).
+
 Findings so far:
 - `vector3.c` reads `errno` right after `sqrt()` (only module that does); VectorLength also has a
   frame that `if (...)` around it produces, not solved yet.
