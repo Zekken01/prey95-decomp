@@ -51,6 +51,13 @@ line in `src/<dir>/<m>.flags` (only after evidence; say why in your report).
   (`1.0` vs `1.0f` vs `1`), `int` vs `unsigned`, `char` vs `int` locals, `for` vs `while`,
   `if/else` arm order, and `register`-free locals declared in different orders.
 
+## Data must match too (after code)
+`python -I tools/compare_data.py build/obj/<m>.obj -v` compares the module's CONST (strings),
+CONST2, _DATA and _BSS against the exe. Define the module's globals (names from
+`ida/prey95_symbols.py`, object 3; C data names carry a leading `_` there, e.g. `__IVEC` = C `_IVEC`)
+in the original order with the original initial values, so data sizes and bytes match. A module is
+finished only when both compare.py and compare_data.py print MATCH.
+
 ## Report back (short)
 Per module: MATCH or functions left + what differs, flags used, compiler tricks learned,
 guessed struct layouts worth sharing, any tool bugs.

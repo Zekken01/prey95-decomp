@@ -1,0 +1,76 @@
+"""Link build/PREY.EXE from our objects plus Watcom 10.0a runtime objects, in the original order.
+
+usage: python -I tools/link.py [extra wlink directives...]
+The module order is the exe's debug module order (= wlink's original link order). Runtime modules
+are split out of the 10.0a libraries into build/crt/ and listed as files in that order, so the
+layout does not depend on library search order. Then compares build/PREY.EXE with orig/PREY.EXE.
+"""
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from crtcheck import LIBS, WAT, base, split_lib  # noqa: E402
+from watcom_dbg import WatcomDebug                 # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+
+
+def short(p):
+    out = subprocess.run(['cmd', '/c', 'for %I in ("%s") do @echo %%~sI' % p], capture_output=True, text=True)
+    return out.stdout.strip()
+
+
+def main():
+    b = open(os.path.join(ROOT, 'orig', 'PREY.EXE'), 'rb').read()
+    d = WatcomDebug(b)
+    crtdir = os.path.join(ROOT, 'build', 'crt')
+    os.makedirs(crtdir, exist_ok=True)
+    lib = {}
+    for l in LIBS:
+        for name, data in split_lib(os.path.join(WAT, l)).items():
+            lib.setdefault(base(name), data)
+    files, missing = [], []
+    for m in d.mods:
+        n = base(m['name'])
+        if '\\PREY\\' in m['name'] or '\\LIBMACT\\' in m['name'] or m['name'].endswith('.asm'):
+            p = os.path.join(ROOT, 'build', 'obj', n + '.obj')
+            if not os.path.exists(p):
+                missing.append(n)
+        else:
+            p = os.path.join(crtdir, n + '.obj')
+            if n not in lib:
+                missing.append(n)
+                continue
+            open(p, 'wb').write(lib[n])
+        files.append(p)
+    if missing:
+        sys.exit('missing objects: ' + ' '.join(missing))
+    w = os.path.join(short(os.path.join(ROOT, '..', 'toolchains', 'watcom10a')), 'WATCOM')
+    out = os.path.join(short(os.path.join(ROOT, 'build')), 'PREY.EXE')
+    lnk = os.path.join(ROOT, 'build', 'prey.lnk')
+    with open(lnk, 'w') as f:
+        f.write('system dos4g\n')
+        f.write('debug watcom lines\n')
+        f.write('option quiet\n')
+        f.write('option map=%s\n' % os.path.join(short(os.path.join(ROOT, 'build')), 'PREY.MAP'))
+        for x in sys.argv[1:]:
+            f.write(x + '\n')
+        f.write('name %s\n' % out)
+        for p in files:
+            f.write('file %s\n' % short(p))
+    env = dict(os.environ, WATCOM=w, PATH=w + '\\BINNT;' + os.environ['PATH'])
+    r = subprocess.run(['cmd', '/c', '%s\\BINNT\\WLINK.EXE @%s' % (w, short(lnk))], env=env,
+                       capture_output=True, text=True)
+    print(r.stdout + r.stderr)
+    built = os.path.join(ROOT, 'build', 'PREY.EXE')
+    if not os.path.exists(built):
+        sys.exit('link failed')
+    nb = open(built, 'rb').read()
+    diff = sum(1 for i in range(min(len(b), len(nb))) if b[i] != nb[i]) + abs(len(b) - len(nb))
+    print('build/PREY.EXE %d bytes vs orig %d bytes: %s' % (
+        len(nb), len(b), 'IDENTICAL' if diff == 0 else '%d bytes differ' % diff))
+
+
+if __name__ == '__main__':
+    main()
