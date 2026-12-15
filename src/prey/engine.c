@@ -447,39 +447,38 @@ void RenderSky( viewer_t *viewer )
 
 void BlockTextureSky( viewer_t *viewer )
    {
-   int dv;
-   int v;
-   int u1;
-   int u;
-   int dul;
-   int u2;
-   int v3;
-   int v2;
-   int dur;
-   int x;
-   int v4;
-   int ur;
-   int u4;
-   vector3 bottomright;
-   vector3 left;
-   float scale;
-   int ul;
-   int row;
-   int du;
-   int end;
-   vector3 right;
-   vector3 topright;
-   int dvl;
    int v1;
-   int col;
-   vector3 bottomleft;
-   vector3 topleft;
-   int dvr;
-   int vl;
    int vr;
-   int u3;
+   int u;
+   int u1;
+   int end;
+   int v3;
+   int v4;
+   int dul;
    vector3 screen;
-
+   int ur;
+   int col;
+   int u2;
+   int dvl;
+   int dur;
+   vector3 bottomright;
+   int ul;
+   int u4;
+   int row;
+   vector3 left;
+   vector3 bottomleft;
+   int dvr;
+   int dv;
+   vector3 right;
+   int x;
+   int u3;
+   int du;
+   vector3 topright;
+   int vl;
+   int v;
+   vector3 topleft;
+   int v2;
+   float scale;
    byte   *dest;
 
    screen.x = -160;
@@ -524,17 +523,17 @@ void BlockTextureSky( viewer_t *viewer )
    bottomright = right;
 
    col = 0;
-   vr = v2;
    ul = u1;
-   ur = u2;
    vl = v1;
+   ur = u2;
+   vr = v2;
    for ( row = 0; row < end; row++ )
       {
       du = ( ur - ul ) >> 6;
       dv = ( vr - vl ) >> 6;
+      v = vl;
       dest = display_buffer + ylookup[ row ] + col;
       u = ul;
-      v = vl;
       for ( x = 0; x < 64; x++ )
          {
          *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
