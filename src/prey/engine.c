@@ -447,39 +447,39 @@ void RenderSky( viewer_t *viewer )
 
 void BlockTextureSky( viewer_t *viewer )
    {
+   int dul;
    int v1;
-   int vr;
-   int u;
-   int u1;
-   int end;
+   int dur;
+   int dvr;
    int v3;
    int v4;
-   int dul;
-   vector3 screen;
-   int ur;
-   int col;
-   int u2;
-   int dvl;
-   int dur;
-   vector3 bottomright;
-   int ul;
    int u4;
    int row;
-   vector3 left;
-   vector3 bottomleft;
-   int dvr;
-   int dv;
-   vector3 right;
-   int x;
-   int u3;
-   int du;
-   vector3 topright;
-   int vl;
    int v;
+   int u;
+   int col;
+   int dv;
+   int end;
+   int vr;
+   vector3 bottomright;
+   int ul;
+   int du;
+   int dvl;
+   vector3 left;
    vector3 topleft;
-   int v2;
    float scale;
-   byte   *dest;
+   int x;
+   vector3 right;
+   int vl;
+   int u3;
+   int u2;
+   vector3 topright;
+   vector3 screen;
+   int ur;
+   byte *dest;
+   int v2;
+   int u1;
+   vector3 bottomleft;
 
    screen.x = -160;
    screen.y = -100;
@@ -515,7 +515,7 @@ void BlockTextureSky( viewer_t *viewer )
 
    dul = ( u3 - u1 ) >> 6;
    dvl = ( v3 - v1 ) >> 6;
-   end = 64;
+   end = 256;
    dur = ( u4 - u2 ) >> 6;
    dvr = ( v4 - v2 ) >> 6;
 
@@ -523,16 +523,18 @@ void BlockTextureSky( viewer_t *viewer )
    bottomright = right;
 
    col = 0;
+   dest = ( byte * )&col;              // guess: exe keeps col in memory (not const-propagated)
    ul = u1;
    vl = v1;
    ur = u2;
    vr = v2;
-   for ( row = 0; row < end; row++ )
+   row = 0;
+   do
       {
       du = ( ur - ul ) >> 6;
       dv = ( vr - vl ) >> 6;
       v = vl;
-      dest = display_buffer + ylookup[ row ] + col;
+      dest = display_buffer + *( int * )( ( byte * )ylookup + row ) + col;
       u = ul;
       for ( x = 0; x < 64; x++ )
          {
@@ -544,7 +546,9 @@ void BlockTextureSky( viewer_t *viewer )
       vl += dvl;
       ur += dur;
       vr += dvr;
+      row += 4;
       }
+   while ( row != end );
 
    VECTOR3_VectorAdd( &topright, &topright, &rowinc );
    VECTOR3_VectorAdd( &bottomright, &bottomright, &rowinc );
