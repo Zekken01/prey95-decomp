@@ -564,63 +564,56 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-   vector3 pos;
-   vector3 inc;
-   int count;
-   int v;
-   float scale;
-   float len;
-   int i;
    vector3 ray;
-   int du;
-   int u;
-   int v2;
-   int xend;
-   vector3 next;
-   int x;
-   byte *dest;
    vector3 screen;
-   int u2;
-   int xblock;
-   int y;
-   int dv;
+   float nextx, nexty, nextz;
+   float posx, posy, posz;
+   float incx, incy, incz;
+   float len;
+   float scale;
+   int u, v;
+   int u2, v2;
+   int du, dv;
+   int x, y;
+   int xblock, xend;
+   int i, count;
+   byte *dest;
 
    x = x1 >> 16;
-   xblock = x & ~63;
    y = y1 >> 16;
+   xend = x2 >> 16;
+
+   xblock = x & ~63;
    screen.x = xblock - 160;
    screen.y = y - 100;
    screen.z = _viewer->viewdist;
    ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
    ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
-   next.x = ray.x;
-   next.y = fabs( ray.y ) + 130.0;
-   next.z = ray.z;
-   inc.x = rowinc.x;
-   inc.y = rowinc.y;
-   inc.z = rowinc.z;
-   xend = x2 >> 16;
-
-   scale = 400.0 * 65536 / sqrt( next.x * next.x + next.y * next.y + next.z * next.z );
-   u = next.x * scale;
-   v = next.z * scale;
-   next.x += inc.x;
-   next.y += inc.y;
-   next.z += inc.z;
-   scale = 400.0 * 65536 / sqrt( next.x * next.x + next.y * next.y + next.z * next.z );
-   u2 = next.x * scale;
-   v2 = next.z * scale;
+   incx = rowinc.x;
+   incy = rowinc.y;
+   incz = rowinc.z;
+   nextx = ray.x;
+   nexty = fabs( ray.y ) + 130.0;
+   nextz = ray.z;
+   GetSkyUV( nextx, nexty, nextz, &u, &v );
+   nextx += incx;
+   nexty += incy;
+   nextz += incz;
+   GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
    du = ( u2 - u ) >> 6;
    dv = ( v2 - v ) >> 6;
    u += FixedMul( ( x - xblock ) << 16, du );
    v += FixedMul( ( x - xblock ) << 16, dv );
    dest = display_buffer + ylookup[ y ] + x;
 
-   i = x;
-   if ( xblock + 64 <= xend )
+   if ( xblock + 64 > xend )
       {
-      for ( ; i < xblock + 64; i++ )
+      i = x;
+      }
+   else
+      {
+      for ( i = x; i < xblock + 64; i++ )
          {
          *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
          u += du;
@@ -628,20 +621,17 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          }
       u = u2;
       v = v2;
-      for ( count = xend - i; ; count -= 64, i += 64 )
+      count = xend - i;
+      posx = nextx + incx;
+      posy = nexty + incy;
+      posz = nextz + incz;
+      len = posx * posx + posy * posy + posz * posz;
+      while ( count >= 64 )
          {
-         pos.x = next.x + inc.x;
-         pos.y = next.y + inc.y;
-         pos.z = next.z + inc.z;
-         len = pos.x * pos.x + pos.y * pos.y + pos.z * pos.z;
-         if ( count < 64 )
-            break;
-         next.x = pos.x;
-         next.y = pos.y;
-         next.z = pos.z;
+         nextx = posx; nexty = posy; nextz = posz;
          scale = 400.0 * 65536 / sqrt( len );
-         u2 = pos.x * scale;
-         v2 = pos.z * scale;
+         u2 = posx * scale;
+         v2 = posz * scale;
          du = ( u2 - u ) >> 6;
          dv = ( v2 - v ) >> 6;
          for ( x = 0; x < 64; x++ )
@@ -652,10 +642,16 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
             }
          u = u2;
          v = v2;
+         count -= 64;
+         i += 64;
+         posx = nextx + incx;
+         posy = nexty + incy;
+         posz = nextz + incz;
+         len = posx * posx + posy * posy + posz * posz;
          }
       scale = 400.0 * 65536 / sqrt( len );
-      du = ( ( int )( pos.x * scale ) - u ) >> 6;
-      dv = ( ( int )( pos.z * scale ) - v ) >> 6;
+      du = ( ( int )( posx * scale ) - u ) >> 6;
+      dv = ( ( int )( posz * scale ) - v ) >> 6;
       }
    for ( ; i <= xend; i++ )
       {
@@ -664,6 +660,7 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
       v += dv;
       }
    }
+
 
 /*
 ===================
