@@ -38,10 +38,23 @@ static short crc16tab[256] =
    0x8201, 0x42c0, 0x4380, 0x8341, 0x4100, 0x81c1, 0x8081, 0x4040,
    };
 
+
+
+
+
+
+
+
 int UpdateCRC( int crc, int c )
    {
    return( ( crc >> 8 ) ^ crc16tab[ ( crc ^ c ) & 0xff ] );
    }
+
+
+
+
+
+
 
 int CalculateCRC( unsigned char *source, unsigned size )
    {
@@ -54,8 +67,7 @@ int CalculateCRC( unsigned char *source, unsigned size )
    for ( i = 0; i < size; i++ )
       {
       tmp = ( checksum ^ *source++ ) & 0xff;
-      checksum >>= 8;
-      checksum ^= ( unsigned short )crc16tab[ tmp ];
+      checksum >>= 8; checksum ^= ( unsigned short )crc16tab[ tmp ];
       }
 
    return( checksum );
