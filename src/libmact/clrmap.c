@@ -374,6 +374,7 @@ void CMAP_BuildMonochromeMap
    double b;
    double intensity;
    rgb_t  color;
+   rgb_t  base;
 
    *colormap = SafeMalloc( end - start + 1 );
 
@@ -382,11 +383,11 @@ void CMAP_BuildMonochromeMap
       {
       map = *colormap + ( i - start );
 
-      r = pal[ 0 ];
-      g = pal[ 1 ];
-      b = pal[ 2 ];
+      base.r = pal[ 0 ];
+      base.g = pal[ 1 ];
+      base.b = pal[ 2 ];
 
-      intensity = r / 256.0 * 0.299 + g / 256.0 * 0.587 + b / 256.0 * 0.114;
+      intensity = base.r / 256.0 * 0.299 + base.g / 256.0 * 0.587 + base.b / 256.0 * 0.114;
 
       r = red * intensity;
       g = green * intensity;
