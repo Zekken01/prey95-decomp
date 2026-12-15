@@ -47,13 +47,11 @@ static int     SoftwareErrorHandle = 0;
 ==============
 */
 
-int SafeOpen
-   (
-   char *filename,
-   int mode,
-   int sharemode
-   )
 
+
+
+
+int SafeOpen ( char *filename, int mode, int sharemode )
    {
    int handle;
 
@@ -71,6 +69,7 @@ int SafeOpen
       Error( "Error opening %s: %s\n", filename, strerror( errno ) );
       }
 
+
    if ( handle < MAXFILENAMES )
       {
       if ( FileNames[ handle ] != NULL )
@@ -83,7 +82,6 @@ int SafeOpen
 
    return( handle );
    }
-
 /*
 ==============
 =
@@ -91,29 +89,34 @@ int SafeOpen
 =
 ==============
 */
-
-int SafeOpenWrite
-   (
-   char *filename,
-   int filetype
-   )
-
+int SafeOpenWrite ( char *filename, int filetype )
    {
+
+
    if ( filetype == filetype_binary )
       {
       return( SafeOpen( filename, O_RDWR | O_BINARY | O_CREAT | O_TRUNC,
          S_IREAD | S_IWRITE ) );
       }
+
+
+
+
    else if ( filetype == filetype_text )
       {
       return( SafeOpen( filename, O_RDWR | O_TEXT | O_CREAT | O_TRUNC,
          S_IREAD | S_IWRITE ) );
       }
 
+
+
+
+
+
    Error( "SafeOpenWrite: Illegal filetype specified" );
+
    return( -1 );
    }
-
 /*
 ==============
 =
@@ -121,13 +124,7 @@ int SafeOpenWrite
 =
 ==============
 */
-
-int SafeOpenRead
-   (
-   char *filename,
-   int filetype
-   )
-
+int SafeOpenRead ( char *filename, int filetype )
    {
    if ( filetype == filetype_binary )
       {
@@ -138,10 +135,11 @@ int SafeOpenRead
       return( SafeOpen( filename, O_RDONLY | O_TEXT, 0 ) );
       }
 
+
    Error( "SafeOpenRead: Illegal filetype specified" );
+
    return( -1 );
    }
-
 /*
 ==============
 =
@@ -149,13 +147,7 @@ int SafeOpenRead
 =
 ==============
 */
-
-int SafeOpenAppend
-   (
-   char *filename,
-   int filetype
-   )
-
+int SafeOpenAppend ( char *filename, int filetype )
    {
    if ( filetype == filetype_binary )
       {
@@ -168,23 +160,20 @@ int SafeOpenAppend
          S_IREAD | S_IWRITE ) );
       }
 
+
    Error( "SafeOpenAppend: Illegal filetype specified" );
+
    return( -1 );
    }
-
 /*
 ==============
-=
 = SafeClose
-=
 ==============
 */
-
 void SafeClose
    (
    int handle
    )
-
    {
    if ( close( handle ) )
       {
@@ -193,19 +182,15 @@ void SafeClose
          Error( "Unable to close file %s\n", FileNames[ handle ] );
          }
       else
-         {
          Error( "Unable to close file\n" );
-         }
       return;
       }
-
    if ( handle < MAXFILENAMES )
       {
       SafeFree( FileNames[ handle ] );
       FileNames[ handle ] = NULL;
       }
    }
-
 /*
 ==============
 =
@@ -213,16 +198,10 @@ void SafeClose
 =
 ==============
 */
-
-boolean SafeFileExists
-   (
-   char *filename
-   )
-
+boolean SafeFileExists ( char *filename )
    {
    return( access( filename, F_OK ) == 0 );
    }
-
 /*
 ==============
 =
@@ -230,7 +209,6 @@ boolean SafeFileExists
 =
 ==============
 */
-
 int SafeFileLength
    (
    int handle
@@ -248,24 +226,33 @@ int SafeFileLength
 ==============
 */
 
-void SafeRead
-   (
-   int handle,
-   void *buffer,
-   int count
-   )
 
+
+
+
+
+
+
+
+
+
+
+void SafeRead ( int handle, void *buffer, int count )
    {
    unsigned iocount;
 
    while( count )
       {
       iocount = count > MAXIOSIZE ? MAXIOSIZE : count;
+
       if ( read( handle, buffer, iocount ) != iocount )
          {
          Error( "File read failure %s reading %ld bytes from file %s",
             strerror( errno ), count, FileNames[ handle ] );
          }
+
+
+
       buffer = ( void * )( ( byte * )buffer + iocount );
       count -= iocount;
       }
@@ -279,24 +266,26 @@ void SafeRead
 ==============
 */
 
-void SafeWrite
-   (
-   int handle,
-   void *buffer,
-   int count
-   )
 
+
+
+
+void SafeWrite ( int handle, void *buffer, int count )
    {
    unsigned iocount;
 
    while( count )
       {
       iocount = count > MAXIOSIZE ? MAXIOSIZE : count;
+
       if ( write( handle, buffer, iocount ) != iocount )
          {
          Error( "File write failure %s writing %ld bytes to file %s",
             strerror( errno ), count, FileNames[ handle ] );
          }
+
+
+
       buffer = ( void * )( ( byte * )buffer + iocount );
       count -= iocount;
       }
@@ -310,12 +299,11 @@ void SafeWrite
 ==============
 */
 
-int LoadFile
-   (
-   char *filename,
-   void **bufferptr
-   )
 
+
+
+
+int LoadFile ( char *filename, void **bufferptr )
    {
    int handle;
    int length;
@@ -325,7 +313,6 @@ int LoadFile
    *bufferptr = SafeMalloc( length );
    SafeRead( handle, *bufferptr, length );
    SafeClose( handle );
-
    return( length );
    }
 
@@ -337,13 +324,12 @@ int LoadFile
 ==============
 */
 
-void SaveFile
-   (
-   char *filename,
-   void *buffer,
-   int count
-   )
 
+
+
+
+
+void SaveFile ( char *filename, void *buffer, int count )
    {
    int handle;
 
@@ -360,17 +346,17 @@ void SaveFile
 ==============
 */
 
-void GetPathFromEnvironment
-   (
-   char *fullname,
-   const char *envname,
-   const char *filename
-   )
 
+
+
+
+
+void GetPathFromEnvironment ( char *fullname, const char *envname, const char *filename )
    {
    char *path;
 
    path = getenv( envname );
+
    if ( path != NULL )
       {
       strcpy( fullname, path );
@@ -394,19 +380,17 @@ void GetPathFromEnvironment
 ==============
 */
 
+
+
 void DefaultExtension
    (
    char *path,
    char *extension
    )
-
    {
    char *src;
-
    //
    // if path doesn't have a .EXT, append extension
-   // (extension should include the .)
-   //
    src = path + strlen( path ) - 1;
 
    while( ( *src != '\\' ) && ( src != path ) )
@@ -429,12 +413,9 @@ void DefaultExtension
 ==============
 */
 
-void DefaultPath
-   (
-   char *path,
-   char *basepath
-   )
 
+
+void DefaultPath ( char *path, char *basepath )
    {
    char temp[ 128 ];
 
@@ -442,7 +423,6 @@ void DefaultPath
       {
       return;                   // absolute path location
       }
-
    strcpy( temp, path );
    strcpy( path, basepath );
    strcat( path, temp );
@@ -456,12 +436,10 @@ void DefaultPath
 ==============
 */
 
-void ExtractFileBase
-   (
-   char *path,
-   char *dest
-   )
 
+
+
+void ExtractFileBase ( char *path, char *dest )
    {
    char *src;
    int   length;
@@ -471,26 +449,23 @@ void ExtractFileBase
    //
    // back up until a \ or the start
    //
+
    while( ( src != path ) && ( *( src - 1 ) != '\\' ) )
-      {
       src--;
-      }
 
    //
    // copy up to eight characters
    //
+
    memset( dest, 0, 8 );
    length = 0;
    while( ( *src ) && ( *src != '.' ) )
       {
       if ( ++length == 9 )
-         {
          Error( "Filename base of %s > 8 chars", path );
-         }
       *dest++ = tolower( *src++ );
       }
    }
-
 /*
 ==============
 =
@@ -498,30 +473,18 @@ void ExtractFileBase
 =
 ==============
 */
-
-boolean GetExtension
-   (
-   char *filename,
-   char *base
-   )
-
+boolean GetExtension ( char *filename, char *base )
    {
    char *src;
 
    src = filename + strlen( filename ) - 1;
-
    while( ( src != filename ) && ( *( src - 1 ) != '.' ) )
-      {
       src--;
-      }
 
    if ( src == filename )
-      {
       return( false );
-      }
 
    strcpy( base, src );
-
    return( true );
    }
 
@@ -532,22 +495,13 @@ boolean GetExtension
 =
 ==============
 */
-
-void SetExtension
-   (
-   char *filename,
-   const char *extension
-   )
-
+void SetExtension ( char *filename, const char *extension )
    {
    char *src;
 
    src = filename + strlen( filename ) - 1;
-
    while( ( src != filename ) && ( *( src - 1 ) != '.' ) )
-      {
       src--;
-      }
 
    src--;
    *src = 0;
@@ -562,45 +516,39 @@ void SetExtension
 ==============
 */
 
-const char *GetPath
-   (
-   const char *path,
-   char *dir
-   )
 
-   {
-   boolean done;
-   int     cnt;
 
+
+
+
+
+
+
+const char *GetPath ( const char *path, char *dir ) {
+   boolean done; int     cnt;
    done = false;
+
    cnt  = 0;
 
    if ( *path == '\\' )
-      {
       path++;
-      }
 
    while( !done )
       {
       *dir = *path;
-      cnt++;
-      if ( cnt > MAXDIRNAME )
-         {
-         Error( "ERROR : Directory name can only be %d characters long.\n",
-            MAXDIRNAME );
-         }
 
+      cnt++;
+      if ( cnt > MAXDIRNAME ) {
+         Error( "ERROR : Directory name can only be %d characters long.\n", MAXDIRNAME );
+         }
       path++;
       dir++;
 
-      if ( ( *path == ( char )'\\' ) || ( *path == ( char )0 ) )
-         {
-         done = true;
-         }
+      if ( ( *path == ( char )'\\' ) || ( *path == ( char )0 ) ) {
+         done = true; }
       }
 
    *dir = 0;
-
    return( path );
    }
 
@@ -613,30 +561,33 @@ const char *GetPath
 */
 
 
-boolean ChangeDirectory
-   (
-   char *path
-   )
 
+
+
+
+
+
+
+
+boolean ChangeDirectory ( char *path )
    {
    char        dir[ MAXDIRNAME + 1 ];
    const char *ptr;
    char       *d;              // guess
 
-   ptr = path;
-   d = dir;
+
+   ptr = path; d = dir;
    memset( dir, 0, MAXDIRNAME + 1 );
+
+
 
    if ( path[ 1 ] == ':' )
       {
       dir[ 0 ] = path[ 0 ];
-      ptr = &path[ 1 ];
-      d++;
-      *d = *ptr++;
+      ptr = &path[ 1 ]; d++; *d = *ptr++;
+
       if ( !ChangeDrive( dir ) )
-         {
          return( false );
-         }
       }
 
    if ( *ptr == '\\' )
@@ -649,12 +600,11 @@ boolean ChangeDirectory
    while( *ptr )
       {
       ptr = GetPath( ptr, d );
-      if ( chdir( d ) == -1 )
-         {
+
+      if ( chdir( d ) == -1 ) {
          return( false );
          }
       }
-
    return( true );
    }
 
@@ -666,19 +616,25 @@ boolean ChangeDirectory
 ==============
 */
 
-boolean ChangeDrive
-   (
-   char *drive
-   )
 
-   {
+
+
+
+
+
+
+
+
+
+boolean ChangeDrive ( char *drive ) {
    unsigned drv;
    unsigned total;
    unsigned newdrv;
-
    drv = toupper( *drive ) - 'A' + 1;
 
    _dos_setdrive( drv, &total );
+
+
    _dos_getdrive( &newdrv );
 
    if ( drv == newdrv )
@@ -699,19 +655,25 @@ boolean ChangeDrive
 ==============
 */
 
-static void OpenSoftwareError
-   (
-   void
-   )
 
+
+
+
+
+
+
+
+static void OpenSoftwareError ( void )
    {
    if ( !SoftwareErrorStarted )
       {
+
       SoftwareErrorHandle = SafeOpenWrite( "ERROR.TXT", filetype_text );
       SoftwareErrorStarted = true;
       }
    else
       {
+
       SoftwareErrorHandle = SafeOpenAppend( "ERROR.TXT", filetype_text );
       }
    }
@@ -724,15 +686,14 @@ static void OpenSoftwareError
 ==============
 */
 
+
 static void CloseSoftwareError
    (
    void
    )
-
    {
    SafeClose( SoftwareErrorHandle );
    }
-
 /*
 ==============
 =
@@ -740,13 +701,7 @@ static void CloseSoftwareError
 =
 ==============
 */
-
-void SoftwareError
-   (
-   char *error,
-   ...
-   )
-
+void SoftwareError ( char *error, ... )
    {
    char    buf[ 400 ];
    va_list argptr;
@@ -754,7 +709,6 @@ void SoftwareError
    va_start( argptr, error );
    vsprintf( buf, error, argptr );
    va_end( argptr );
-
    OpenSoftwareError();
    SafeWrite( SoftwareErrorHandle, buf, strlen( buf ) );
    CloseSoftwareError();
