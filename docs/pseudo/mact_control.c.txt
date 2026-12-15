@@ -1,0 +1,1216 @@
+// P:\LIBMACT\control.c
+
+// ---- CONTROL_GetMouseDelta_ @ 1DD90
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_GetMouseDelta(int *a1, int *a2)
+{
+  int result; // eax
+
+  MOUSE_GetDelta(a1, a2);
+  *a1 *= 32;
+  *a2 <<= 6;
+  if ( (int)abs32(*a1) <= (int)abs32(*a2) )
+    *a1 /= 3;
+  else
+    *a2 /= 3;
+  result = (unsigned __int64)(CONTROL_MouseSensitivity * (__int64)*a1) >> 15;
+  *a1 = result;
+  return result;
+}
+
+
+// ---- CONTROL_GetMouseSensitivity_ @ 1DDF0
+// P:\LIBMACT\control.c
+int CONTROL_GetMouseSensitivity()
+{
+  return CONTROL_MouseSensitivity - 4096;
+}
+
+
+// ---- CONTROL_SetMouseSensitivity_ @ 1DDFC
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_SetMouseSensitivity(int a1)
+{
+  int result; // eax
+
+  result = a1 + 4096;
+  CONTROL_MouseSensitivity = result;
+  return result;
+}
+
+
+// ---- CONTROL_GetMouseButtons_ @ 1DE08
+// P:\LIBMACT\control.c
+// attributes: thunk
+int __fastcall CONTROL_GetMouseButtons(int a1, int a2, int a3, int a4)
+{
+  return MOUSE_GetButtons(a1, a2, a3, a4);
+}
+
+
+// ---- CONTROL_StartMouse_ @ 1DE10
+// P:\LIBMACT\control.c
+// attributes: thunk
+bool __fastcall CONTROL_StartMouse(int a1, int a2, int a3, int a4)
+{
+  return MOUSE_Init(a1, a2, a3, a4);
+}
+
+
+// ---- CONTROL_GetJoyAbs_ @ 1DE18
+// P:\LIBMACT\control.c
+__int16 __fastcall CONTROL_GetJoyAbs(__int16 a1, _WORD *a2, _WORD *a3)
+{
+  __int16 result; // ax
+
+  Joy_x = 0;
+  Joy_y = 0;
+  if ( a1 )
+  {
+    Joy_xs = 2;
+    Joy_ys = 3;
+    Joy_yb = 8;
+    Joy_xb = 4;
+  }
+  else
+  {
+    Joy_ys = 1;
+    Joy_xb = 1;
+    Joy_yb = 2;
+    Joy_xs = 0;
+  }
+  JoyStick_Vals();
+  *a2 = Joy_x;
+  result = Joy_y;
+  *a3 = Joy_y;
+  return result;
+}
+
+
+// ---- CONTROL_GetJoyDelta_ @ 1DEA8
+// P:\LIBMACT\control.c
+__int16 __fastcall CONTROL_GetJoyDelta(unsigned __int16 a1, int *a2, _DWORD *a3)
+{
+  int v5; // ebx
+  int v6; // edi
+  _WORD *v7; // edx
+  int v8; // eax
+  int v9; // eax
+  char *v10; // edi
+  int v11; // esi
+  int v13; // [esp+0h] [ebp-14h] BYREF
+  _DWORD v14[4]; // [esp+4h] [ebp-10h] BYREF
+
+  v5 = (int)v14;
+  v6 = a1;
+  CONTROL_GetJoyAbs(a1, &v13, v14);
+  v7 = (_WORD *)((char *)&JoyDefs + 24 * v6);
+  HIWORD(v8) = HIWORD(v13);
+  if ( (unsigned __int16)v13 >= v7[2] )
+  {
+    if ( (unsigned __int16)v13 <= v7[4] )
+    {
+      *a2 = 0;
+    }
+    else
+    {
+      LOWORD(v5) = v7[6];
+      if ( (unsigned __int16)v13 > (unsigned __int16)v5 )
+        v13 = v5;
+      LOWORD(v8) = v7[4];
+      v6 = v13 - v8;
+      v13 = v6;
+      LOWORD(v5) = v7[10];
+      v13 = v5 * v6;
+      *a2 = (unsigned __int16)(v5 * v6);
+    }
+  }
+  else
+  {
+    if ( (unsigned __int16)v13 < *v7 )
+    {
+      LOWORD(v6) = *v7;
+      v13 = v6;
+    }
+    LOWORD(v5) = v7[2];
+    v6 = v5 - v13;
+    v13 = v6;
+    LOWORD(v5) = v7[8];
+    v13 = v5 * v6;
+    v5 = -(unsigned __int16)(v5 * v6);
+    *a2 = v5;
+  }
+  v9 = v14[0];
+  if ( LOWORD(v14[0]) >= v7[3] )
+  {
+    if ( LOWORD(v14[0]) <= v7[5] )
+    {
+      *a3 = 0;
+    }
+    else
+    {
+      LOWORD(v5) = v7[7];
+      if ( LOWORD(v14[0]) > (unsigned __int16)v5 )
+        v14[0] = v5;
+      LOWORD(v9) = v7[5];
+      v11 = v14[0] - v9;
+      v14[0] = v11;
+      LOWORD(v6) = v7[11];
+      v14[0] = v6 * v11;
+      v9 = (unsigned __int16)(v6 * v11);
+      *a3 = v9;
+    }
+  }
+  else
+  {
+    LOWORD(v5) = v7[1];
+    if ( LOWORD(v14[0]) < (unsigned __int16)v5 )
+      v14[0] = v5;
+    LOWORD(a2) = v7[3];
+    v10 = (char *)a2 - v14[0];
+    v14[0] = v10;
+    LOWORD(v5) = v7[9];
+    v14[0] = v5 * (_DWORD)v10;
+    *a3 = -(unsigned __int16)(v5 * (_WORD)v10);
+    LOWORD(v9) = v5 * (_WORD)v10;
+  }
+  return v9;
+}
+
+
+// ---- CONTROL_JoyButtons_ @ 1DFE0
+// P:\LIBMACT\control.c
+char __fastcall CONTROL_JoyButtons(__int16 a1)
+{
+  unsigned __int8 v2; // al
+  char v3; // al
+  char v4; // bl
+
+  v2 = __inbyte(0x201u);
+  if ( a1 )
+    v3 = v2 >> 6;
+  else
+    v3 = v2 >> 4;
+  if ( !CONTROL_GamePadPresent || a1 )
+    v4 = 3;
+  else
+    v4 = 15;
+  return v4 ^ v4 & v3;
+}
+
+
+// ---- CONTROL_SetJoyScale_ @ 1E014
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_SetJoyScale(unsigned __int16 a1)
+{
+  int v1; // ebx
+  unsigned __int16 *v2; // esi
+  int v3; // ecx
+  int v4; // ecx
+  int v5; // ecx
+  int v6; // ecx
+
+  if ( CONTROL_GamePadPresent )
+    v1 = 2560;
+  else
+    v1 = 0x2000;
+  v2 = (unsigned __int16 *)((char *)&JoyDefs + 24 * a1);
+  v3 = v2[2] - *v2;
+  if ( !v3 )
+    v3 = 1;
+  v2[8] = v1 / v3;
+  v4 = v2[6] - v2[4];
+  if ( !v4 )
+    v4 = 1;
+  v2[10] = v1 / v4;
+  v5 = v2[3] - v2[1];
+  if ( !v5 )
+    v5 = 1;
+  v2[9] = v1 / v5;
+  v6 = v2[7] - v2[5];
+  if ( !v6 )
+    v6 = 1;
+  v2[11] = v1 / v6;
+  return v1 / v6;
+}
+
+
+// ---- CONTROL_SetupJoy_ @ 1E0D4
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_SetupJoy(
+        unsigned __int16 a1,
+        unsigned __int16 a2,
+        unsigned __int16 a3,
+        unsigned __int16 a4,
+        unsigned __int16 a5,
+        __int16 a6,
+        __int16 a7)
+{
+  unsigned __int16 *v9; // ebx
+  __int16 v10; // ax
+  int v11; // eax
+
+  v9 = (unsigned __int16 *)((char *)&JoyDefs + 24 * a1);
+  *v9 = a2;
+  v9[6] = a3;
+  v10 = (a3 - a2) / 3;
+  v9[2] = a6 - v10;
+  v9[4] = v10 + a6;
+  v9[7] = a5;
+  v11 = (a5 - a4) / 3;
+  v9[3] = a7 - v11;
+  v9[1] = a4;
+  v9[5] = v11 + a7;
+  return CONTROL_SetJoyScale(a1);
+}
+
+
+// ---- CONTROL_CenterJoystick_ @ 1E1BC
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_CenterJoystick(
+        void (*a1)(void),
+        void (__fastcall *a2)(int *),
+        void (__fastcall *a3)(int *),
+        int a4)
+{
+  int v5; // [esp+0h] [ebp-34h] BYREF
+  int v6; // [esp+4h] [ebp-30h]
+  char v7; // [esp+8h] [ebp-2Ch]
+  void (__fastcall *v8)(int *); // [esp+Ch] [ebp-28h]
+  void (*v9)(void); // [esp+10h] [ebp-24h]
+  void (__fastcall *v10)(int *); // [esp+14h] [ebp-20h]
+  int v11; // [esp+18h] [ebp-1Ch] BYREF
+  int v12; // [esp+1Ch] [ebp-18h] BYREF
+  int v13; // [esp+20h] [ebp-14h] BYREF
+  int v14; // [esp+24h] [ebp-10h] BYREF
+  int v15; // [esp+28h] [ebp-Ch] BYREF
+  _DWORD v16[2]; // [esp+2Ch] [ebp-8h] BYREF
+
+  v16[1] = a4;
+  v9 = a1;
+  v10 = a2;
+  v8 = a3;
+  a1();
+  memset(&v5, 0, 12);
+  while ( !v5 )
+  {
+    if ( v6 )
+      break;
+    CONTROL_GetUserInput(&v5);
+  }
+  CONTROL_GetJoyAbs((unsigned __int8)CONTROL_JoystickPort, &v13, &v12);
+  switch ( v7 )
+  {
+    case 0:
+    case 2:
+    case 4:
+    case 6:
+      CONTROL_UserInputCleared = 1;
+      break;
+    default:
+      break;
+  }
+  if ( v5 )
+    dword_E4328 = 1;
+  if ( v6 )
+    dword_E432C = 1;
+  v10(&v5);
+  memset(&v5, 0, 12);
+  while ( !v5 )
+  {
+    if ( v6 )
+      break;
+    CONTROL_GetUserInput(&v5);
+  }
+  CONTROL_GetJoyAbs((unsigned __int8)CONTROL_JoystickPort, &v11, v16);
+  switch ( v7 )
+  {
+    case 0:
+    case 2:
+    case 4:
+    case 6:
+      CONTROL_UserInputCleared = 1;
+      break;
+    default:
+      break;
+  }
+  if ( v5 )
+    dword_E4328 = 1;
+  if ( v6 )
+    dword_E432C = 1;
+  v8(&v5);
+  memset(&v5, 0, 12);
+  while ( !v5 )
+  {
+    if ( v6 )
+      break;
+    CONTROL_GetUserInput(&v5);
+  }
+  CONTROL_GetJoyAbs((unsigned __int8)CONTROL_JoystickPort, &v15, &v14);
+  switch ( v7 )
+  {
+    case 0:
+    case 2:
+    case 4:
+    case 6:
+      CONTROL_UserInputCleared = 1;
+      break;
+    default:
+      break;
+  }
+  if ( v5 )
+    dword_E4328 = 1;
+  if ( v6 )
+    dword_E432C = 1;
+  if ( (int)abs32((unsigned __int16)v11 - (unsigned __int16)v15) < (int)(unsigned __int16)v13 >> 2 )
+  {
+    v11 = 0;
+    v15 = 2 * v13;
+  }
+  if ( (int)abs32(LOWORD(v16[0]) - (unsigned __int16)v14) < (int)(unsigned __int16)v12 >> 2 )
+  {
+    v16[0] = 0;
+    v14 = 2 * v12;
+  }
+  return CONTROL_SetupJoy((unsigned __int8)CONTROL_JoystickPort, v11, v15, v16[0], v14, v13, v12);
+}
+
+
+// ---- CONTROL_StartJoy_ @ 1E410
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_StartJoy(__int16 a1, int a2, int a3, int a4)
+{
+  int v6; // [esp+0h] [ebp-18h] BYREF
+  _DWORD v7[5]; // [esp+4h] [ebp-14h] BYREF
+
+  v7[3] = a4;
+  CONTROL_GetJoyAbs(a1, &v6, v7);
+  if ( !(_WORD)v6 || (unsigned __int16)v6 > 0x137Eu )
+    return 0;
+  if ( !LOWORD(v7[0]) || LOWORD(v7[0]) > 0x137Eu )
+    return 0;
+  CONTROL_SetupJoy(a1, 0, 2 * v6, 0, 2 * LOWORD(v7[0]), v6, v7[0]);
+  return 1;
+}
+
+
+// ---- CONTROL_ShutJoy_ @ 1E490
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_ShutJoy(int result)
+{
+  result = (unsigned __int16)result;
+  CONTROL_JoysPresent[(unsigned __int16)result] = 0;
+  return result;
+}
+
+
+// ---- CONTROL_ExternalStartup_ @ 1E4A4
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_ExternalStartup(int a1, int a2, int a3, int a4)
+{
+  int v4; // eax
+  _WORD *v5; // eax
+  int v6; // edx
+
+  if ( !CONTROL_ExternalEnabled )
+  {
+    v4 = CheckParm((int)aControl, a2, a3, a4);
+    if ( v4 )
+    {
+      HIWORD(v6) = 0;
+      v5 = (_WORD *)atol(*(_DWORD *)(4 * (v4 + 1) + _argv), 0);
+      LOWORD(v6) = *v5;
+      CONTROL_External = (int)v5;
+      if ( (unsigned __int16)v6 == 57005 )
+      {
+        printf("CONTROL_Startup: External controller found on vector %x\n", *(int *)v5 >> 16);
+        CONTROL_ExternalEnabled = 1;
+      }
+      else
+      {
+        printf("CONTROL_Startup: External API is incompatible with this version. id=%ld\n", v6);
+      }
+    }
+    else
+    {
+      printf("CONTROL_Startup: %s parameter is not present on the command line\n", aControl);
+    }
+  }
+}
+
+
+// ---- CONTROL_ExternalSetup_ @ 1E534
+// P:\LIBMACT\control.c
+int CONTROL_ExternalSetup()
+{
+  int v0; // ecx
+  int v1; // esi
+  int v2; // eax
+  int result; // eax
+
+  v0 = 0;
+  v1 = 0;
+  do
+  {
+    v2 = *(_DWORD *)(v1 + CONTROL_External + 36);
+    if ( v2 != -1 )
+      CONTROL_MapButton(v2, v0, 0);
+    result = *(_DWORD *)(v1 + CONTROL_External + 40);
+    if ( result != -1 )
+      result = CONTROL_MapButton(result, v0, 1);
+    ++v0;
+    v1 += 8;
+  }
+  while ( v0 < 8 );
+  return result;
+}
+
+
+// ---- CONTROL_PollExternalButtons_ @ 1E57C
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_PollExternalButtons(int a1, int a2, int a3, int a4)
+{
+  int *v5; // eax
+  int v6; // [esp-1Ch] [ebp-40h] BYREF
+  _BYTE v7[36]; // [esp+0h] [ebp-24h] BYREF
+
+  if ( !CONTROL_ExternalEnabled )
+    return 0;
+  v5 = (int *)CONTROL_External;
+  *(_DWORD *)(CONTROL_External + 4) = 1;
+  ((void (__fastcall *)(int, _BYTE *, int *, int))int386)(*v5 >> 16, v7, &v6, a4);
+  return *(_DWORD *)(CONTROL_External + 32);
+}
+
+
+// ---- CONTROL_PollExternalMovement_ @ 1E5B8
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_PollExternalMovement(int result, int a2, int a3, int a4)
+{
+  void *v4; // edi
+  int *v5; // eax
+  int v6; // [esp-1Ch] [ebp-4Ch] BYREF
+  _BYTE v7[40]; // [esp+0h] [ebp-30h] BYREF
+  int v8; // [esp+28h] [ebp-8h]
+
+  v8 = a4;
+  v4 = (void *)result;
+  if ( CONTROL_ExternalEnabled )
+  {
+    v5 = (int *)CONTROL_External;
+    *(_DWORD *)(CONTROL_External + 4) = 2;
+    ((void (__fastcall *)(int, _BYTE *, int *, int))int386)(*v5 >> 16, v7, &v6, a4);
+    qmemcpy(v4, (const void *)(CONTROL_External + 8), 0x18u);
+    return 24;
+  }
+  return result;
+}
+
+
+// ---- CONTROL_CheckRange_ @ 1E610
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_CheckRange(unsigned int a1)
+{
+  if ( a1 >= 0x40 )
+    Error((int)&aParcontrolChec[3], a1);
+}
+
+
+// ---- CONTROL_SetFlag_ @ 1E62C
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_SetFlag(unsigned int a1, int a2)
+{
+  char v3; // ah
+
+  CONTROL_CheckRange(a1);
+  v3 = CONTROL_Flags[a1];
+  if ( (v3 & 4) != 0 )
+  {
+    if ( a2 )
+    {
+      if ( (v3 & 8) == 0 )
+      {
+        CONTROL_Flags[a1] = ((CONTROL_Flags[a1] & 1) == 0) | CONTROL_Flags[a1] & 0xFE;
+        CONTROL_Flags[a1] |= 8u;
+      }
+    }
+    else
+    {
+      CONTROL_Flags[a1] = v3 & 0xF7;
+    }
+  }
+  else
+  {
+    CONTROL_Flags[a1] = a2 & 1 | v3 & 0xFE;
+  }
+}
+
+
+// ---- CONTROL_KeyboardFunctionPressed_ @ 1E698
+// P:\LIBMACT\control.c
+bool __fastcall CONTROL_KeyboardFunctionPressed(unsigned int a1)
+{
+  int v2; // ebx
+
+  CONTROL_CheckRange(a1);
+  v2 = 0;
+  if ( (CONTROL_Flags[a1] & 2) != 0 )
+    return KB_KeyDown[(unsigned __int8)byte_E4299[2 * a1]] != 0
+        || KB_KeyDown[(unsigned __int8)CONTROL_KeyMapping[2 * a1]] != 0;
+  return v2;
+}
+
+
+// ---- CONTROL_ClearKeyboardFunction_ @ 1E6F0
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_ClearKeyboardFunction(unsigned int a1)
+{
+  CONTROL_CheckRange(a1);
+  if ( (CONTROL_Flags[a1] & 2) != 0 )
+  {
+    KB_KeyDown[(unsigned __int8)CONTROL_KeyMapping[2 * a1]] = 0;
+    KB_KeyDown[(unsigned __int8)byte_E4299[2 * a1]] = 0;
+  }
+}
+
+
+// ---- CONTROL_DefineFlag_ @ 1E728
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_DefineFlag(unsigned int a1, char a2)
+{
+  CONTROL_CheckRange(a1);
+  CONTROL_Flags[a1] = (4 * (a2 & 1)) & 0xE6 | CONTROL_Flags[a1] & 0xE2 | 2;
+}
+
+
+// ---- CONTROL_FlagActive_ @ 1E758
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_FlagActive(unsigned int a1)
+{
+  CONTROL_CheckRange(a1);
+  return (unsigned __int8)(CONTROL_Flags[a1] << 6) >> 7;
+}
+
+
+// ---- CONTROL_MapKey_ @ 1E774
+// P:\LIBMACT\control.c
+void __fastcall CONTROL_MapKey(unsigned int a1, char a2, char a3)
+{
+  CONTROL_CheckRange(a1);
+  CONTROL_KeyMapping[2 * a1] = a2;
+  byte_E4299[2 * a1] = a3;
+}
+
+
+// ---- CONTROL_MapButton_ @ 1E78C
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_MapButton(unsigned int a1, unsigned int a2, int a3)
+{
+  int result; // eax
+  int v5; // edx
+
+  CONTROL_CheckRange(a1);
+  if ( a2 >= 8 )
+    Error((int)&aAcontrolMapbut[1], a2);
+  v5 = 2 * a2;
+  if ( a3 )
+    dword_E41EC[v5] = a1;
+  else
+    CONTROL_DeviceButtonMapping[v5] = a1;
+  return result;
+}
+
+
+// ---- CONTROL_ClearFlags_ @ 1E7C4
+// P:\LIBMACT\control.c
+int CONTROL_ClearFlags()
+{
+  int result; // eax
+  char v1; // dl
+
+  for ( result = 0; result < 64; byte_E4227[result] = v1 & 0xFD )
+    v1 = CONTROL_Flags[result++];
+  return result;
+}
+
+
+// ---- CONTROL_ClearAssignments_ @ 1E7E0
+// P:\LIBMACT\control.c
+int CONTROL_ClearAssignments()
+{
+  memset(CONTROL_DeviceButtonMapping, 127, 64);
+  return memset(CONTROL_KeyMapping, 127, 128);
+}
+
+
+// ---- CONTROL_GetDeviceButtons_ @ 1E810
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_GetDeviceButtons(int a1, int a2, int a3, __int16 a4)
+{
+  int Time; // eax
+  int v5; // esi
+  int *v6; // eax
+  int v7; // edx
+  int result; // eax
+  int v9; // edi
+  int v10; // ebx
+  int v11; // ebp
+  char v12; // bh
+  int v13; // [esp+0h] [ebp-50h] BYREF
+  _BYTE v14[52]; // [esp+1Ch] [ebp-34h] BYREF
+
+  Time = GetTime();
+  v5 = Time;
+  HIBYTE(a4) = 0;
+  if ( CONTROL_MouseEnabled )
+    HIBYTE(a4) = MOUSE_GetButtons(Time, CONTROL_MouseEnabled, a3, a4);
+  if ( CONTROL_JoystickEnabled )
+    HIBYTE(a4) = CONTROL_JoyButtons((unsigned __int8)CONTROL_JoystickPort);
+  if ( CONTROL_ExternalEnabled )
+  {
+    v6 = (int *)CONTROL_External;
+    *(_DWORD *)(CONTROL_External + 4) = 1;
+    int386(*v6 >> 16, v14, &v13, a4);
+    HIBYTE(a4) = *(_DWORD *)(CONTROL_External + 32);
+  }
+  v7 = 0;
+  result = 0;
+  v9 = v5 + CONTROL_DoubleClickSpeed;
+  do
+  {
+    CONTROL_DeviceButtonState[result] = ((int)HIBYTE(a4) >> v7) & 1;
+    v10 = 0;
+    v11 = CONTROL_DeviceButtonState[result];
+    CONTROL_ButtonClickedState[result] = 0;
+    if ( v11 )
+    {
+      if ( CONTROL_ButtonClicked[result] )
+      {
+        LOBYTE(v10) = CONTROL_ButtonClickedCount[v7];
+        if ( v10 == 2 )
+          CONTROL_ButtonClickedState[result] = 1;
+      }
+      else
+      {
+        v12 = CONTROL_ButtonClickedCount[v7];
+        CONTROL_ButtonClicked[result] = 1;
+        if ( v12 && v5 < CONTROL_ButtonClickedTime[result] )
+        {
+          CONTROL_ButtonClickedState[result] = 1;
+          CONTROL_ButtonClickedTime[result] = 0;
+          CONTROL_ButtonClickedCount[v7] = 2;
+        }
+        else
+        {
+          CONTROL_ButtonClickedTime[result] = v9;
+          CONTROL_ButtonClickedCount[v7] = 1;
+        }
+      }
+    }
+    else
+    {
+      LOBYTE(v10) = CONTROL_ButtonClickedCount[v7];
+      if ( v10 == 2 )
+        CONTROL_ButtonClickedCount[v7] = 0;
+      CONTROL_ButtonClicked[result] = 0;
+    }
+    ++v7;
+    ++result;
+  }
+  while ( v7 < 8 );
+  return result * 4;
+}
+
+
+// ---- CONTROL_ButtonFunctionPressed_ @ 1E94C
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_ButtonFunctionPressed(unsigned int a1)
+{
+  int v2; // edx
+  int v3; // ebx
+  int i; // eax
+
+  CONTROL_CheckRange(a1);
+  v2 = 0;
+  if ( (CONTROL_Flags[a1] & 2) != 0 )
+  {
+    v3 = 0;
+    for ( i = 0; i != 8; ++i )
+    {
+      if ( a1 == dword_E41EC[v3] )
+        v2 |= CONTROL_ButtonClickedState[i];
+      if ( a1 == CONTROL_DeviceButtonMapping[v3] )
+        v2 |= CONTROL_DeviceButtonState[i];
+      v3 += 2;
+    }
+  }
+  if ( v2 )
+    LOBYTE(v2) = v2 | 1;
+  return v2;
+}
+
+
+// ---- CONTROL_GetMovementInput_ @ 1E99C
+// P:\LIBMACT\control.c
+__int16 __fastcall CONTROL_GetMovementInput(int *a1)
+{
+  __int16 result; // ax
+  int *v3; // eax
+  int v4; // [esp+0h] [ebp-50h] BYREF
+  _BYTE v5[52]; // [esp+1Ch] [ebp-34h] BYREF
+
+  result = memset(a1, 0, 24);
+  if ( CONTROL_MouseEnabled )
+    result = CONTROL_GetMouseDelta(a1 + 3, a1 + 2);
+  if ( CONTROL_JoystickEnabled )
+    result = CONTROL_GetJoyDelta((unsigned __int8)CONTROL_JoystickPort, a1 + 3, a1 + 2);
+  if ( CONTROL_ExternalEnabled )
+  {
+    v3 = (int *)CONTROL_External;
+    *(_DWORD *)(CONTROL_External + 4) = 2;
+    int386(*v3 >> 16, &v4, v5, 24);
+    result = 24;
+    qmemcpy(a1, (const void *)(CONTROL_External + 8), 0x18u);
+  }
+  if ( *a1 > 0x7FFF )
+    *a1 = 0x7FFF;
+  if ( *a1 < -32767 )
+    *a1 = -32767;
+  if ( a1[1] > 0x7FFF )
+    a1[1] = 0x7FFF;
+  if ( a1[1] < -32767 )
+    a1[1] = -32767;
+  if ( a1[2] > 0x7FFF )
+    a1[2] = 0x7FFF;
+  if ( a1[2] < -32767 )
+    a1[2] = -32767;
+  if ( a1[3] > 0x7FFF )
+    a1[3] = 0x7FFF;
+  if ( a1[3] < -32767 )
+    a1[3] = -32767;
+  if ( a1[4] > 0x7FFF )
+    a1[4] = 0x7FFF;
+  if ( a1[4] < -32767 )
+    a1[4] = -32767;
+  if ( a1[5] > 0x7FFF )
+    a1[5] = 0x7FFF;
+  if ( a1[5] < -32767 )
+    a1[5] = -32767;
+  return result;
+}
+
+
+// ---- CONTROL_GetMovementInput_ @ 1E99C
+// P:\LIBMACT\control.c
+__int16 __fastcall CONTROL_GetMovementInput(int *a1)
+{
+  __int16 result; // ax
+  int *v3; // eax
+  int v4; // [esp+0h] [ebp-50h] BYREF
+  _BYTE v5[52]; // [esp+1Ch] [ebp-34h] BYREF
+
+  result = memset(a1, 0, 24);
+  if ( CONTROL_MouseEnabled )
+    result = CONTROL_GetMouseDelta(a1 + 3, a1 + 2);
+  if ( CONTROL_JoystickEnabled )
+    result = CONTROL_GetJoyDelta((unsigned __int8)CONTROL_JoystickPort, a1 + 3, a1 + 2);
+  if ( CONTROL_ExternalEnabled )
+  {
+    v3 = (int *)CONTROL_External;
+    *(_DWORD *)(CONTROL_External + 4) = 2;
+    int386(*v3 >> 16, &v4, v5, 24);
+    result = 24;
+    qmemcpy(a1, (const void *)(CONTROL_External + 8), 0x18u);
+  }
+  if ( *a1 > 0x7FFF )
+    *a1 = 0x7FFF;
+  if ( *a1 < -32767 )
+    *a1 = -32767;
+  if ( a1[1] > 0x7FFF )
+    a1[1] = 0x7FFF;
+  if ( a1[1] < -32767 )
+    a1[1] = -32767;
+  if ( a1[2] > 0x7FFF )
+    a1[2] = 0x7FFF;
+  if ( a1[2] < -32767 )
+    a1[2] = -32767;
+  if ( a1[3] > 0x7FFF )
+    a1[3] = 0x7FFF;
+  if ( a1[3] < -32767 )
+    a1[3] = -32767;
+  if ( a1[4] > 0x7FFF )
+    a1[4] = 0x7FFF;
+  if ( a1[4] < -32767 )
+    a1[4] = -32767;
+  if ( a1[5] > 0x7FFF )
+    a1[5] = 0x7FFF;
+  if ( a1[5] < -32767 )
+    a1[5] = -32767;
+  return result;
+}
+
+
+// ---- CONTROL_GetUserInput_ @ 1EAF4
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_GetUserInput(int a1)
+{
+  int v2; // edx
+  int result; // eax
+  int v4; // [esp+0h] [ebp-2Ch] BYREF
+  int v5; // [esp+8h] [ebp-24h]
+  int v6; // [esp+Ch] [ebp-20h]
+
+  CONTROL_GetButtonInput();
+  CONTROL_GetMovementInput(&v4);
+  if ( (int)abs32(v6) <= (int)abs32(v5) )
+    v6 /= 3;
+  else
+    v5 /= 3;
+  v2 = CONTROL_UserInputCleared;
+  *(_BYTE *)(a1 + 8) = 8;
+  if ( !v2 )
+  {
+    if ( v5 <= -4096 )
+    {
+      *(_BYTE *)(a1 + 8) = 0;
+      goto LABEL_21;
+    }
+    if ( v5 >= 4096 )
+    {
+      *(_BYTE *)(a1 + 8) = 4;
+      goto LABEL_21;
+    }
+    if ( v6 <= -4096 )
+    {
+      *(_BYTE *)(a1 + 8) = 6;
+      goto LABEL_21;
+    }
+    if ( v6 < 4096 )
+      goto LABEL_21;
+    goto LABEL_20;
+  }
+  if ( v5 > -2048 )
+  {
+    if ( v5 >= 2048 )
+    {
+      *(_BYTE *)(a1 + 8) = 4;
+      goto LABEL_21;
+    }
+    if ( v6 <= -2048 )
+    {
+      *(_BYTE *)(a1 + 8) = 6;
+      goto LABEL_21;
+    }
+    if ( v6 < 2048 )
+      goto LABEL_21;
+LABEL_20:
+    *(_BYTE *)(a1 + 8) = 2;
+    goto LABEL_21;
+  }
+  *(_BYTE *)(a1 + 8) = 0;
+LABEL_21:
+  *(_DWORD *)a1 = CONTROL_DeviceButtonState[0];
+  result = dword_E4164;
+  *(_DWORD *)(a1 + 4) = dword_E4164;
+  if ( byte_E411A || byte_E4108 )
+  {
+    *(_BYTE *)(a1 + 8) = 0;
+  }
+  else if ( byte_E411B || byte_E4110 )
+  {
+    *(_BYTE *)(a1 + 8) = 4;
+  }
+  else if ( byte_E411C || byte_E410B )
+  {
+    *(_BYTE *)(a1 + 8) = 6;
+  }
+  else if ( byte_E411D || byte_E410D )
+  {
+    *(_BYTE *)(a1 + 8) = 2;
+  }
+  if ( byte_E40F9 || byte_E40DC )
+    *(_DWORD *)a1 = 1;
+  if ( byte_E40C1 )
+    *(_DWORD *)(a1 + 4) = 1;
+  if ( CONTROL_UserInputCleared )
+  {
+    if ( *(_BYTE *)(a1 + 8) == 8 )
+      CONTROL_UserInputCleared = 0;
+    else
+      *(_BYTE *)(a1 + 8) = 8;
+  }
+  if ( dword_E4328 )
+  {
+    if ( *(_DWORD *)a1 )
+      *(_DWORD *)a1 = 0;
+    else
+      dword_E4328 = 0;
+  }
+  if ( dword_E432C )
+  {
+    if ( *(_DWORD *)(a1 + 4) )
+      *(_DWORD *)(a1 + 4) = 0;
+    else
+      dword_E432C = 0;
+  }
+  return result;
+}
+
+
+// ---- CONTROL_ClearUserInput_ @ 1ECEC
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_ClearUserInput(int result)
+{
+  switch ( *(_BYTE *)(result + 8) )
+  {
+    case 0:
+    case 2:
+    case 4:
+    case 6:
+      CONTROL_UserInputCleared = 1;
+      break;
+    default:
+      break;
+  }
+  if ( *(_DWORD *)result )
+    dword_E4328 = 1;
+  if ( *(_DWORD *)(result + 4) )
+    dword_E432C = 1;
+  return result;
+}
+
+
+// ---- CONTROL_ClearButton_ @ 1ED30
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_ClearButton(signed int a1)
+{
+  int result; // eax
+
+  CONTROL_CheckRange(a1);
+  if ( a1 <= 31 )
+  {
+    result = 1 << a1;
+    CONTROL_ButtonState1 &= ~(1 << a1);
+  }
+  else
+  {
+    result = 1 << (a1 - 32);
+    CONTROL_ButtonState2 &= ~result;
+  }
+  CONTROL_Flags[a1] |= 0x10u;
+  return result;
+}
+
+
+// ---- CONTROL_GetButtonInput_ @ 1ED88
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_GetButtonInput(int a1, int a2, int a3, __int16 a4)
+{
+  int v4; // eax
+  signed int v5; // ebx
+  bool v6; // edx
+  int v7; // eax
+  char v8; // ah
+  char v10; // [esp+0h] [ebp-1Ch]
+
+  ServiceEvents();
+  CONTROL_GetDeviceButtons(v4, a2, a3, a4);
+  v5 = 0;
+  CONTROL_ButtonHeldState1 = CONTROL_ButtonState1;
+  CONTROL_ButtonState1 = 0;
+  v10 = -32;
+  CONTROL_ButtonHeldState2 = CONTROL_ButtonState2;
+  CONTROL_ButtonState2 = 0;
+  do
+  {
+    v6 = CONTROL_KeyboardFunctionPressed(v5);
+    v7 = CONTROL_ButtonFunctionPressed(v5);
+    CONTROL_SetFlag(v5, v7 | v6);
+    v8 = CONTROL_Flags[v5];
+    if ( (v8 & 0x10) != 0 )
+    {
+      if ( (v8 & 1) == 0 )
+        CONTROL_Flags[v5] = v8 & 0xEF;
+    }
+    else if ( v5 <= 31 )
+    {
+      CONTROL_ButtonState1 |= (v8 & 1) << v5;
+    }
+    else
+    {
+      CONTROL_ButtonState2 |= (v8 & 1) << v10;
+    }
+    ++v5;
+    ++v10;
+  }
+  while ( v5 < 64 );
+  CONTROL_ButtonHeldState1 &= CONTROL_ButtonState1;
+  CONTROL_ButtonHeldState2 &= CONTROL_ButtonState2;
+  return CONTROL_ButtonState1;
+}
+
+
+// ---- CONTROL_WaitRelease_ @ 1EE7C
+// P:\LIBMACT\control.c
+int CONTROL_WaitRelease()
+{
+  int result; // eax
+  _DWORD v1[2]; // [esp+0h] [ebp-Ch] BYREF
+  char v2; // [esp+8h] [ebp-4h]
+
+  do
+  {
+    do
+      result = CONTROL_GetUserInput((int)v1);
+    while ( v2 != 8 );
+  }
+  while ( v1[0] || v1[1] );
+  return result;
+}
+
+
+// ---- CONTROL_Ack_ @ 1EEA0
+// P:\LIBMACT\control.c
+bool CONTROL_Ack()
+{
+  bool v0; // eax
+  bool v1; // edx
+  bool result; // eax
+  int v3; // [esp+0h] [ebp-2Ch] BYREF
+  int v4; // [esp+4h] [ebp-28h]
+  int v5; // [esp+Ch] [ebp-20h] BYREF
+  int v6; // [esp+10h] [ebp-1Ch]
+
+  CONTROL_GetUserInput((int)&v5);
+  do
+  {
+    CONTROL_GetUserInput((int)&v3);
+    if ( !v3 )
+      v5 = 0;
+    if ( !v4 )
+      v6 = 0;
+    v0 = !v5 && v3;
+    v1 = v0;
+    result = !v6 && v4;
+  }
+  while ( !v1 && !result );
+  return result;
+}
+
+
+// ---- CONTROL_Startup_ @ 1EF24
+// P:\LIBMACT\control.c
+int __fastcall CONTROL_Startup(char a1, int (*a2)(void), int a3)
+{
+  int result; // eax
+  int v4; // edx
+  int v5; // ecx
+  int v6; // esi
+  int v7; // edx
+  int i; // ebx
+  int started; // eax
+  char v10; // dl
+
+  result = (int)a2;
+  if ( CONTROL_Started != 1 )
+  {
+    GetTime = a2;
+    ticrate = a3;
+    CONTROL_DoubleClickSpeed = 57 * a3 / 100;
+    if ( CONTROL_DoubleClickSpeed < 1 )
+      CONTROL_DoubleClickSpeed = 1;
+    v4 = 0;
+    v5 = 0;
+    v6 = 0;
+    CONTROL_GamePadPresent = 0;
+    switch ( a1 )
+    {
+      case 1:
+        v4 = 1;
+        break;
+      case 2:
+        v5 = 1;
+        break;
+      case 3:
+        v6 = 1;
+        break;
+      case 4:
+        CONTROL_GamePadPresent = 1;
+        v5 = 1;
+        break;
+      default:
+        break;
+    }
+    CONTROL_MousePresent = 0;
+    if ( v4 )
+      CONTROL_MousePresent = MOUSE_Init(0, v4, a3, v5);
+    v7 = CONTROL_MousePresent;
+    if ( CONTROL_MousePresent )
+    {
+      printf("CONTROL_Startup: Mouse Present\n");
+      CONTROL_MouseEnabled = 1;
+    }
+    else
+    {
+      CONTROL_MouseEnabled = 0;
+    }
+    for ( i = 0; (unsigned __int16)i < 2u; ++i )
+    {
+      v7 = 4 * (unsigned __int16)i;
+      *(int *)((char *)CONTROL_JoysPresent + v7) = 0;
+      if ( v5 )
+      {
+        started = CONTROL_StartJoy(i, v7, i, v5);
+        CONTROL_JoysPresent[(unsigned __int16)i] = started;
+        if ( started )
+        {
+          CONTROL_JoystickEnabled = 1;
+          if ( (_WORD)i || !CONTROL_GamePadPresent )
+          {
+            if ( !CONTROL_GamePadPresent )
+              printf("CONTROL_Startup: Joystick %d Present\n", (unsigned __int16)i);
+          }
+          else
+          {
+            printf("CONTROL_Startup: GamePad Present\n");
+          }
+        }
+      }
+    }
+    if ( v6 )
+      CONTROL_ExternalStartup((unsigned __int16)i, v7, i, v5);
+    CONTROL_ButtonState1 = 0;
+    CONTROL_ButtonState2 = 0;
+    CONTROL_ButtonHeldState1 = 0;
+    CONTROL_ButtonHeldState2 = 0;
+    memset(&CONTROL_UserInputCleared, 0, 12);
+    for ( result = 0; result < 64; byte_E4227[result] = v10 & 0xFD )
+      v10 = CONTROL_Flags[result++];
+    if ( CONTROL_ExternalEnabled )
+      result = CONTROL_ExternalSetup();
+    CONTROL_Started = 1;
+  }
+  return result;
+}
+
+
+// ---- CONTROL_Shutdown_ @ 1F0D8
+// P:\LIBMACT\control.c
+void __spoils<> CONTROL_Shutdown()
+{
+  unsigned __int16 i; // ax
+  int v1; // edx
+
+  if ( CONTROL_Started )
+  {
+    for ( i = 0; ; ++i )
+    {
+      v1 = i;
+      if ( i >= 2u )
+        break;
+      CONTROL_JoysPresent[v1] = 0;
+    }
+    CONTROL_Started = 0;
+  }
+}
+

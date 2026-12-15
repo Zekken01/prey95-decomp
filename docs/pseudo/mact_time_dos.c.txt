@@ -1,0 +1,89 @@
+// P:\LIBMACT\time_dos.c
+
+// ---- IncrementCounter_ @ 20CE0
+// P:\LIBMACT\time_dos.c
+_DWORD *__fastcall IncrementCounter(int a1)
+{
+  _DWORD *result; // eax
+
+  result = *(_DWORD **)(a1 + 12);
+  ++*result;
+  return result;
+}
+
+
+// ---- TIME_AddTimer_ @ 20CE8
+// P:\LIBMACT\time_dos.c
+int __fastcall TIME_AddTimer(int a1, int a2)
+{
+  int i; // eax
+  int v5; // esi
+  int v6; // edx
+  int v7; // eax
+
+  if ( !TimeStarted )
+  {
+    for ( i = 0; i != 20; dword_E48EC[i] = 0 )
+      i += 2;
+    TimeStarted = 1;
+  }
+  v5 = -1;
+  v6 = 0;
+  v7 = 0;
+  if ( dword_E48F4[0] )
+  {
+    while ( 1 )
+    {
+      v7 += 2;
+      ++v6;
+      if ( v7 >= 20 )
+        break;
+      if ( !dword_E48F4[v7] )
+        goto LABEL_6;
+    }
+  }
+  else
+  {
+LABEL_6:
+    v5 = v6;
+  }
+  if ( v5 != -1 )
+  {
+    dword_E48F4[2 * v5] = 1;
+    Timer_0[2 * v5] = TS_ScheduleTask(IncrementCounter, a1, 1, a2);
+    TS_Dispatch();
+  }
+  return v5;
+}
+
+
+// ---- TIME_RemoveTimer_ @ 20D74
+// P:\LIBMACT\time_dos.c
+unsigned int __fastcall TIME_RemoveTimer(unsigned int result)
+{
+  int v1; // edx
+  int v2; // edx
+
+  if ( result <= 9 )
+  {
+    v1 = 2 * result;
+    if ( dword_E48F4[2 * result] )
+    {
+      TS_Terminate(Timer_0[2 * result]);
+      result = 0;
+      dword_E48F4[v1] = 0;
+      v2 = 0;
+      do
+      {
+        if ( dword_E48F4[result / 4] )
+          ++v2;
+        result += 8;
+      }
+      while ( result != 80 );
+      if ( !v2 )
+        return TS_Shutdown();
+    }
+  }
+  return result;
+}
+

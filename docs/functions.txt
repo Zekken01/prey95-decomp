@@ -1,0 +1,839 @@
+# D:\SOURCE\PREY\engine.c
+    117-153   00010010   130 ENGINE_Init_
+    164-192   00010140    20 ENGINE_Shutdown_
+    204-211   00010160    6C InitScanConversion_
+    223-294   000101CC   150 ENGINE_DrawScene_
+    312-330   0001031C    BC RenderSky_
+    333-466   000103D8   448 BlockTextureSky_
+    470-477   00010820    4C GetSkyUV_
+    480-556   0001086C   538 SkyTextureSpan_
+    561-638   00010DA4   3F8 CheckTransformAngles_
+    641-654   0001119C    4C TransformComponentArray_
+    659-703   000111E8   214 TransformVertices_
+    706-741   000113FC   190 MouseFunction_
+    744-795   0001158C   164 PolygonRayHit_
+    798-829   000116F0   12C NodeBlockingPoly_
+    840-854   0001181C    64 PerspectiveProject_
+    867-881   00011880    40 NewPostclipVertex_
+    891-906   000118C0    40 Wireframe_
+    911-917   00011900    1C BuildEdge_
+    976-980   0001191C    2C InitEdgeLists_
+    983-1030  00011948   1EC BuildEdgeTable_
+   1034-1069  00011B34    C8 SolidFill_
+   1083-1091  00011BFC    3C SolidFillSpan_
+   1124-1172  00011C38   1D0 ZBufferFill_
+   1196-1230  00011E08    C4 TexturePolygon_
+   1244-1279  00011ECC   17C RenderIncell_
+   1291-1318  00012048    78 RenderCoplanarPolys_
+   1321-1344  000120C0    AC RenderPolygon_
+   1356-1375  0001216C    4C MakeLinkedBrep_
+   1389-1438  000121B8    F4 RenderBSPTreeBackToFront_
+   1449-1457  000122AC    40 SideOfPlane_
+   1460-1509  000122EC    F4 RenderBSPTreeFrontToBack_
+   1530-1560  000123E0    54 ViewerIncell_
+   1570-1582  00012434    44 DecompressCell_
+   1592-1626  00012478    54 RLE_Decompress_
+   1633-1657  000124CC    C4 DrawBox_
+   1669-1738  00012590   1FC IncrementalLine_
+   1751-1830  0001278C    E4 BresenhamLine_
+# D:\SOURCE\PREY\clip.c
+     41-52    00012870    78 EncodeVertex_
+     56-68    000128E8    58 Intersect_
+     72-75    00012940    2C PointerSetup_
+     78-107   0001296C   12C ClipAgainstFront_
+    111-140   00012A98   118 ClipAgainstTop_
+    143-172   00012BB0   110 ClipAgainstRight_
+    177-206   00012CC0   110 ClipAgainstBottom_
+    209-238   00012DD0   118 ClipAgainstLeft_
+    243-298   00012EE8    7C Clip_
+    309-315   00012F64    50 SetMipdists_
+    319-368   00012FB4   1F8 MipmapSubdivide_
+    372-408   000131AC   17C ZSplit_
+    431-444   00013328    48 InView_
+    447-472   00013370    B0 LineIntersect_
+    475-502   00013420   2F0 LineClip_
+# D:\SOURCE\PREY\input.c
+     26-48    00013710    E0 CorrectCamera_
+     50-235   000137F0   650 KeyboardControl_
+# D:\SOURCE\PREY\loader.c
+      0-0     00014598     8 FreeVertexComponents_
+     50-146   00013E40   4F8 InitCamera_
+    149-230   00014338   25C ReadBSPPolygon_
+    233-233   00014594     4 FreeBSPPolygon_
+    239-401   000145A0   410 ReadBSPNode_
+    404-413   000149B0    24 FreeBSPNode_
+    417-432   000149D4    64 LoadVertexComponents_
+    434-466   00014A38    F8 LoadVertices_
+    473-478   00014B30    18 FreeVertices_
+    480-558   00014B48   2B4 LoadMap_
+    562-601   00014DFC   1C4 InsureDataIntegrity_
+    605-633   00014FC0    DC FreeWorld_
+    637-687   0001509C   1B8 InitCellPolyhedron_
+    690-709   00015254    4C FreeCellPolyhedron_
+    711-775   000152A0   2A0 InitVolumeData_
+    777-801   00015540    80 FreeVolumeData_
+    804-854   000155C0   19C InitPolygonShademaps_
+    856-868   0001575C    3C FreePolygonShademaps_
+    884-911   00015798    A0 GetNodeOffsets_
+    914-963   00015838   228 InitPolygon_
+# D:\SOURCE\PREY\surface.c
+     56-97    00015A60    DC SURFACE_PreCalculateBlock_
+    107-150   00015B3C    FC SURFACE_CalculateBlock_
+    160-192   00015C38    98 SURFACE_CalculateShadeBlock_
+    201-277   00015CD0   204 SURFACE_Create_
+    286-291   00015ED4    20 SURFACE_InitMapList_
+    300-304   00015EF4    18 SURFACE_FreeMapList_
+    313-322   00015F0C    48 SURFACE_InMapList_
+    331-344   00015F54    90 SURFACE_AddMapToList_
+    353-406   00015FE4   128 SURFACE_MungeShadeMap_
+    415-452   0001610C   110 SURFACE_GenerateMaps_
+    460-474   0001621C    80 SURFACE_Startup_
+    483-493   0001629C    24 SURFACE_Shutdown_
+# D:\SOURCE\PREY\texture.c
+     75-156   000162C0   450 TexturePrep_
+    158-207   00016710    3C DrawBlockShadeSpan_
+    209-250   0001674C   138 DrawShadeSpan_
+    252-268   00016884    78 DrawUnshadedSpan_
+    270-289   000168FC    A4 DrawAndZBufferSpan_
+    291-307   000169A0    78 DrawCachedSpan_
+    310-314   00016A18    28 ZBufferSpan_
+    337-449   00016A40   3C4 TextureSpan_
+    453-465   00016E04    78 UVatXYZ_
+    467-477   00016E7C    54 XYZatUV_
+# D:\SOURCE\PREY\preymain.c
+     50-70    00016ED0    6C UpdateDemo_
+     72-89    00016F3C    80 LoadPreyMap_
+    101-183   00016FBC   174 main_
+    202-205   00017130     8 GetTime_
+    214-282   00017138   10C StartUp_
+    293-312   00017244    3C ShutDown_
+# D:\SOURCE\PREY\span.c
+     35-40    00017280    34 GetSpan_
+     49-66    000172B4    68 InitSpanBuffer_
+     75-89    0001731C    38 FreeSpanBuffer_
+     99-108   00017354    28 ResetSpanBuffer_
+    117-139   0001737C    54 SpanDepth_
+    148-237   000173D0   1D0 AddSpan_
+# D:\SOURCE\PREY\vector3.c
+     10-15    000175A0    1C VECTOR3_VectorAdd_
+     17-22    000175BC    1C VECTOR3_VectorSub_
+     25-30    000175D8    1C VECTOR3_ScaleVector_
+     33-42    000175F4    2C VECTOR3_VectorLength_
+     45-53    00017620    4C VECTOR3_NormalizeVector_
+     55-58    0001766C    18 VECTOR3_2x2Det_
+     60-65    00017684    78 VECTOR3_CrossProduct_
+     67-75    000176FC    2C VECTOR3_TripleProduct_
+     77-84    00017728    4C VECTOR3_DecomposeVector_
+     87-104   00017774    EC VECTOR3_RotateVAV_
+# D:\SOURCE\PREY\cli.c
+     35-48    00017860    B8 CLI_Setup_
+     57-64    00017918    2C CLI_ReadSetup_
+     73-78    00017944    28 CLI_WriteSetup_
+     87-114   0001796C    A8 CLI_printf_
+    123-139   00017A14    44 CLI_Update_
+    148-168   00017A58    54 CLI_Startup_
+    177-185   00017AAC    34 CLI_Shutdown_
+# D:\SOURCE\PREY\cli_util.c
+     95-107   00017AE0    98 CLI_RecordCommand_
+    116-152   00017B78    F4 CLI_SaveCommand_
+    161-204   00017C6C   128 CLI_PlayCommand_
+    213-246   00017D94   11C CLIUTIL_ReadVariables_
+    255-285   00017EB0    98 CLIUTIL_WriteVariables_
+    294-297   00017F48     C CLI_Enable_
+    306-309   00017F54     C CLI_Disable_
+    318-321   00017F60     8 CLI_Active_
+    330-335   00017F68    30 CLI_DeleteVariable_
+    344-356   00017F98    68 CLI_AddVariable_
+    365-379   00018000    48 CLI_GetVariable_
+    388-415   00018048    D8 CLI_PrintVariable_
+    424-477   00018120   104 CLI_SetVariable_
+    486-496   00018224    2C CLI_PrintAll_
+    505-517   00018250    44 CLI_CheckCommand_
+    526-571   00018294   114 CLI_SetCommand_
+    580-613   000183A8   124 CLI_PrintCommand_
+    622-640   000184CC    90 CLI_LoadCommand_
+    649-659   0001855C    68 CLI_PrintDirectory_
+    668-698   000185C4    F0 CLI_HelpCommand_
+    708-735   000186B4    B8 CLIUTIL_Startup_
+    744-759   0001876C    6C CLIUTIL_ShutDown_
+    769-819   000187D8    EC CLI_DrawFrameCharacter_
+    830-843   000188C4    4C CLI_StringWidth_
+    853-875   00018910    38 CLI_NextWordInString_
+    884-903   00018948    7C CLI_ScrollFrame_
+    913-929   000189C4    48 CLI_NextLine_
+    957-1073  00018A0C   248 CLI_DrawString_
+   1083-1113  00018C54    30 CLI_DrawCursor_
+   1123-1130  00018C84    20 CLI_DrawPrompt_
+   1140-1166  00018CA4    9C CLI_AddInputNode_
+   1176-1189  00018D40    54 CLI_AddInput_
+   1199-1226  00018D94   188 CLI_ProcessInput_
+   1237-1270  00018F1C   124 CLI_DrawInput_
+   1280-1400  00019040   2E8 CLI_CheckForInput_
+   1416-1419  00019328    1C CLI_EatInput_
+   1431-1459  00019344    B0 CLI_UpdateFrame_
+   1470-1514  000193F4   120 CLI_CreateFrame_
+   1524-1542  00019514    68 CLI_DeleteFrame_
+   1551-1565  0001957C    50 CLI_AddMessage_
+   1574-1600  000195CC    6C CLI_UpdateDisplay_
+   1609-1630  00019638    54 CLI_ClearDisplay_
+   1639-1669  0001968C    68 CLI_MessageString_
+   1678-1696  000196F4    68 CLIUTIL_printf_
+   1705-1731  0001975C    94 CLI_DisplayMessages_
+# D:\SOURCE\PREY\actor.c
+     29-32    000197F0     C SetSphereRadius_
+     76-82    000197FC    2C RenderActors_
+     90-184   00019828   364 RenderActor_
+    191-194   00019B8C    28 BackFacing_
+    201-273   00019BB4   160 PlayerTryMove_
+    276-279   00019D14     C Accelerate_
+    281-286   00019D20    1C UpdatePosition_
+    289-301   00019D3C    78 RotateCameraAV_
+    303-308   00019DB4    50 UpdateVelocity_
+    310-358   00019E04   21C UpdateCamera_
+    362-399   0001A020    98 SphereInBlock_
+    401-437   0001A0B8    94 WhichBlockSphereIsIn_
+    440-446   0001A14C    18 AddBlockingCandidate_
+    451-454   0001A164    1C NewDist_
+    457-484   0001A180    98 CollectBlockingCandidates_
+    488-509   0001A218    78 ClosestWall_
+    514-532   0001A290    AC InsertBlockWalls_
+    536-582   0001A33C   140 ProcessBlockingCandidates_
+    585-593   0001A47C    40 AdjustVelocity_
+    596-607   0001A4BC    54 HighlightPoly_
+    609-615   0001A510    30 HighlightNode_
+    617-627   0001A540    58 HighlightBlock_
+    630-633   0001A598    18 InitBlockerList_
+    635-648   0001A5B0    B8 InitActorList_
+    651-656   0001A668    20 NewBlocker_
+    658-661   0001A688    14 CollisionListEmpty_
+    663-668   0001A69C    28 ResetCollisionList_
+    680-810   0001A6C4   614 InstantiateBlockActor_
+    814-871   0001ACD8   17C AddBlock_
+    874-913   0001AE54   16C DefinePolygon_
+# P:\LIBMACT\clrmap.c
+     32-37    0001AFC0    64 RGB_TO_YIQ_
+     47-52    0001B024    4C YIQ_TO_RGB_
+     62-84    0001B070    A8 CMAP_BuildYIQPalette_
+     95-129   0001B118    CC CMAP_GetBestColor_
+    139-167   0001B1E4    74 CMAP_GetBestYIQColor_
+    177-193   0001B258    54 CMAP_BestColor_
+    212-265   0001B2AC   190 CMAP_CalculateColorMap_
+    283-359   0001B43C   16C CMAP_BuildColorMap_
+    369-406   0001B5A8   16C CMAP_BuildMonochromeMap_
+    416-456   0001B714   100 CMAP_GetIntensity_
+    466-480   0001B814    83 CMAP_FindEGAColors_
+# fopen
+      0-0     0001B897    B4 __open_flags_
+      0-0     0001B94B    C8 __doopen_ static
+      0-0     0001BA13    1B _fsopen_
+      0-0     0001BA2E     A fopen_
+      0-0     0001BA38    68 close_file_ static
+      0-0     0001BAA0    24 freopen_
+# fclose
+      0-0     0001BAC4    2F fclose_
+      0-0     0001BAF3    15 __shutdown_stream_
+      0-0     0001BB08     C __hex_ static
+      0-0     0001BB14    69 __MkTmpFile_
+      0-0     0001BB7D    93 __doclose_
+# set386
+      0-0     0001BC10    24 memset_
+# P:\LIBMACT\util_lib.c
+      0-0     0001BDD0     4 IntelShort_
+      0-0     0001BE20     4 IntelLong_
+     46-67    0001BC34    54 Error_
+     82-100   0001BC88    8C CheckParm_
+    111-133   0001BD14    70 ParseHex_
+    144-151   0001BD84    34 ParseNum_
+    156-164   0001BDB8    18 MotoShort_
+    173-183   0001BDD4    4C MotoLong_
+    207-235   0001BE24    CC HeapSort_
+    238-260   0001BEF0    64 newsift_down_ static
+    270-280   0001BF54    24 SafeMalloc_
+    289-294   0001BF78    24 SafeRealloc_
+    304-310   0001BF9C    24 SafeFree_
+# P:\LIBMACT\vidmsdos.c
+      0-0     0001C088     4 VID_GetBuffer_
+      0-0     0001C1A8     4 ServiceEvents_
+     87-109   0001BFC0    A4 VID_Init_
+    117-128   0001C064    24 VID_Shutdown_
+    146-150   0001C08C    24 VID_Update_
+    158-166   0001C0B0    28 VID_UpdateScreen_
+    177-185   0001C0D8    34 VID_NormalizePalette_
+    193-202   0001C10C    40 VID_GetPalette_
+    210-219   0001C14C    40 VID_SetPalette_
+    226-233   0001C18C    1C VID_ClearViewBuffer_
+    261-275   0001C1AC    3C MOUSE_GetPosition_
+    285-299   0001C1E8    3C MOUSE_GetDelta_
+    307-324   0001C224    2C MOUSE_GetButtons_
+    335-348   0001C250    40 MOUSE_Init_
+# P:\LIBMACT\wad.c
+     93-135   0001C290   120 WAD_ReadHeader_
+    149-181   0001C3B0    D8 WAD_AddFile_
+    193-203   0001C488    20 WAD_GetWADCRC_
+    226-267   0001C4A8    94 WAD_InitMultipleFiles_
+    281-292   0001C53C    1C WAD_InitFile_
+    304-311   0001C558     8 WAD_NumLumps_
+    328-378   0001C560    A4 WAD_CheckNumForName_
+    391-406   0001C604    24 WAD_GetNumForName_
+    419-431   0001C628    30 WAD_LumpLength_
+    441-453   0001C658    30 WAD_GetNameForNum_
+    463-475   0001C688    34 WAD_GetTypeForNum_
+    485-495   0001C6BC    1C WAD_GetTypeForName_
+    509-540   0001C6D8    A8 WAD_GetLumpNumsOfType_
+    550-573   0001C780    44 WAD_CountType_
+    586-604   0001C7C4    58 WAD_ReadLump_
+    617-788   0001C81C    6C WAD_WriteLump_
+    799-799   0001C888     8 WAD_CacheLumpName_
+    811-811   0001C890    74 WAD_CacheLumpNum_
+    825-852   0001C904    B8 WAD_CacheLumpDec_
+    863-888   0001C9BC    B8 WAD_CacheLumpHex_
+    898-901   0001CA74     8 WAD_LumptypeToString_
+    910-949   0001CA7C    FC WAD_ShootWAD_
+    961-992   0001CB78   18C WAD_OpenWadFile_
+   1004-1017  0001CD04    B4 WAD_WriteWadTable_
+   1029-1069  0001CDB8   120 WAD_WriteWadLump_
+   1081-1094  0001CED8    7A WAD_CloseWadFile_
+# fchop
+      0-0     0001CF52    1D __CHP
+# printf
+      0-0     0001CF6F    23 printf_
+# atan387
+      0-0     0001CF92     0 IF@ATAN
+      0-0     0001CF92     5 IF@DATAN
+      0-0     0001CF97     0 IF@ATAN2
+      0-0     0001CF97     5 IF@DATAN2
+      0-0     0001CF9C     C atan_
+      0-0     0001CFA8    10 atan2_
+# fflush
+      0-0     0001CFB8    10 fflush_
+# pow387
+      0-0     0001CFC8     0 IF@DPOW
+      0-0     0001CFC8   13C IF@POW
+      0-0     0001D104    1C pow_
+# P:\LIBMACT\keyboard.c
+    139-186   0001D120    BC KB_KeyEvent_
+    201-334   0001D1DC   1D4 KB_Isr_ static
+    347-357   0001D3B0    14 KB_KeyWaiting_
+    371-387   0001D3C4    40 KB_Getch_
+    400-415   0001D404    2C KB_Addch_
+    427-434   0001D430     C KB_TurnKeypadOn_
+    446-453   0001D43C     C KB_TurnKeypadOff_
+    465-472   0001D448     8 KB_KeypadActive_
+    484-492   0001D450    14 KB_FlushKeyboardQueue_
+    505-513   0001D464    20 KB_ClearKeysDown_
+    524-533   0001D484    1C KB_ScanCodeToString_
+    543-558   0001D4A0    40 KB_StringToScanCode_
+    569-592   0001D4E0    88 KB_Startup_
+    603-625   0001D568    78 KB_Shutdown_
+# P:\LIBMACT\file_lib.c
+      0-0     0001DCE8    3C SafeClose_
+     54-84    0001D5E0    A0 SafeOpen_
+     92-119   0001D680    40 SafeOpenWrite_
+    127-142   0001D6C0    3C SafeOpenRead_
+    150-193   0001D6FC    70 SafeOpenAppend_
+    201-204   0001D76C    14 SafeFileExists_
+    212-212   0001D780     8 SafeFileLength_
+    240-259   0001D788    70 SafeRead_
+    273-292   0001D7F8    70 SafeWrite_
+    306-317   0001D868    34 LoadFile_
+    332-339   0001D89C    20 SaveFile_
+    354-373   0001D8BC    C4 GetPathFromEnvironment_
+    385-406   0001D980    58 DefaultExtension_
+    418-429   0001D9D8    80 DefaultPath_
+    442-468   0001DA58    78 ExtractFileBase_
+    476-489   0001DAD0    5C GetExtension_
+    498-509   0001DB2C    58 SetExtension_
+    527-553   0001DB84    50 GetPath_
+    572-609   0001DBD4    90 ChangeDirectory_
+    629-640   0001DC64    38 ChangeDrive_
+    666-679   0001DC9C    44 OpenSoftwareError_ static
+    690-690   0001DCE0     8 CloseSoftwareError_ static
+    704-715   0001DD24    6C SoftwareError_
+# P:\LIBMACT\control.c
+      0-0     0001E99C     0 CONTROL_GetDeviceMovement_
+     82-106   0001DD90    60 CONTROL_GetMouseDelta_
+    115-122   0001DDF0     C CONTROL_GetMouseSensitivity_
+    130-137   0001DDFC     C CONTROL_SetMouseSensitivity_
+    145-145   0001DE08     8 CONTROL_GetMouseButtons_
+    163-163   0001DE10     8 CONTROL_StartMouse_
+    185-205   0001DE18    90 CONTROL_GetJoyAbs_
+    217-287   0001DEA8   138 CONTROL_GetJoyDelta_
+    298-338   0001DFE0    34 CONTROL_JoyButtons_
+    349-384   0001E014    C0 CONTROL_SetJoyScale_
+    396-430   0001E0D4    E8 CONTROL_SetupJoy_
+    440-497   0001E1BC   254 CONTROL_CenterJoystick_
+    510-537   0001E410    80 CONTROL_StartJoy_
+    549-558   0001E490    14 CONTROL_ShutJoy_
+    572-604   0001E4A4    90 CONTROL_ExternalStartup_
+    614-631   0001E534    48 CONTROL_ExternalSetup_
+    641-661   0001E57C    3C CONTROL_PollExternalButtons_
+    671-691   0001E5B8    58 CONTROL_PollExternalMovement_
+    705-716   0001E610    1C CONTROL_CheckRange_
+    727-757   0001E62C    6C CONTROL_SetFlag_
+    769-785   0001E698    58 CONTROL_KeyboardFunctionPressed_
+    795-807   0001E6F0    38 CONTROL_ClearKeyboardFunction_
+    818-832   0001E728    30 CONTROL_DefineFlag_
+    840-848   0001E758    1C CONTROL_FlagActive_
+    858-868   0001E774    18 CONTROL_MapKey_
+    878-896   0001E78C    38 CONTROL_MapButton_
+    906-918   0001E7C4    1C CONTROL_ClearFlags_
+    928-936   0001E7E0    30 CONTROL_ClearAssignments_
+    946-1020  0001E810   13C CONTROL_GetDeviceButtons_
+   1030-1055  0001E94C    50 CONTROL_ButtonFunctionPressed_
+   1065-1089  0001E99C   158 CONTROL_GetMovementInput_
+   1100-1240  0001EAF4   1F8 CONTROL_GetUserInput_
+   1250-1271  0001ECEC    44 CONTROL_ClearUserInput_
+   1281-1291  0001ED30    58 CONTROL_ClearButton_
+   1301-1339  0001ED88    F4 CONTROL_GetButtonInput_
+   1367-1380  0001EE7C    24 CONTROL_WaitRelease_
+   1392-1426  0001EEA0    84 CONTROL_Ack_
+   1437-1540  0001EF24   1B4 CONTROL_Startup_
+   1551-1568  0001F0D8    30 CONTROL_Shutdown_
+# sprintf
+      0-0     0001F108    13 mem_putc_ static
+      0-0     0001F11B    35 sprintf_
+# P:\LIBMACT\lbmlib.c
+     18-23    0001F150     8 Align_
+     34-70    0001F158    C8 LBMRLEDecompress_
+     80-102   0001F220    80 MungeBitPlanes_
+    111-242   0001F2A0   3E4 LoadLBM_
+    260-367   0001F684   1EC SaveLBM_
+# P:\LIBMACT\tokenlib.c
+     43-51    0001F870    2C TOKEN_GetLineNumber_
+     61-71    0001F89C    58 TOKEN_Reset_
+     81-92    0001F8F4    28 SkipToEOL_
+    102-114   0001F91C    40 TOKEN_CheckOverflow_
+    124-152   0001F95C    90 TOKEN_SkipWhiteSpace_
+    161-185   0001F9EC    70 TOKEN_SkipNonToken_
+    203-248   0001FA5C    E0 TOKEN_TokenAvailable_
+    258-286   0001FB3C    74 TOKEN_CommentAvailable_
+    306-313   0001FBB0    30 TOKEN_UnGet_
+    323-369   0001FBE0    B4 TOKEN_Get_
+    379-425   0001FC94    CC TOKEN_GetLine_
+    435-469   0001FD60    B4 TOKEN_GetRaw_
+    478-489   0001FE14    3C TOKEN_GetSpecific_
+    499-507   0001FE50    38 TOKEN_GetInteger_
+    517-525   0001FE88    38 TOKEN_GetDouble_
+    534-554   0001FEC0    98 TOKEN_LinesInFile_
+    563-582   0001FF58    68 TOKEN_New_
+    591-600   0001FFC0    40 TOKEN_Free_
+    611-622   00020000    90 TOKEN_Parse_
+    633-643   00020090    2A TOKEN_Load_
+# strtod
+      0-0     000200BA   1B6 strtod_
+# cmp386
+      0-0     00020270    A1 strcmp_
+# atoi
+      0-0     00020311    57 atoi_
+# fprintf
+      0-0     00020368    21 fprintf_
+# exit
+      0-0     00020389     0 __null_int23_exit_
+      0-0     00020389     1 _null_exit_rtn_ static
+      0-0     0002038A    18 exit_
+      0-0     000203A2    1E _exit_
+# P:\LIBMACT\zone.c
+     66-78    000203C0    24 Z_GetZonePtr_ static
+     89-102   000203E4    24 Z_SetZonePtr_ static
+    113-146   00020408    3C Z_ClearZone_ static
+    157-178   00020444    68 Z_AllocateZone_ static
+    189-214   000204AC    38 Z_GetFreeZone_ static
+    225-239   000204E4    20 Z_Init_
+    250-262   00020504    2C Z_ShutDownZone_
+    273-285   00020530    34 Z_ShutDown_
+    296-312   00020564    30 Z_GetSize_
+    323-387   00020594    A0 Z_Free_
+    398-432   00020634    48 Z_FreeTags_
+    443-479   0002067C    7C Z_FreeZone_
+    492-628   000206F8   128 Z_Malloc_
+    639-673   00020820    78 Z_Realloc_
+    684-716   00020898    48 Z_ZoneUsed_
+    727-759   000208E0    48 Z_ZoneFree_
+    770-785   00020928    24 Z_ZoneSize_
+    796-812   0002094C    30 Z_ChangeTag_
+    823-848   0002097C    54 Z_AvailHeap_
+    859-919   000209D0   10C Z_DumpHeap_
+    931-981   00020ADC    B4 Z_CheckHeap_
+# P:\LIBMACT\timelib.c
+     12-24    00020B90    68 I_Time_
+     29-32    00020BF8    6C TIMELIB_StartTiming_
+     34-38    00020C64    7C TIMELIB_StopTiming_
+# P:\LIBMACT\time_dos.c
+     16-23    00020CE0     8 IncrementCounter_ static
+     25-66    00020CE8    8C TIME_AddTimer_
+     68-101   00020D74    50 TIME_RemoveTimer_
+# cstrt386
+      0-0     00010003     D ___begtext
+      0-0     00020DC4   28F _cstart_
+      0-0     00021053     2 __exit_
+      0-0     00021055    3B __do_exit_with_msg__
+      0-0     00021090     C __GETDS
+# errno
+      0-0     0002109C     6 __get_errno_ptr_
+      0-0     000210A2     E __get_doserrno_ptr_
+# P:\LIBMACT\scriplib.c
+      0-0     00021554     0 SCRIPT_AddSection_
+      0-0     00021698     0 SCRIPT_AddEntry_
+     42-61    000210B0    68 SCRIPT_New_
+     70-77    00021118    28 SCRIPT_Delete_
+     86-109   00021140    A0 SCRIPT_Init_
+    118-137   000211E0    64 SCRIPT_FreeSection_
+    146-182   00021244    E8 SCRIPT_Free_
+    192-217   0002132C    5C SCRIPT_Parse_
+    228-245   00021388    40 SCRIPT_Load_
+    254-260   000213C8    20 SafeWriteString_
+    269-319   000213E8    F4 SCRIPT_Save_
+    330-344   000214DC    24 SCRIPT_AddLine_
+    353-381   00021500    54 SCRIPT_SectionExists_
+    390-429   00021554   110 SCRIPT_PutSection_
+    439-462   00021664    34 SCRIPT_EntryExists_
+    471-530   00021698   194 SCRIPT_PutRaw_
+    542-647   0002182C   188 SCRIPT_DecodeToken_
+    658-677   000219B4    44 SCRIPT_NumberSections_
+    687-714   000219F8    70 SCRIPT_Section_
+    724-748   00021A68    44 SCRIPT_NumberEntries_
+    758-788   00021AAC    6C SCRIPT_Entry_
+    798-821   00021B18    60 SCRIPT_GetRaw_
+    830-864   00021B78    7C SCRIPT_GetString_
+    873-932   00021BF4   10C SCRIPT_GetDoubleString_
+    941-972   00021D00    48 SCRIPT_GetNumber_
+    982-1001  00021D48    24 SCRIPT_GetDouble_
+   1012-1036  00021D6C    A4 SCRIPT_PutComment_
+   1045-1048  00021E10    10 SCRIPT_PutEOL_
+   1057-1073  00021E20    54 SCRIPT_PutMultiComment_
+   1112-1124  00021E74    2C SCRIPT_PutString_
+   1133-1148  00021EA0    38 SCRIPT_PutDoubleString_
+   1157-1185  00021ED8    5C SCRIPT_PutNumber_
+   1195-1215  00021F34    55 SCRIPT_PutDouble_
+# vprintf
+      0-0     00021F89    17 vprintf_
+# vsprintf
+      0-0     00021FA0    13 mem_putc_ static
+      0-0     00021FB3    15 vsprintf_
+# strlen
+      0-0     00021FC8    19 strlen_
+# memcpy
+      0-0     00021FE1    25 memcpy_
+# stricmp
+      0-0     00022006     0 _stricmp_
+      0-0     00022006     0 stricmp_
+      0-0     00022006    39 strcmpi_
+# sscanf
+      0-0     0002203F    29 cget_string_ static
+      0-0     00022068     4 uncget_string_ static
+      0-0     0002206C    27 vsscanf_
+      0-0     00022093    21 sscanf_
+# 386inite
+      0-0     000220B4     1 __init_387_emulator
+      0-0     000220B5     1 __fini_387_emulator
+# tolower
+      0-0     000220B6     0 tolower_
+      0-0     000220B6     E _tolower_
+# seterrno
+      0-0     000220C4     5 __set_EDOM_
+      0-0     000220C9     C __set_errno_
+      0-0     000220D5     7 __set_ERANGE_
+      0-0     000220DC    10 __set_EINVAL_
+      0-0     000220EC     C __set_doserrno_
+      0-0     000220F8     7 __FPE_exception_
+# open
+      0-0     000220FF    24 open_
+      0-0     00022123   1C5 sopen_
+      0-0     000222E8    65 __set_binary_
+# allocfp
+      0-0     0002234D    A8 __allocfp_
+      0-0     000223F5    39 __freefp_
+      0-0     0002242E    1E __purgefp_
+# fseek
+      0-0     0002244C    42 __update_buffer_ static
+      0-0     0002248E    FC fseek_
+# chktty
+      0-0     0002258A    32 __chktty_
+# gtpid
+      0-0     000225BC     6 getpid_
+# flush
+      0-0     000225C2    BF __flush_
+# ftell
+      0-0     00022681    30 ftell_
+# lseek
+      0-0     000226B1     0 lseek_
+      0-0     000226B1    41 _lseek_
+# _clse
+      0-0     000226F2    32 __close_
+# nfree
+      0-0     00022724     0 _nfree_
+      0-0     00022724    5E free_
+# remove
+      0-0     00022782     E remove_
+# __stos
+      0-0     00022790    37 __STOSB
+      0-0     000227C7    6C __STOSD
+# strtok
+      0-0     00022833    95 strtok_
+# atol
+      0-0     000228C8    57 atol_
+# nmalloc
+      0-0     0002291F     0 _nmalloc_
+      0-0     0002291F    E3 malloc_
+# nrealloc
+      0-0     00022A02     0 _nrealloc_
+      0-0     00022A02    A6 realloc_
+# int386
+      0-0     00022AA8    1B int386_
+# strncmp
+      0-0     00022AC3    29 strncmp_
+# strncpy
+      0-0     00022AEC    34 strncpy_
+# P:\LIBMACT\crc.c
+     48-51    00022B20    18 UpdateCRC_
+     59-74    00022B38    38 CalculateCRC_
+# calloc
+      0-0     00022B70    18 calloc_
+# toupper
+      0-0     00022B88     0 toupper_
+      0-0     00022B88     E _toupper_
+# fprtf
+      0-0     00022B96    11 file_putc_ static
+      0-0     00022BA7    85 __fprtf_
+# flushall
+      0-0     00022C2C     5 flushall_
+      0-0     00022C31    2F __flushall_
+# setefg
+      0-0     00022C60    1B __setEFGfmt_
+# chk8087
+      0-0     00022C7B     5 __save_8087_ static
+      0-0     00022C80     4 __rest_8087_ static
+      0-0     00022C84    31 __init_8087_
+      0-0     00022CB5     A _fpreset_
+      0-0     00022CBF    40 __chk8087_
+# crwd386
+      0-0     00022CFF     1 __null_FPE_rtn static
+# pow87e
+      0-0     00022D00    98 __pow87_err_
+# exp387
+      0-0     00022D98     8 __@DEXP1
+      0-0     00022DA0     0 IF@EXP
+      0-0     00022DA0     2 IF@DEXP
+      0-0     00022DA2    62 __@DEXP
+      0-0     00022E04     C exp_
+# d_getvec
+      0-0     00022E10    34 _dos_getvect_
+# d_setvec
+      0-0     00022E44    2B _dos_setvect_
+# strerror
+      0-0     00022E6F    17 strerror_
+# accss
+      0-0     00022E86     0 access_
+      0-0     00022E86    3B _access_
+# filelen
+      0-0     00022EC1    3D filelength_
+# read
+      0-0     00022EFE   113 read_
+# write
+      0-0     00023011   1D1 write_
+# getenv
+      0-0     000231E2    5A getenv_
+# chdir
+      0-0     0002323C    20 chdir_
+# drive386
+      0-0     0002325C    14 _dos_getdrive_
+      0-0     00023270    14 _dos_setdrive_
+# close
+      0-0     00023284     8 close_
+# joystick.asm
+      0-0     0002328C    5F JoyStick_Vals_
+# prtf
+      0-0     000232EB   281 __prtf_
+      0-0     0002356C   133 getprintspecs_ static
+      0-0     0002369F    5B evalflags_ static
+      0-0     000236FA    24 far_strlen_ static
+      0-0     0002371E    23 far_other_strlen_ static
+      0-0     00023741    61 fmt4hex_ static
+      0-0     000237A2    DB FixedPoint_Format_ static
+      0-0     0002387D     7 float_format_ static
+      0-0     00023884   449 formstring_ static
+      0-0     00023CCD    19 zupstr_ static
+# amodf386
+      0-0     00023CE6    90 __ModF
+      0-0     00023D76    9C __ZBuf2F
+# scale
+      0-0     00023E12    41 _Scale_
+      0-0     00023E53    E7 _Scale10V_
+# intx386
+      0-0     00023F3A    1A int386x_
+# gtime386
+      0-0     00023F54    1B _dos_getdate_
+      0-0     00023F6F    21 _dos_gettime_
+# P:\LIBMACT\task_man.c
+    101-125   00023F90    3C TS_FreeTaskList_ static
+    134-158   00023FCC    4C TS_SetClockSpeed_ static
+    168-183   00024018    24 TS_SetTimer_ static
+    193-224   0002403C    54 TS_SetTimerToMaxTaskRate_ static
+    234-273   00024090    A0 TS_ServiceSchedule_ static
+    344-373   00024130    60 TS_Startup_ static
+    382-398   00024190    68 TS_Shutdown_
+    407-445   000241F8   110 TS_ScheduleTask_
+    454-461   00024308    38 TS_AddTask_ static
+    470-507   00024340    70 TS_Terminate_
+    516-535   000243B0    3C TS_Dispatch_
+    544-559   000243EC    37 TS_SetTaskRate_
+# cmain386
+      0-0     00024423    4F __CMain
+# inirt386
+      0-0     00024472    4B __InitRtns
+      0-0     000244BD    4F __FiniRtns
+# initargv
+      0-0     0002450C    BD __Init_Argv_
+      0-0     000245C9    E9 _SplitParms_ static
+# scnf
+      0-0     000246B2   221 __scnf_
+      0-0     000248D3    D9 get_opt_ static
+      0-0     000249AC    35 scan_white_ static
+      0-0     000249E1    86 scan_char_ static
+      0-0     00024A67    EE scan_string_ static
+      0-0     00024B55    5E report_scan_ static
+      0-0     00024BB3    43 makelist_ static
+      0-0     00024BF6    E6 scan_arb_ static
+      0-0     00024CDC   2DE scan_float_ static
+      0-0     00024FBA   1F8 scan_int_ static
+      0-0     000251B2    27 radix_value_ static
+      0-0     000251D9    23 cgetw_ static
+# isatt
+      0-0     000251FC    1E isatty_
+# dosret
+      0-0     0002521A     7 _dosret0_
+      0-0     00025221     5 _dosretax_
+      0-0     00025226    66 __set_errno_dos_
+# iomode
+      0-0     0002528C    55 __IOMode_
+      0-0     000252E1    15 __SetIOMode_
+# tell
+      0-0     000252F6    11 tell_
+# initfile
+      0-0     00025307    78 __InitFiles_
+# ioexit
+      0-0     0002537F     C __full_io_exit_
+      0-0     0002538B     5 fcloseall_
+      0-0     00025390    52 docloseall_ static
+# qwrit
+      0-0     000253E2    7C __qwrite_
+# memalloc
+      0-0     0002545E    A8 __MemAllocator
+      0-0     00025506   10B __MemFree
+# unlnk
+      0-0     00025611    1F unlink_
+# bits
+      0-0     00025630    3E __setbits_
+# grownear
+      0-0     0002566E    3F __unlink_ static
+      0-0     000256AD    5E __FreeDPMIBlocks_
+      0-0     0002570B   103 __ReAllocDPMIBlock_
+      0-0     0002580E    74 __LinkUpNewMHeap_ static
+      0-0     00025882    4E __LastFree_
+      0-0     000258D0    D3 RationalAlloc_ static
+      0-0     000259A3    AF __CreateNewNHeap_ static
+      0-0     00025A52   144 __ExpandDGROUP_
+      0-0     00025B96    77 __AdjustAmount_ static
+# nmemneed
+      0-0     00025C0D     3 __nmemneed_
+# nmsize
+      0-0     00025C10     0 _nmsize_
+      0-0     00025C10     9 _msize_
+# nexpand
+      0-0     00025C19     0 _nexpand_
+      0-0     00025C19    38 _expand_
+      0-0     00025C51   1F2 __HeapManager_expand_
+# segread
+      0-0     00025E43    28 segread_
+# fputc
+      0-0     00025E6B    A4 fputc_
+# ioalloc
+      0-0     00025F0F    77 __ioalloc_
+# efgfmt
+      0-0     00025F86    DD _EFG_Format_
+      0-0     00026063    48 forcedecpt_ static
+# cnvs2d
+      0-0     000260AB     E __cnvs2d_
+# noefgfmt
+      0-0     000260B9    12 _no_support_loaded_ static
+# save8087
+      0-0     000260CB     1 _do_nothing_ static
+# ini87386
+      0-0     000260CC    27 __init_80x87
+# math2err
+      0-0     000260F3     A __math1err_
+      0-0     000260FD    DB __math2err_
+# math87e
+      0-0     000261D8    7B __math87_err_
+# stack386
+      0-0     00026253    11 stackavail_
+# stk386
+      0-0     00026264    10 __CHK
+      0-0     00026274     3 __GRO
+      0-0     00026277    1E __STK
+      0-0     00026295     F __STKOVERFLOW_
+# strnicmp
+      0-0     000262A4    57 strnicmp_
+# itoa
+      0-0     000262FB    25 _Alphabet static
+      0-0     00026320    4A utoa_
+      0-0     0002636A     0 itoa_
+      0-0     0002636A    1B _itoa_
+# ltoa
+      0-0     00026385    25 _Alphabet static
+      0-0     000263AA    49 ultoa_
+      0-0     000263F3     0 ltoa_
+      0-0     000263F3    1B _ltoa_
+# i64ts386
+      0-0     0002640E    3A __CmpBigInt
+      0-0     00026448    6B __Rnd2Int
+      0-0     000264B3   121 __Bin2String
+# intxa386
+      0-0     000265D4    5D __int386x_
+      0-0     00026631   381 _DoINTR_
+# chint386
+      0-0     000269B2    19 _chain_intr_
+# cinit
+      0-0     000269CB     B __CommonInit_
+# fdfs386
+      0-0     000269D6    4C __FDFS
+# xmsg
+      0-0     00026A22     5 __exit_with_msg_
+      0-0     00026A27    1D __fatal_runtime_error_
+# heapen
+      0-0     00026A44    10 _heapenable_
+# sbrk386
+      0-0     00026A54    BF sbrk_
+      0-0     00026B13    C2 __brk_
+# ftos
+      0-0     00026BD5     6 _SetMaxPrec_
+      0-0     00026BDB    A7 DoEFormat_ static
+      0-0     00026C82    63 DoFFormat_ static
+      0-0     00026CE5    6B AdjField_ static
+      0-0     00026D50   224 _FtoS_
+# _matherr
+      0-0     00026F74     6 _set_matherr_
+      0-0     00026F7A    48 __rterrmsg_
+      0-0     00026FC2    2F _matherr_
+# setenvp
+      0-0     00026FF1    D4 __setenvp_
+# enterdb
+      0-0     000270C5    26 __EnterWVIDEO_
+# nan_inf
+      0-0     000270EB    84 __Nan_Inf_
+# floor
+      0-0     0002716F    3C floor_
+# cvt
+      0-0     000271AB   1E7 __cvt_
+# __mtherr
+      0-0     00027392     5 __matherr
+# iobaddr
+      0-0     00027397    1F __get_std_stream_
+# fputs
+      0-0     000273B6    82 fputs_
+# modf387
+      0-0     00027438    19 modf_
+# frexp
+      0-0     00027451    6F frexp_
+# matherr
+      0-0     000274C0     0 matherr_

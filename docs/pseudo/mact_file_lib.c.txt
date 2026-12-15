@@ -1,0 +1,631 @@
+// P:\LIBMACT\file_lib.c
+
+// ---- SafeOpen_ @ 1D5E0
+// P:\LIBMACT\file_lib.c
+int __fastcall SafeOpen(int a1, char a2)
+{
+  int v2; // esi
+  int v3; // eax
+  int v4; // edx
+  _DWORD *errno_ptr; // eax
+  _BYTE *v6; // edi
+  char v7; // al
+  char v8; // al
+
+  v2 = a1;
+  if ( (a2 & 0x20) != 0 )
+    v3 = open(a1, a2);
+  else
+    v3 = open(a1, a2);
+  v4 = v3;
+  if ( v3 == -1 )
+  {
+    errno_ptr = (_DWORD *)_get_errno_ptr();
+    strerror(*errno_ptr);
+    Error((int)aErrorOpeningSS, v2);
+  }
+  if ( v4 < 20 )
+  {
+    if ( FileNames[v4] )
+      SafeFree(FileNames[v4], v4);
+    v6 = (_BYTE *)SafeMalloc(strlen((const char *)v2) + 1);
+    FileNames[v4] = (int)v6;
+    do
+    {
+      v7 = *(_BYTE *)v2;
+      *v6 = *(_BYTE *)v2;
+      if ( !v7 )
+        break;
+      v8 = *(_BYTE *)(v2 + 1);
+      v2 += 2;
+      v6[1] = v8;
+      v6 += 2;
+    }
+    while ( v8 );
+  }
+  return v4;
+}
+
+
+// ---- SafeOpenWrite_ @ 1D680
+// P:\LIBMACT\file_lib.c
+int __fastcall SafeOpenWrite(int a1, unsigned int a2)
+{
+  char v3; // [esp+0h] [ebp-4h]
+
+  if ( a2 <= 1 )
+    return SafeOpen(a1, 98);
+  Error((int)&aTsafeopenwrite[2], v3);
+  return -1;
+}
+
+
+// ---- SafeOpenRead_ @ 1D6C0
+// P:\LIBMACT\file_lib.c
+int __fastcall SafeOpenRead(int a1, unsigned int a2)
+{
+  char v3; // [esp+0h] [ebp-4h]
+
+  if ( a2 <= 1 )
+    return SafeOpen(a1, 0);
+  Error((int)&aMssafeopenread[2], v3);
+  return -1;
+}
+
+
+// ---- SafeOpenAppend_ @ 1D6FC
+// P:\LIBMACT\file_lib.c
+int __fastcall SafeOpenAppend(int a1, unsigned int a2)
+{
+  char v3; // [esp+0h] [ebp-4h]
+
+  if ( a2 <= 1 )
+    return SafeOpen(a1, 50);
+  Error((int)&aSafeopenappend[3], v3);
+  return -1;
+}
+
+
+// ---- SafeFileExists_ @ 1D76C
+None
+
+// ---- SafeFileLength_ @ 1D780
+// P:\LIBMACT\file_lib.c
+// attributes: thunk
+int __fastcall SafeFileLength(int a1, int origin)
+{
+  return filelength(a1, origin);
+}
+
+
+// ---- SafeRead_ @ 1D788
+// P:\LIBMACT\file_lib.c
+void __fastcall SafeRead(int a1, int a2, int a3)
+{
+  int v4; // ecx
+  int v5; // esi
+  _DWORD *errno_ptr; // eax
+  char v7; // al
+  int v8; // [esp+0h] [ebp-18h]
+
+  v4 = a3;
+  if ( a3 )
+  {
+    v8 = a1;
+    do
+    {
+      if ( v4 <= 0x7FFF )
+        v5 = v4;
+      else
+        v5 = 0x7FFF;
+      if ( read(a1) != v5 )
+      {
+        errno_ptr = (_DWORD *)_get_errno_ptr(v4, FileNames[v8]);
+        v7 = strerror(*errno_ptr);
+        Error((int)&aTfileReadFailu[2], v7);
+      }
+      a2 += v5;
+      v4 -= v5;
+    }
+    while ( v4 );
+  }
+}
+
+
+// ---- SafeWrite_ @ 1D7F8
+// P:\LIBMACT\file_lib.c
+void __fastcall SafeWrite(int a1, int a2, int a3)
+{
+  int v4; // ecx
+  int v5; // esi
+  _DWORD *errno_ptr; // eax
+  char v7; // al
+  int v8; // [esp+0h] [ebp-18h]
+
+  v4 = a3;
+  if ( a3 )
+  {
+    v8 = a1;
+    do
+    {
+      if ( v4 <= 0x7FFF )
+        v5 = v4;
+      else
+        v5 = 0x7FFF;
+      if ( write(a1, a2, v5) != v5 )
+      {
+        errno_ptr = (_DWORD *)_get_errno_ptr(v4, FileNames[v8]);
+        v7 = strerror(*errno_ptr);
+        Error((int)aFileWriteFailu, v7);
+      }
+      a2 += v5;
+      v4 -= v5;
+    }
+    while ( v4 );
+  }
+}
+
+
+// ---- LoadFile_ @ 1D868
+// P:\LIBMACT\file_lib.c
+int __fastcall LoadFile(int a1, int *a2)
+{
+  int v3; // esi
+  int v4; // ecx
+  int v5; // edx
+
+  v3 = SafeOpenRead(a1, 0);
+  v4 = filelength(v3, 0);
+  v5 = SafeMalloc(v4);
+  *a2 = v5;
+  SafeRead(v3, v5, v4);
+  SafeClose(v3, v5);
+  return v4;
+}
+
+
+// ---- SaveFile_ @ 1D89C
+// P:\LIBMACT\file_lib.c
+__int64 __fastcall SaveFile(int a1, int a2, int a3)
+{
+  int v3; // ecx
+
+  v3 = SafeOpenWrite(a1, 0);
+  SafeWrite(v3, a2, a3);
+  return SafeClose(v3, a2);
+}
+
+
+// ---- GetPathFromEnvironment_ @ 1D8BC
+// P:\LIBMACT\file_lib.c
+char __fastcall GetPathFromEnvironment(const char *a1, int a2, char *a3)
+{
+  char *v4; // esi
+  char *v5; // edi
+  char v6; // al
+  char v7; // al
+  char *v8; // esi
+  char *v9; // edi
+  char v10; // al
+  char v11; // al
+  char *v12; // esi
+  char *v13; // edi
+  char result; // al
+  char *v15; // esi
+  char *v16; // edi
+
+  v4 = (char *)getenv(a2);
+  if ( v4 )
+  {
+    v5 = (char *)a1;
+    do
+    {
+      v6 = *v4;
+      *v5 = *v4;
+      if ( !v6 )
+        break;
+      v7 = v4[1];
+      v4 += 2;
+      v5[1] = v7;
+      v5 += 2;
+    }
+    while ( v7 );
+    if ( a1[strlen(a1)] != 92 )
+    {
+      v8 = &asc_41193[1];
+      v9 = (char *)&a1[strlen(a1)];
+      do
+      {
+        v10 = *v8;
+        *v9 = *v8;
+        if ( !v10 )
+          break;
+        v11 = v8[1];
+        v8 += 2;
+        v9[1] = v11;
+        v9 += 2;
+      }
+      while ( v11 );
+    }
+    v12 = a3;
+    v13 = (char *)&a1[strlen(a1)];
+    do
+    {
+      result = *v12;
+      *v13 = *v12;
+      if ( !result )
+        break;
+      result = v12[1];
+      v12 += 2;
+      v13[1] = result;
+      v13 += 2;
+    }
+    while ( result );
+  }
+  else
+  {
+    v15 = a3;
+    v16 = (char *)a1;
+    do
+    {
+      result = *v15;
+      *v16 = *v15;
+      if ( !result )
+        break;
+      result = v15[1];
+      v15 += 2;
+      v16[1] = result;
+      v16 += 2;
+    }
+    while ( result );
+  }
+  return result;
+}
+
+
+// ---- DefaultExtension_ @ 1D980
+// P:\LIBMACT\file_lib.c
+char __fastcall DefaultExtension(const char *a1, char *a2)
+{
+  char result; // al
+  const char *i; // esi
+  int v6; // edi
+  char *v8; // edi
+
+  result = 0;
+  for ( i = &a1[strlen(a1) - 1]; ; --i )
+  {
+    v6 = *(unsigned __int8 *)i;
+    if ( v6 == 92 || i == a1 )
+      break;
+    if ( v6 == 46 )
+      return result;
+  }
+  v8 = (char *)&a1[strlen(a1)];
+  do
+  {
+    result = *a2;
+    *v8 = *a2;
+    if ( !result )
+      break;
+    result = a2[1];
+    a2 += 2;
+    v8[1] = result;
+    v8 += 2;
+  }
+  while ( result );
+  return result;
+}
+
+
+// ---- DefaultPath_ @ 1D9D8
+// P:\LIBMACT\file_lib.c
+char __fastcall DefaultPath(const char *a1, char *a2)
+{
+  const char *v2; // ebx
+  char *v3; // edi
+  const char *v4; // esi
+  char v5; // al
+  char v6; // al
+  char *v8; // edi
+  char v9; // al
+  char v10; // al
+  char *v11; // esi
+  char *v12; // edi
+  _BYTE v14[144]; // [esp+0h] [ebp-90h] BYREF
+
+  v2 = a1;
+  if ( *a1 != 92 )
+  {
+    v3 = v14;
+    v4 = a1;
+    do
+    {
+      v5 = *v4;
+      *v3 = *v4;
+      if ( !v5 )
+        break;
+      v6 = v4[1];
+      v4 += 2;
+      v3[1] = v6;
+      v3 += 2;
+    }
+    while ( v6 );
+    v8 = (char *)v2;
+    do
+    {
+      v9 = *a2;
+      *v8 = *a2;
+      if ( !v9 )
+        break;
+      v10 = a2[1];
+      a2 += 2;
+      v8[1] = v10;
+      v8 += 2;
+    }
+    while ( v10 );
+    v11 = v14;
+    v12 = (char *)&v2[strlen(v2)];
+    do
+    {
+      LOBYTE(a1) = *v11;
+      *v12 = *v11;
+      if ( !(_BYTE)a1 )
+        break;
+      LOBYTE(a1) = v11[1];
+      v11 += 2;
+      v12[1] = (char)a1;
+      v12 += 2;
+    }
+    while ( (_BYTE)a1 );
+  }
+  return (char)a1;
+}
+
+
+// ---- ExtractFileBase_ @ 1DA58
+// P:\LIBMACT\file_lib.c
+int __fastcall ExtractFileBase(const char *a1, _BYTE *a2)
+{
+  char v2; // bp
+  _BYTE *v3; // esi
+  const char *i; // ecx
+  int result; // eax
+  int j; // edx
+  int v7; // [esp+0h] [ebp-14h]
+
+  v2 = (char)a1;
+  v3 = a2;
+  for ( i = &a1[strlen(a1) - 1]; i != a1; --i )
+  {
+    if ( *(i - 1) == 92 )
+      break;
+  }
+  result = memset(a2, 0, 8);
+  BYTE1(result) = *i;
+  for ( j = 0; *i; *v3++ = result )
+  {
+    result = *(unsigned __int8 *)i;
+    if ( result == 46 )
+      break;
+    if ( ++j == 9 )
+      Error((int)aFilenameBaseOf, v2);
+    ++i;
+    result = tolower(v7);
+  }
+  return result;
+}
+
+
+// ---- GetExtension_ @ 1DAD0
+// P:\LIBMACT\file_lib.c
+int __fastcall GetExtension(const char *a1, char *a2)
+{
+  const char *i; // esi
+  char v5; // al
+  char v6; // al
+
+  for ( i = &a1[strlen(a1) - 1]; i != a1; --i )
+  {
+    if ( *(i - 1) == 46 )
+      break;
+  }
+  if ( i == a1 )
+    return 0;
+  do
+  {
+    v5 = *i;
+    *a2 = *i;
+    if ( !v5 )
+      break;
+    v6 = i[1];
+    i += 2;
+    a2[1] = v6;
+    a2 += 2;
+  }
+  while ( v6 );
+  return 1;
+}
+
+
+// ---- SetExtension_ @ 1DB2C
+// P:\LIBMACT\file_lib.c
+char __fastcall SetExtension(const char *a1, char *a2)
+{
+  unsigned int i; // edi
+  const char *v3; // edi
+  char *v5; // edi
+  char result; // al
+
+  for ( i = (unsigned int)&a1[strlen(a1) - 1]; (const char *)i != a1; --i )
+  {
+    if ( *(_BYTE *)(i - 1) == 46 )
+      break;
+  }
+  v3 = (const char *)(i - 1);
+  *v3 = 0;
+  v5 = (char *)&v3[strlen(v3)];
+  do
+  {
+    result = *a2;
+    *v5 = *a2;
+    if ( !result )
+      break;
+    result = a2[1];
+    a2 += 2;
+    v5[1] = result;
+    v5 += 2;
+  }
+  while ( result );
+  return result;
+}
+
+
+// ---- GetPath_ @ 1DB84
+// P:\LIBMACT\file_lib.c
+_BYTE *__fastcall GetPath(_BYTE *a1, _BYTE *a2)
+{
+  _BYTE *v2; // ebx
+  int v3; // esi
+  int v4; // ecx
+  char v5; // ah
+
+  v2 = a1;
+  v3 = 0;
+  v4 = 0;
+  if ( *a1 == 92 )
+    v2 = a1 + 1;
+  while ( !v3 )
+  {
+    ++v4;
+    *a2 = *v2;
+    if ( v4 > 8 )
+      Error((int)&aTerrorDirector[2], 8);
+    v5 = *++v2;
+    ++a2;
+    if ( v5 == 92 || !v5 )
+      v3 = 1;
+  }
+  *a2 = 0;
+  return v2;
+}
+
+
+// ---- ChangeDirectory_ @ 1DBD4
+// P:\LIBMACT\file_lib.c
+int __fastcall ChangeDirectory(_BYTE *a1, int a2, int a3, int a4)
+{
+  _BYTE *v5; // ecx
+  _BYTE *Path; // edx
+  _BYTE v9[20]; // [esp+0h] [ebp-1Ch] BYREF
+  int v10; // [esp+14h] [ebp-8h]
+
+  v10 = a4;
+  v5 = a1;
+  memset(v9, 0, 9);
+  if ( a1[1] != 58 || (v9[0] = *a1, v9[1] = a1[1], v5 = a1 + 2, ChangeDrive(v9)) )
+  {
+    if ( *v5 == 92 )
+    {
+      chdir(asc_411F0);
+      ++v5;
+    }
+    if ( !*v5 )
+      return 1;
+    while ( 1 )
+    {
+      Path = GetPath(v5, v9);
+      v5 = Path;
+      if ( chdir(v9) == -1 )
+        break;
+      if ( !*Path )
+        return 1;
+    }
+  }
+  return 0;
+}
+
+
+// ---- ChangeDrive_ @ 1DC64
+// P:\LIBMACT\file_lib.c
+bool ChangeDrive()
+{
+  int v0; // ebx
+  int v2; // [esp+0h] [ebp-10h] BYREF
+  _BYTE v3[12]; // [esp+4h] [ebp-Ch] BYREF
+
+  v0 = toupper(v2) - 64;
+  dos_setdrive(v0, v3);
+  dos_getdrive(&v2);
+  return v0 == v2;
+}
+
+
+// ---- OpenSoftwareError_ @ 1DC9C
+// P:\LIBMACT\file_lib.c
+int OpenSoftwareError()
+{
+  int result; // eax
+
+  if ( SoftwareErrorStarted )
+  {
+    result = SafeOpenAppend((int)&aAierrorTxt[2], 1u);
+    SoftwareErrorHandle = result;
+  }
+  else
+  {
+    result = SafeOpenWrite((int)&aAierrorTxt[2], 1u);
+    SoftwareErrorHandle = result;
+    SoftwareErrorStarted = 1;
+  }
+  return result;
+}
+
+
+// ---- CloseSoftwareError_ @ 1DCE0
+// P:\LIBMACT\file_lib.c
+__int64 __fastcall CloseSoftwareError(int a1, int a2)
+{
+  return SafeClose(SoftwareErrorHandle, a2);
+}
+
+
+// ---- SafeClose_ @ 1DCE8
+// P:\LIBMACT\file_lib.c
+void __fastcall SafeClose(int a1, char a2)
+{
+  __int64 v2; // rax
+
+  v2 = close(a1, a1);
+  if ( (_DWORD)v2 )
+  {
+    if ( SHIDWORD(v2) >= 20 )
+      Error((int)aUnableToCloseF, a2);
+    else
+      Error((int)&aUnableToCloseF_0[1], FileNames[HIDWORD(v2)]);
+  }
+  else if ( SHIDWORD(v2) < 20 )
+  {
+    SafeFree(FileNames[HIDWORD(v2)], 0);
+    FileNames[HIDWORD(v2)] = 0;
+  }
+}
+
+
+// ---- SoftwareError_ @ 1DD24
+// P:\LIBMACT\file_lib.c
+void __cdecl SoftwareError(int a1, char a2)
+{
+  int v2; // ecx
+  char v3[400]; // [esp-190h] [ebp-1A4h] BYREF
+  _DWORD v4[5]; // [esp+0h] [ebp-14h] BYREF
+
+  v4[3] = v2;
+  v4[0] = &a2;
+  vsprintf(v3, a1, v4);
+  v4[0] = 0;
+  OpenSoftwareError();
+  SafeWrite(SoftwareErrorHandle, (int)v3, strlen(v3));
+  SafeClose(SoftwareErrorHandle, (char)v3);
+}
+

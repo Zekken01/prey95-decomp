@@ -1,0 +1,1455 @@
+// D:\SOURCE\PREY\loader.c
+
+// ---- InitCamera_ @ 13E40
+// D:\SOURCE\PREY\loader.c
+int __fastcall InitCamera(int a1)
+{
+  double v2; // st7
+  int v3; // eax
+  double v4; // st7
+  int v5; // eax
+  double v6; // st7
+  int v7; // eax
+  double v8; // st7
+  double v9; // st5
+  double v10; // st4
+  double v11; // st6
+  double v12; // st3
+  long double v13; // st2
+  double v14; // st7
+  double v15; // st2
+  double v16; // st3
+  double v17; // st2
+  double v18; // st5
+  double v19; // st2
+  double v20; // st7
+  double v21; // st3
+  double v22; // st2
+  double v23; // st4
+  double v24; // rt1
+  double v25; // st3
+  double v26; // st2
+  double v27; // st6
+  double v28; // st4
+  double v29; // rt1
+  double v30; // st3
+  double v31; // st2
+  double v32; // st4
+  double v33; // st6
+  double v34; // rt1
+  double v35; // st3
+  double v36; // st2
+  double v37; // st6
+  double v38; // st4
+  double v39; // rt1
+  double v40; // st3
+  double v41; // st2
+  double v42; // st4
+  double v43; // st6
+  double v44; // rt1
+  double v45; // st3
+  double v46; // st2
+  double v47; // st6
+  double v48; // st4
+  double v49; // rt1
+  double v50; // st3
+  double v51; // st2
+  double v52; // st4
+  double v53; // st4
+  double v54; // rtt
+  int result; // eax
+  double v56; // st7
+  float v57; // [esp+0h] [ebp-6Ch] BYREF
+  float v58; // [esp+4h] [ebp-68h]
+  float v59; // [esp+8h] [ebp-64h]
+  int v60; // [esp+Ch] [ebp-60h]
+  int v61; // [esp+10h] [ebp-5Ch]
+  int v62; // [esp+14h] [ebp-58h]
+  int v63; // [esp+18h] [ebp-54h]
+  int v64; // [esp+1Ch] [ebp-50h]
+  int v65; // [esp+20h] [ebp-4Ch]
+  float v66; // [esp+24h] [ebp-48h] BYREF
+  float v67; // [esp+28h] [ebp-44h]
+  float v68; // [esp+2Ch] [ebp-40h]
+  float v69; // [esp+30h] [ebp-3Ch] BYREF
+  float v70; // [esp+34h] [ebp-38h]
+  float v71; // [esp+38h] [ebp-34h]
+  float v72; // [esp+3Ch] [ebp-30h] BYREF
+  float v73; // [esp+40h] [ebp-2Ch]
+  float v74; // [esp+44h] [ebp-28h]
+  float v75[3]; // [esp+48h] [ebp-24h] BYREF
+  float v76; // [esp+54h] [ebp-18h]
+  float v77; // [esp+58h] [ebp-14h]
+  long double v78; // [esp+5Ch] [ebp-10h]
+  long double v79; // [esp+64h] [ebp-8h]
+
+  memset(a1, 0, 152);
+  TOKEN_GetSpecific(thandle, aCamera);
+  TOKEN_GetSpecific(thandle, &aViewpoint[1]);
+  TOKEN_Get(thandle, 0);
+  v2 = strtod(&token, 0);
+  v3 = thandle;
+  *(float *)(a1 + 96) = v2;
+  TOKEN_Get(v3, 0);
+  v4 = strtod(&token, 0);
+  v5 = thandle;
+  *(float *)(a1 + 100) = v4;
+  TOKEN_Get(v5, 0);
+  v6 = strtod(&token, 0);
+  v7 = thandle;
+  *(float *)(a1 + 104) = v6;
+  TOKEN_GetSpecific(v7, &aGeviewnormal[2]);
+  TOKEN_Get(thandle, 0);
+  v69 = strtod(&token, 0);
+  TOKEN_Get(thandle, 0);
+  v70 = strtod(&token, 0);
+  TOKEN_Get(thandle, 0);
+  v71 = strtod(&token, 0);
+  VECTOR3_NormalizeVector(&v69, &aViewangle[1]);
+  TOKEN_GetSpecific(thandle, &aViewangle[1]);
+  TOKEN_Get(thandle, 0);
+  v64 = 0;
+  v65 = 0;
+  v60 = 0;
+  v62 = 0;
+  v63 = 1065353216;
+  v61 = 1065353216;
+  v78 = fabs(v70);
+  v79 = fabs(v69);
+  VECTOR3_RotateVAV(0.0, -1.0);
+  VECTOR3_CrossProduct(&v72, &v69, &v66);
+  VECTOR3_ScaleVector(-1.0);
+  *(float *)(a1 + 36) = v69;
+  *(float *)(a1 + 40) = v70;
+  *(float *)(a1 + 44) = v71;
+  *(float *)(a1 + 24) = v66;
+  *(float *)(a1 + 28) = v67;
+  *(float *)(a1 + 32) = v68;
+  *(float *)(a1 + 12) = v72;
+  *(float *)(a1 + 16) = v73;
+  *(float *)(a1 + 20) = v74;
+  *(_DWORD *)(a1 + 132) = 1126157517;
+  *(float *)(a1 + 136) = *(float *)(a1 + 132) * flt_40206;
+  VECTOR3_ScaleVector(160.0);
+  VECTOR3_ScaleVector(100.0);
+  VECTOR3_ScaleVector(*(float *)(a1 + 132));
+  v57 = v72 + v66 + v69;
+  v58 = v73 + v67 + v70;
+  v59 = v74 + v68 + v71;
+  VECTOR3_VectorAdd(v75, &v66, &v69);
+  VECTOR3_NormalizeVector(&v57, &v66);
+  VECTOR3_NormalizeVector(v75, &v66);
+  VECTOR3_NormalizeVector(&v69, &v66);
+  v8 = v58 * v70 + v57 * v69 + v59 * v71;
+  v76 = v8;
+  v9 = *(float *)(a1 + 16) * flt_42670;
+  v10 = *(float *)(a1 + 28) * flt_42670;
+  v11 = flt_42670 * *(float *)(a1 + 40);
+  v12 = *(float *)(a1 + 12) * _ZEROVEC;
+  v13 = sqrt(1.0 - v8 * v76);
+  v14 = *(float *)(a1 + 24) * _ZEROVEC;
+  v77 = v13;
+  *(float *)(a1 + 120) = v76;
+  *(float *)(a1 + 124) = v77;
+  v15 = v12;
+  v16 = v75[1] * v70 + v75[0] * v69;
+  v17 = v9 + v15 + *(float *)(a1 + 20) * flt_42674;
+  v18 = v75[2] * v71;
+  *(float *)(a1 + 84) = v17;
+  v19 = v14;
+  v20 = v16;
+  v21 = *(float *)(a1 + 16) * flt_4264C;
+  v22 = v10 + v19 + *(float *)(a1 + 32) * flt_42674;
+  v23 = *(float *)(a1 + 36) * _ZEROVEC;
+  *(float *)(a1 + 88) = v22;
+  v24 = v21;
+  v25 = *(float *)(a1 + 28) * flt_4264C;
+  v26 = v11 + v23 + *(float *)(a1 + 44) * flt_42674;
+  v27 = *(float *)(a1 + 12) * _IVEC;
+  *(float *)(a1 + 92) = v26;
+  v28 = v24 + v27;
+  v29 = v25;
+  v30 = *(float *)(a1 + 40) * flt_4264C;
+  v31 = v28 + *(float *)(a1 + 20) * flt_42650;
+  v32 = *(float *)(a1 + 24) * _IVEC;
+  *(float *)(a1 + 48) = v31;
+  v33 = v29 + v32;
+  v34 = v30;
+  v35 = *(float *)(a1 + 16) * flt_42658;
+  v36 = v33 + *(float *)(a1 + 32) * flt_42650;
+  v37 = *(float *)(a1 + 36) * _IVEC;
+  *(float *)(a1 + 52) = v36;
+  v38 = v34 + v37;
+  v39 = v35;
+  v40 = *(float *)(a1 + 28) * flt_42658;
+  v41 = v38 + *(float *)(a1 + 44) * flt_42650;
+  v42 = *(float *)(a1 + 12) * _JVEC;
+  *(float *)(a1 + 56) = v41;
+  v43 = v39 + v42;
+  v44 = v40;
+  v45 = *(float *)(a1 + 40) * flt_42658;
+  v46 = v43 + *(float *)(a1 + 20) * flt_4265C;
+  v47 = *(float *)(a1 + 24) * _JVEC;
+  *(float *)(a1 + 60) = v46;
+  v48 = v44 + v47;
+  v49 = v45;
+  v50 = *(float *)(a1 + 16) * flt_42664;
+  v51 = v48 + *(float *)(a1 + 32) * flt_4265C;
+  v52 = *(float *)(a1 + 28) * flt_42664;
+  *(float *)(a1 + 64) = v51;
+  v53 = v52 + *(float *)(a1 + 24) * _KVEC + *(float *)(a1 + 32) * flt_42668;
+  v54 = v50 + *(float *)(a1 + 12) * _KVEC + *(float *)(a1 + 20) * flt_42668;
+  *(float *)(a1 + 68) = v49 + *(float *)(a1 + 36) * _JVEC + *(float *)(a1 + 44) * flt_4265C;
+  *(float *)(a1 + 72) = v54;
+  v76 = v20 + v18;
+  result = LODWORD(v76);
+  *(float *)(a1 + 76) = v53;
+  *(_DWORD *)(a1 + 128) = result;
+  v56 = *(float *)(a1 + 40) * flt_42664 + *(float *)(a1 + 36) * _KVEC + *(float *)(a1 + 44) * flt_42668;
+  _aspect_ratio = 1.6;
+  *(float *)(a1 + 80) = v56;
+  _fixed_inv_aspect_ratio = 640;
+  _inv_aspect_ratio = 0.625;
+  return result;
+}
+
+
+// ---- ReadBSPPolygon_ @ 14338
+// D:\SOURCE\PREY\loader.c
+int __fastcall ReadBSPPolygon(int a1)
+{
+  int v2; // esi
+  char v3; // dl
+  _DWORD *v4; // ecx
+  int v5; // edi
+  int v6; // edx
+  int v7; // eax
+  int v8; // ebx
+  int v9; // eax
+  int v10; // eax
+  double v11; // st7
+  int v12; // eax
+  double v13; // st7
+  int v14; // eax
+  double v15; // st7
+  int v16; // eax
+  double v17; // st7
+  int v18; // eax
+  double v19; // st7
+  int v20; // eax
+  double v21; // st7
+  int v22; // eax
+  double v23; // st7
+  int v24; // eax
+  double v25; // st7
+  float v27; // [esp-8h] [ebp-ECh]
+  float v28; // [esp-4h] [ebp-E8h]
+  _DWORD v29[50]; // [esp+0h] [ebp-E4h] BYREF
+  _DWORD v30[7]; // [esp+C8h] [ebp-1Ch] BYREF
+
+  TOKEN_GetInteger(thandle, v30, 0);
+  v2 = 176 * v30[0] + *(_DWORD *)(a1 + 48);
+  v3 = byte_4261C;
+  v4 = v29;
+  *(_BYTE *)v2 = byte_4261C;
+  byte_4261C = v3 + 1;
+  v5 = 0;
+  TOKEN_GetSpecific(thandle, &aIverts[2]);
+  while ( TOKEN_TokenAvailable(thandle, 0) == 1 )
+  {
+    TOKEN_GetInteger(thandle, v4, 0);
+    ++v5;
+    ++v4;
+  }
+  *(_DWORD *)(v2 + 4) = v5;
+  v6 = 0;
+  v7 = SafeMalloc(4 * v5);
+  v8 = *(_DWORD *)(v2 + 4);
+  *(_DWORD *)(v2 + 8) = v7;
+  if ( v8 > 0 )
+  {
+    v9 = 0;
+    do
+    {
+      *(_DWORD *)(*(_DWORD *)(v2 + 8) + v9 * 4) = 32 * v29[v9] + *(_DWORD *)(a1 + 56);
+      ++v6;
+      ++v9;
+    }
+    while ( v6 < *(_DWORD *)(v2 + 4) );
+  }
+  TOKEN_GetSpecific(thandle, &aZtname[2]);
+  TOKEN_Get(thandle, 0);
+  v10 = strcmp(&token, &aENull[2]);
+  if ( v10 )
+    v10 = WAD_CacheLumpName(&token, mainzone, 1);
+  *(_DWORD *)(v2 + 92) = v10;
+  TOKEN_GetSpecific(thandle, &a2Ztu[3]);
+  TOKEN_Get(thandle, 0);
+  v11 = strtod(&token, 0);
+  v12 = thandle;
+  *(float *)(v2 + 36) = v11;
+  TOKEN_Get(v12, 0);
+  v13 = strtod(&token, 0);
+  v14 = thandle;
+  *(float *)(v2 + 40) = v13;
+  TOKEN_Get(v14, 0);
+  v15 = strtod(&token, 0);
+  v16 = thandle;
+  *(float *)(v2 + 44) = v15;
+  TOKEN_GetSpecific(v16, &aNtv[1]);
+  TOKEN_Get(thandle, 0);
+  v17 = strtod(&token, 0);
+  v18 = thandle;
+  *(float *)(v2 + 48) = v17;
+  TOKEN_Get(v18, 0);
+  *(float *)(v2 + 52) = strtod(&token, 0);
+  TOKEN_Get(thandle, 0);
+  v19 = strtod(&token, 0);
+  v20 = thandle;
+  *(float *)(v2 + 56) = v19;
+  TOKEN_GetSpecific(v20, &aTo[1]);
+  TOKEN_Get(thandle, 0);
+  v21 = strtod(&token, 0);
+  v22 = thandle;
+  *(float *)(v2 + 24) = v21;
+  TOKEN_Get(v22, 0);
+  v23 = strtod(&token, 0);
+  v24 = thandle;
+  *(float *)(v2 + 28) = v23;
+  TOKEN_Get(v24, 0);
+  v25 = strtod(&token, 0);
+  v28 = *(float *)(v2 + 168);
+  v27 = *(float *)(v2 + 160);
+  *(float *)(v2 + 32) = v25;
+  XYZatUV(v27, v28);
+  InitPolygon(v2, v2 + 24, v2 + 28, v2 + 32);
+  return v30[0];
+}
+
+
+// ---- FreeBSPPolygon_ @ 14594
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeBSPPolygon(int a1)
+{
+  return SafeFree(*(_DWORD *)(a1 + 8));
+}
+
+
+// ---- FreeVertexComponents_ @ 14598
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeBSPPolygon(int a1)
+{
+  return SafeFree(*(_DWORD *)(a1 + 8));
+}
+
+
+// ---- ReadBSPNode_ @ 145A0
+// D:\SOURCE\PREY\loader.c
+int __fastcall ReadBSPNode(_DWORD *a1)
+{
+  __int16 *v2; // ecx
+  double v3; // st7
+  int v4; // eax
+  double v5; // st7
+  int v6; // eax
+  __int64 v7; // rax
+  int v8; // eax
+  int v9; // eax
+  __int16 v10; // dx
+  int v11; // edx
+  int v12; // eax
+  int v13; // edi
+  int v14; // ebp
+  int v15; // edx
+  int v16; // eax
+  int v17; // ebx
+  int v18; // eax
+  int v19; // eax
+  int v20; // ebx
+  int v21; // edx
+  int v22; // ebx
+  int v23; // edx
+  int v24; // eax
+  float *v25; // eax
+  int result; // eax
+  _DWORD v27[1000]; // [esp+0h] [ebp-FCCh] BYREF
+  int v28; // [esp+FA0h] [ebp-2Ch] BYREF
+  int v29; // [esp+FA4h] [ebp-28h] BYREF
+  int v30; // [esp+FA8h] [ebp-24h] BYREF
+  int v31; // [esp+FACh] [ebp-20h]
+  int v32; // [esp+FB0h] [ebp-1Ch]
+
+  TOKEN_GetSpecific(thandle, &aNode[1]);
+  TOKEN_GetInteger(thandle, &v28, 0);
+  v2 = (__int16 *)(68 * v28 + a1[11]);
+  memset(v2, 0, 68);
+  *((_DWORD *)v2 + 1) = v28;
+  TOKEN_GetSpecific(thandle, &aA[3]);
+  TOKEN_Get(thandle, 0);
+  v3 = strtod(&token, 0);
+  v4 = thandle;
+  *((float *)v2 + 6) = v3;
+  TOKEN_GetSpecific(v4, &aB[2]);
+  TOKEN_Get(thandle, 0);
+  v5 = strtod(&token, 0);
+  v6 = thandle;
+  *((float *)v2 + 7) = v5;
+  TOKEN_GetSpecific(v6, &aRc[2]);
+  TOKEN_Get(thandle, 0);
+  *((float *)v2 + 8) = strtod(&token, 0);
+  TOKEN_GetSpecific(thandle, &aUrd[2]);
+  TOKEN_Get(thandle, 0);
+  *((float *)v2 + 9) = strtod(&token, 0);
+  GetNodeOffsets(v2, &aThinid[2]);
+  TOKEN_GetSpecific(thandle, &aThinid[2]);
+  TOKEN_Get(thandle, 0);
+  v7 = atoi(&token, &aAlOutid[3]);
+  *((_DWORD *)v2 + 2) = v7;
+  TOKEN_GetSpecific(thandle, HIDWORD(v7));
+  TOKEN_Get(thandle, 0);
+  v8 = atoi(&token, 0);
+  if ( v8 == -1 )
+    v9 = 0;
+  else
+    v9 = a1[16] + 8 * v8;
+  *((_DWORD *)v2 + 3) = v9;
+  TOKEN_Get(thandle, 1);
+  *v2 = 0;
+  v31 = 1;
+  v2[1] = 0;
+  memset(v27, 0, sizeof(v27));
+  if ( !strcmp(&token, &aIzsamenormal[2]) )
+  {
+    v32 = 0;
+    do
+    {
+      TOKEN_Get(thandle, 1);
+      if ( !strcmp(&token, &aZpolygon[1]) )
+      {
+        v27[*v2] = ReadBSPPolygon((int)a1);
+        v10 = *v2 + 1;
+        v31 = 0;
+        *v2 = v10;
+      }
+      else
+      {
+        v32 = 1;
+      }
+      v11 = v31;
+      if ( !v31 )
+      {
+        *((_DWORD *)v2 + 12) = SafeMalloc(4 * *v2);
+        v12 = 0;
+        while ( v11 < *v2 )
+        {
+          v13 = 176 * v27[v12++];
+          ++v11;
+          *(_DWORD *)(*((_DWORD *)v2 + 12) + v12 * 4 - 4) = a1[12] + v13;
+        }
+      }
+    }
+    while ( !v32 );
+  }
+  memset(v27, 0, sizeof(v27));
+  if ( !strcmp(&token, aOppnormal) )
+  {
+    v14 = 0;
+    do
+    {
+      TOKEN_Get(thandle, 1);
+      if ( !strcmp(&token, &aZpolygon[1]) )
+      {
+        v27[*(int *)v2 >> 16] = ReadBSPPolygon((int)a1);
+        ++v2[1];
+      }
+      else
+      {
+        v14 = 1;
+      }
+      v15 = 0;
+      *((_DWORD *)v2 + 13) = SafeMalloc(4 * (*(int *)v2 >> 16));
+      v16 = 0;
+      while ( v15 < *(int *)v2 >> 16 )
+      {
+        v17 = 176 * v27[v16++];
+        ++v15;
+        *(_DWORD *)(*((_DWORD *)v2 + 13) + v16 * 4 - 4) = v17 + a1[12];
+      }
+    }
+    while ( !v14 );
+  }
+  if ( !strcmp(&token, &aEnfront[2]) )
+  {
+    TOKEN_GetInteger(thandle, &v29, 0);
+    v18 = thandle;
+    *((_DWORD *)v2 + 15) = 68 * v29 + a1[11];
+    TOKEN_Get(v18, 1);
+  }
+  if ( !strcmp(&token, &aBack[2]) )
+  {
+    TOKEN_GetInteger(thandle, &v30, 0);
+    v19 = thandle;
+    *((_DWORD *)v2 + 16) = 68 * v30 + a1[11];
+    TOKEN_Get(v19, 1);
+  }
+  TOKEN_UnGet(thandle);
+  v20 = 0;
+  v21 = 0;
+  if ( *v2 > 0 )
+  {
+    do
+    {
+      v24 = *(_DWORD *)(v21 + *((_DWORD *)v2 + 12));
+      v21 += 4;
+      ++v20;
+      *(float *)(v24 + 12) = *((float *)v2 + 6);
+      v24 += 12;
+      *(_DWORD *)(v24 + 4) = *((_DWORD *)v2 + 7);
+      *(_DWORD *)(v24 + 8) = *((_DWORD *)v2 + 8);
+    }
+    while ( v20 < *v2 );
+    v22 = 0;
+    v23 = 0;
+  }
+  else
+  {
+    v22 = 0;
+    v23 = 0;
+  }
+  while ( 1 )
+  {
+    result = *(int *)v2 >> 16;
+    if ( v23 >= result )
+      break;
+    v25 = *(float **)(v22 + *((_DWORD *)v2 + 13));
+    v22 += 4;
+    ++v23;
+    v25[3] = -*((float *)v2 + 6);
+    v25 += 3;
+    v25[1] = -*((float *)v2 + 7);
+    v25[2] = -*((float *)v2 + 8);
+  }
+  return result;
+}
+
+
+// ---- FreeBSPNode_ @ 149B0
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeBSPNode(int result)
+{
+  int v1; // edx
+
+  v1 = result;
+  if ( *(_WORD *)result )
+    result = SafeFree(*(_DWORD *)(result + 48));
+  if ( *(_WORD *)(v1 + 2) )
+    return SafeFree(*(_DWORD *)(v1 + 52));
+  return result;
+}
+
+
+// ---- LoadVertexComponents_ @ 149D4
+// D:\SOURCE\PREY\loader.c
+void __fastcall LoadVertexComponents(int *a1, _DWORD *a2, int a3)
+{
+  int v4; // eax
+  float *v5; // ebx
+  int i; // ecx
+
+  TOKEN_GetSpecific(thandle, a3);
+  TOKEN_GetInteger(thandle, a2, 0);
+  v4 = SafeMalloc(16 * *a2);
+  *a1 = v4;
+  v5 = (float *)v4;
+  for ( i = 0; i < *a2; v5 += 4 )
+  {
+    TOKEN_Get(thandle, 1);
+    ++i;
+    *v5 = strtod(&token, 0);
+  }
+}
+
+
+// ---- LoadVertices_ @ 14A38
+// D:\SOURCE\PREY\loader.c
+int __fastcall LoadVertices(_DWORD *a1)
+{
+  __int64 v2; // rax
+  int v3; // edi
+  __int64 v4; // rax
+  int v5; // ebx
+  float *v6; // ecx
+  int v7; // edx
+  int v8; // eax
+  int v10; // [esp+0h] [ebp-1Ch]
+
+  TOKEN_GetSpecific(thandle, aNumverts);
+  TOKEN_GetInteger(thandle, a1 + 1, 0);
+  v10 = a1[1];
+  v2 = SafeMalloc(32 * v10);
+  a1[14] = v2;
+  v3 = 0;
+  v4 = SafeMalloc(12 * HIDWORD(v2));
+  v5 = v4;
+  v6 = (float *)a1[14];
+  a1[13] = v4;
+  if ( SHIDWORD(v4) > 0 )
+  {
+    do
+    {
+      TOKEN_Get(thandle, 1);
+      *(_DWORD *)v5 = 16 * atoi(&token, 1) + a1[8];
+      TOKEN_Get(thandle, 0);
+      v7 = 16 * atoi(&token, 0) + a1[9];
+      v8 = thandle;
+      *(_DWORD *)(v5 + 4) = v7;
+      TOKEN_Get(v8, 0);
+      *(_DWORD *)(v5 + 8) = 16 * atoi(&token, 0) + a1[10];
+      *v6 = **(float **)v5;
+      LODWORD(v4) = *(_DWORD *)(v5 + 4);
+      v5 += 12;
+      v6[1] = *(float *)v4;
+      v6 += 8;
+      ++v3;
+      LODWORD(v4) = v10;
+      *(v6 - 6) = **(float **)(v5 - 4);
+    }
+    while ( v3 < v10 );
+  }
+  return v4;
+}
+
+
+// ---- FreeVertices_ @ 14B30
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeVertices(int a1)
+{
+  SafeFree(*(_DWORD *)(a1 + 56));
+  return SafeFree(*(_DWORD *)(a1 + 52));
+}
+
+
+// ---- LoadMap_ @ 14B48
+// D:\SOURCE\PREY\loader.c
+int __fastcall LoadMap(char *a1, _DWORD *a2, int a3)
+{
+  char *v4; // edi
+  char *v5; // esi
+  char v6; // al
+  char v7; // al
+  char *v8; // esi
+  char *v9; // edi
+  char v10; // al
+  char v11; // al
+  double v13; // st7
+  int v14; // eax
+  int v15; // edx
+  int v16; // edx
+  int v17; // [esp+4h] [ebp-1B8h]
+  char v18[256]; // [esp+8h] [ebp-1B4h] BYREF
+  float v19[38]; // [esp+108h] [ebp-B4h] BYREF
+  int v20; // [esp+1A0h] [ebp-1Ch]
+  char *v21; // [esp+1A4h] [ebp-18h]
+  int v22; // [esp+1A8h] [ebp-14h]
+
+  v21 = a1;
+  v22 = a3;
+  v4 = v18;
+  v5 = a1;
+  do
+  {
+    v6 = *v5;
+    *v4 = *v5;
+    if ( !v6 )
+      break;
+    v7 = v5[1];
+    v5 += 2;
+    v4[1] = v7;
+    v4 += 2;
+  }
+  while ( v7 );
+  v8 = &aIewBsp[3];
+  v9 = &v18[strlen(v18)];
+  do
+  {
+    v10 = *v8;
+    *v9 = *v8;
+    if ( !v10 )
+      break;
+    v11 = v8[1];
+    v8 += 2;
+    v9[1] = v11;
+    v9 += 2;
+  }
+  while ( v11 );
+  if ( SafeFileExists(v18, (char *)a2) )
+  {
+    InitVolumeData(v21);
+    if ( v20 )
+    {
+      CLI_printf(" world address %p\n", a2);
+      thandle = TOKEN_Load(v18, &aMtexturelength[1], 0);
+      TOKEN_Reset();
+      shademem = 0;
+      InitCamera(v22);
+      TOKEN_GetSpecific(thandle, &aMtexturelength[1]);
+      TOKEN_Get(thandle, 0);
+      v13 = strtod(&token, 0);
+      _texture_unit_length = v13;
+      _texture_scale = 1.0 / (v13 * _texture_unit_length);
+      LoadVertexComponents(a2 + 8, a2 + 5, (int)aXcomponents);
+      LoadVertexComponents(a2 + 9, a2 + 6, (int)aYcomponents);
+      LoadVertexComponents(a2 + 10, a2 + 7, (int)aZcomponents);
+      LoadVertices(a2);
+      v19[3] = 1.0;
+      memset(&v19[4], 0, 12);
+      v19[7] = 1.0;
+      memset(&v19[8], 0, 12);
+      v19[11] = 1.0;
+      memset(&v19[24], 0, 12);
+      TransformVertices(a2, v19);
+      TOKEN_GetSpecific(thandle, aNumpolys);
+      TOKEN_GetInteger(thandle, a2, 0);
+      a2[12] = SafeMalloc(176 * *a2);
+      InitPolygonShademaps(v20, a2);
+      TOKEN_GetSpecific(thandle, &aIznumnodes[2]);
+      TOKEN_GetInteger(thandle, a2 + 2, 0);
+      v14 = SafeMalloc(68 * a2[2]);
+      v17 = a2[2];
+      v15 = 0;
+      a2[11] = v14;
+      CLI_printf(&aZreadingBspTre[1], v17);
+      if ( (int)a2[2] > 0 )
+      {
+        do
+        {
+          ReadBSPNode(a2);
+          ++v15;
+        }
+        while ( v15 < a2[2] );
+      }
+      SetMipdists(v22);
+      fprintf(outp, "\n shademem %f", *(float *)&shademem);
+      v16 = (unsigned __int64)SafeClose(v20, v15) >> 32;
+      TOKEN_Free(thandle, v16);
+      return 1;
+    }
+    else
+    {
+      return 0;
+    }
+  }
+  else
+  {
+    CLI_printf("Could not find: %s\n", v18);
+    return 0;
+  }
+}
+
+
+// ---- InsureDataIntegrity_ @ 14DFC
+// D:\SOURCE\PREY\loader.c
+void __fastcall __noreturn InsureDataIntegrity(int *a1, int a2, int a3, int a4)
+{
+  int v4; // edx
+  int v5; // edi
+  __int16 *v6; // edx
+  int v7; // esi
+  int v8; // ebx
+  int v9; // ecx
+  int v10; // ecx
+  int v11; // edi
+  int v12; // esi
+  int v13; // [esp+10h] [ebp-2Ch]
+  int v14; // [esp+14h] [ebp-28h]
+  int v15; // [esp+18h] [ebp-24h]
+  int v16; // [esp+1Ch] [ebp-20h]
+  int v18; // [esp+24h] [ebp-18h]
+  int v19; // [esp+28h] [ebp-14h]
+  double v20; // [esp+2Ch] [ebp-10h]
+  float v21; // [esp+34h] [ebp-8h]
+  float v22; // [esp+38h] [ebp-4h]
+
+  v18 = fopen(&aVenguvDat[1], aWt, a3, a4);
+  v4 = 0;
+  v15 = 0;
+  if ( a1[2] > 0 )
+  {
+    v14 = 0;
+    do
+    {
+      v5 = 0;
+      v19 = 0;
+      v6 = (__int16 *)(v14 + a1[11]);
+      while ( *v6 > v19 )
+      {
+        v7 = *(_DWORD *)(v5 + *((_DWORD *)v6 + 12));
+        v8 = 0;
+        if ( *(int *)(v7 + 4) > 0 )
+        {
+          v9 = 0;
+          do
+          {
+            v20 = *((float *)v6 + 7) * *(float *)(*(_DWORD *)(v9 + *(_DWORD *)(v7 + 8)) + 4)
+                + *((float *)v6 + 6) * **(float **)(v9 + *(_DWORD *)(v7 + 8))
+                + *((float *)v6 + 8) * *(float *)(*(_DWORD *)(v9 + *(_DWORD *)(v7 + 8)) + 8)
+                + *((float *)v6 + 9);
+            if ( fabs(v20) > dbl_40373 )
+              printf("\ndist = %f!", v20);
+            ++v8;
+            v9 += 4;
+          }
+          while ( v8 < *(_DWORD *)(v7 + 4) );
+        }
+        v5 += 4;
+        ++v19;
+      }
+      v4 = (int)a1;
+      v14 += 68;
+      ++v15;
+    }
+    while ( v15 < a1[2] );
+  }
+  v16 = 0;
+  if ( *a1 > 0 )
+  {
+    v13 = 0;
+    do
+    {
+      v10 = v13 + a1[12];
+      v11 = 0;
+      fprintf(v18, "\n\npoly %ld\n", v16);
+      if ( *(int *)(v10 + 4) > 0 )
+      {
+        v12 = 0;
+        do
+        {
+          UVatXYZ(
+            **(float **)(v12 + *(_DWORD *)(v10 + 8)),
+            *(float *)(*(_DWORD *)(v12 + *(_DWORD *)(v10 + 8)) + 4),
+            *(float *)(*(_DWORD *)(v12 + *(_DWORD *)(v10 + 8)) + 8));
+          v12 += 4;
+          ++v11;
+          fprintf(v18, "\nu %f v %f", v21, v22);
+        }
+        while ( v11 < *(_DWORD *)(v10 + 4) );
+      }
+      v4 = (int)a1;
+      v13 += 176;
+      ++v16;
+    }
+    while ( v16 < *a1 );
+  }
+  fclose(v18);
+  exit(0, v4);
+}
+
+
+// ---- FreeWorld_ @ 14FC0
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeWorld(int *a1)
+{
+  int v2; // ecx
+  int v3; // esi
+  int v4; // esi
+  int v5; // ebx
+  int v6; // ecx
+  int v7; // esi
+  int v8; // ebx
+
+  FreeVolumeData(a1, a1);
+  SafeFree(a1[8]);
+  SafeFree(a1[9]);
+  SafeFree(a1[10]);
+  SafeFree(a1[14]);
+  SafeFree(a1[13]);
+  v2 = 0;
+  if ( *a1 > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      ++v2;
+      SafeFree(*(_DWORD *)(v3 + a1[12] + 8));
+      v3 += 176;
+    }
+    while ( v2 < *a1 );
+  }
+  v4 = 0;
+  if ( *a1 > 0 )
+  {
+    v5 = 0;
+    do
+    {
+      SafeFree(*(_DWORD *)(v5 + a1[12] + 120));
+      ++v4;
+      SafeFree(*(_DWORD *)(v5 + a1[12] + 124));
+      v5 += 176;
+    }
+    while ( v4 < *a1 );
+  }
+  SafeFree(a1[12]);
+  v6 = 0;
+  if ( a1[2] > 0 )
+  {
+    v7 = 0;
+    do
+    {
+      v8 = v7 + a1[11];
+      if ( *(_WORD *)v8 )
+        SafeFree(*(_DWORD *)(v8 + 48));
+      if ( *(_WORD *)(v8 + 2) )
+        SafeFree(*(_DWORD *)(v8 + 52));
+      ++v6;
+      v7 += 68;
+    }
+    while ( v6 < a1[2] );
+  }
+  return SafeFree(a1[11]);
+}
+
+
+// ---- InitCellPolyhedron_ @ 1509C
+// D:\SOURCE\PREY\loader.c
+_DWORD *__fastcall InitCellPolyhedron(_DWORD *a1, _DWORD *a2)
+{
+  int v3; // edx
+  int v4; // esi
+  __int64 v5; // rax
+  float *v6; // ecx
+  int v7; // ebx
+  _DWORD *v8; // eax
+  _DWORD *result; // eax
+  int v10; // ebx
+  __int64 v11; // rax
+  int v12; // edi
+  _DWORD *v13; // eax
+  _DWORD *v14; // esi
+  int i; // ecx
+  double v16; // [esp+0h] [ebp-3Ch] BYREF
+  double v17; // [esp+8h] [ebp-34h] BYREF
+  double v18; // [esp+10h] [ebp-2Ch] BYREF
+  int v19; // [esp+18h] [ebp-24h] BYREF
+  int v20; // [esp+1Ch] [ebp-20h]
+  int v21; // [esp+20h] [ebp-1Ch]
+  _DWORD *v22; // [esp+24h] [ebp-18h]
+
+  v22 = a1;
+  memset(a1, 0, 32);
+  SafeRead(*a2, v22 + 2, 4);
+  v3 = v22[2];
+  if ( v3 )
+  {
+    v4 = 0;
+    v5 = SafeMalloc(32 * v3);
+    v6 = (float *)v5;
+    v7 = *(_DWORD *)(HIDWORD(v5) + 8);
+    *(_DWORD *)(HIDWORD(v5) + 16) = v5;
+    if ( v7 > 0 )
+    {
+      do
+      {
+        SafeRead(*a2, &v18, 8);
+        SafeRead(*a2, &v17, 8);
+        ++v4;
+        SafeRead(*a2, &v16, 8);
+        v8 = v22;
+        *v6 = v18;
+        v6[1] = v17;
+        v6[2] = v16;
+        v6 += 8;
+      }
+      while ( v4 < v8[2] );
+    }
+  }
+  SafeRead(*a2, v22 + 3, 4);
+  result = v22;
+  v10 = v22[3];
+  if ( v10 )
+  {
+    v11 = SafeMalloc(176 * v10);
+    *(_DWORD *)(HIDWORD(v11) + 20) = v11;
+    memset(v22[5], 0, 176 * *(_DWORD *)(HIDWORD(v11) + 12));
+    result = v22;
+    v21 = 0;
+    v12 = v22[5];
+    if ( (int)v22[3] > 0 )
+    {
+      v20 = v12 + 4;
+      do
+      {
+        SafeRead(*a2, v20, 4);
+        v13 = (_DWORD *)SafeMalloc(4 * *(_DWORD *)(v12 + 4));
+        *(_DWORD *)(v12 + 8) = v13;
+        v14 = v13;
+        for ( i = 0; i < *(_DWORD *)(v12 + 4); ++v14 )
+        {
+          SafeRead(*a2, &v19, 4);
+          *v14 = 32 * v19 + v22[4];
+          ++i;
+        }
+        v20 += 176;
+        result = (_DWORD *)++v21;
+        v12 += 176;
+      }
+      while ( v21 < v22[3] );
+    }
+  }
+  return result;
+}
+
+
+// ---- FreeCellPolyhedron_ @ 15254
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeCellPolyhedron(int result)
+{
+  int v1; // ecx
+  int v2; // edx
+  int i; // ebx
+
+  v1 = result;
+  if ( *(_DWORD *)(result + 8) )
+    result = SafeFree(*(_DWORD *)(result + 16));
+  v2 = *(_DWORD *)(v1 + 20);
+  for ( i = 0; i < *(_DWORD *)(v1 + 12); v2 += 176 )
+  {
+    result = SafeFree(*(_DWORD *)(v2 + 8));
+    ++i;
+  }
+  if ( *(_DWORD *)(v1 + 12) )
+    return SafeFree(*(_DWORD *)(v1 + 20));
+  return result;
+}
+
+
+// ---- InitVolumeData_ @ 152A0
+// D:\SOURCE\PREY\loader.c
+int __fastcall InitVolumeData(char *a1, char *a2, int *a3)
+{
+  char *v3; // edi
+  char v5; // al
+  char v6; // al
+  char *v7; // esi
+  char *v8; // edi
+  char v9; // al
+  char v10; // al
+  __int64 v11; // rax
+  int v12; // eax
+  char *v13; // edx
+  int v14; // esi
+  __int64 v15; // rax
+  _DWORD *v16; // edi
+  int v17; // ecx
+  int v18; // eax
+  int v19; // eax
+  int v20; // esi
+  int *v21; // edi
+  int v22; // eax
+  int v23; // ecx
+  int v24; // esi
+  char v26[256]; // [esp+0h] [ebp-128h] BYREF
+  int v27; // [esp+100h] [ebp-28h] BYREF
+  int v28; // [esp+104h] [ebp-24h] BYREF
+  char *v29; // [esp+108h] [ebp-20h]
+  int v30; // [esp+10Ch] [ebp-1Ch]
+  int v31; // [esp+110h] [ebp-18h]
+  int v32; // [esp+114h] [ebp-14h]
+
+  v29 = a2;
+  v3 = v26;
+  do
+  {
+    v5 = *a1;
+    *v3 = *a1;
+    if ( !v5 )
+      break;
+    v6 = a1[1];
+    a1 += 2;
+    v3[1] = v6;
+    v3 += 2;
+  }
+  while ( v6 );
+  v7 = &aMBin[1];
+  v8 = &v26[strlen(v26)];
+  do
+  {
+    v9 = *v7;
+    *v8 = *v7;
+    if ( !v9 )
+      break;
+    v10 = v7[1];
+    v7 += 2;
+    v8[1] = v10;
+    v8 += 2;
+  }
+  while ( v10 );
+  if ( SafeFileExists(v26, a2) )
+  {
+    v12 = SafeOpenRead(v26, 0, a3);
+    v13 = v29;
+    *a3 = v12;
+    SafeRead(v12, v13 + 12, 4);
+    SafeRead(*a3, v29 + 16, 4);
+    SafeRead(*a3, v29 + 8, 4);
+    v31 = *((_DWORD *)v29 + 3);
+    v30 = *((_DWORD *)v29 + 4);
+    v28 = *((_DWORD *)v29 + 2);
+    _numincellbytes = (v31 + 7) >> 3;
+    _numnodebytes = (v28 + 7) >> 3;
+    _currincellvis = SafeMalloc((v31 + 7) >> 3);
+    _currnodevis = SafeMalloc(_numnodebytes);
+    v14 = 0;
+    v15 = SafeMalloc(32 * v31);
+    *(_DWORD *)(HIDWORD(v15) + 60) = v15;
+    v16 = (_DWORD *)v15;
+    if ( v31 > 0 )
+    {
+      v17 = v15 + 4;
+      do
+      {
+        InitCellPolyhedron(v16, a3);
+        SafeRead(*a3, v17, 4);
+        v18 = SafeMalloc(v16[1]);
+        v16[7] = v18;
+        SafeRead(*a3, v18, v16[1]);
+        SafeRead(*a3, v16, 4);
+        ++v14;
+        v19 = SafeMalloc(*v16);
+        v16[6] = v19;
+        v17 += 32;
+        SafeRead(*a3, v19, *v16);
+        v16 += 8;
+      }
+      while ( v14 < v31 );
+    }
+    v20 = v30;
+    v11 = SafeMalloc(8 * v30);
+    v32 = 0;
+    v21 = (int *)v11;
+    *(_DWORD *)(HIDWORD(v11) + 64) = v11;
+    if ( v20 > 0 )
+    {
+      do
+      {
+        SafeRead(*a3, &v28, 4);
+        v22 = v28;
+        *v21 = v28;
+        if ( v22 )
+          v21[1] = SafeMalloc(2 * v22);
+        v23 = 0;
+        if ( v28 > 0 )
+        {
+          v24 = 0;
+          do
+          {
+            SafeRead(*a3, &v27, 4);
+            *(_WORD *)(v21[1] + v24) = v27;
+            ++v23;
+            v24 += 2;
+          }
+          while ( v23 < v28 );
+        }
+        LODWORD(v11) = v32 + 1;
+        v21 += 2;
+        v32 = v11;
+      }
+      while ( (int)v11 < v30 );
+    }
+  }
+  else
+  {
+    LODWORD(v11) = CLI_printf("Could not find: %s\n", v26);
+    *a3 = 0;
+  }
+  return v11;
+}
+
+
+// ---- FreeVolumeData_ @ 15540
+// D:\SOURCE\PREY\loader.c
+int __fastcall FreeVolumeData(_DWORD *a1)
+{
+  int v2; // edx
+  int i; // ebx
+  int v4; // ebx
+  int j; // edx
+
+  v2 = a1[15];
+  for ( i = 0; i < a1[3]; v2 += 32 )
+  {
+    FreeCellPolyhedron(v2);
+    SafeFree(*(_DWORD *)(v2 + 28));
+    ++i;
+    SafeFree(*(_DWORD *)(v2 + 24));
+  }
+  v4 = a1[16];
+  for ( j = 0; j < a1[4]; v4 += 8 )
+  {
+    SafeFree(*(_DWORD *)(v4 + 4));
+    ++j;
+  }
+  SafeFree(_currincellvis);
+  SafeFree(_currnodevis);
+  SafeFree(a1[15]);
+  return SafeFree(a1[16]);
+}
+
+
+// ---- InitPolygonShademaps_ @ 155C0
+// D:\SOURCE\PREY\loader.c
+int __fastcall InitPolygonShademaps(int a1, int a2)
+{
+  int v3; // eax
+  int v4; // esi
+  int v5; // eax
+  int v6; // ebx
+  int v7; // ebp
+  int v8; // ebx
+  int v9; // eax
+  int v10; // edx
+  int v11; // edx
+  int Maps; // eax
+  double v14; // [esp+0h] [ebp-2Ch] BYREF
+  int v15; // [esp+8h] [ebp-24h] BYREF
+  int v16; // [esp+Ch] [ebp-20h] BYREF
+  int v17; // [esp+10h] [ebp-1Ch]
+  int i; // [esp+14h] [ebp-18h]
+
+  v17 = a2;
+  SURFACE_InitMapList();
+  v3 = SafeRead(a1, &v16, 4);
+  for ( i = 0; i < v16; ++i )
+  {
+    SafeRead(a1, &v15, 4);
+    v4 = *(_DWORD *)(v17 + 48) + 176 * v15;
+    SafeRead(a1, &v14, 8);
+    *(float *)(v4 + 160) = v14;
+    SafeRead(a1, &v14, 8);
+    *(float *)(v4 + 164) = v14;
+    SafeRead(a1, &v14, 8);
+    *(float *)(v4 + 168) = v14;
+    SafeRead(a1, &v14, 8);
+    *(float *)(v4 + 172) = v14;
+    SafeRead(a1, v4 + 128, 4);
+    SafeRead(a1, v4 + 132, 4);
+    v5 = *(_DWORD *)(v4 + 132);
+    v6 = v5 * *(_DWORD *)(v4 + 128);
+    *(_DWORD *)(v4 + 120) = SafeMalloc((*(_DWORD *)(v4 + 128) - 1) * (v5 - 1));
+    v7 = SafeMalloc(v6);
+    SafeRead(a1, v7, v6);
+    SURFACE_MungeShadeMap(v7, *(_DWORD *)(v4 + 128), *(_DWORD *)(v4 + 132), *(_DWORD *)(v4 + 120));
+    SafeFree(v7);
+    memset(v4 + 96, 0, 24);
+    v8 = 0;
+    v9 = SafeMalloc(4 * *(_DWORD *)(v4 + 132));
+    v10 = *(_DWORD *)(v4 + 132);
+    *(_DWORD *)(v4 + 124) = v9;
+    v3 = 0;
+    if ( v10 > 0 )
+    {
+      v11 = 0;
+      do
+      {
+        *(_DWORD *)(*(_DWORD *)(v4 + 124) + v11) = v3;
+        ++v8;
+        v3 += *(_DWORD *)(v4 + 128) - 1;
+        v11 += 4;
+      }
+      while ( v8 < *(_DWORD *)(v4 + 132) );
+    }
+  }
+  Maps = SURFACE_GenerateMaps(v3);
+  return SURFACE_FreeMapList(Maps);
+}
+
+
+// ---- FreePolygonShademaps_ @ 1575C
+// D:\SOURCE\PREY\loader.c
+int *__fastcall FreePolygonShademaps(int *result)
+{
+  int *v1; // ebx
+  int v2; // ecx
+  int v3; // edx
+
+  v1 = result;
+  v2 = 0;
+  if ( *result > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      SafeFree(*(_DWORD *)(v3 + v1[12] + 120));
+      ++v2;
+      result = (int *)SafeFree(*(_DWORD *)(v3 + v1[12] + 124));
+      v3 += 176;
+    }
+    while ( v2 < *v1 );
+  }
+  return result;
+}
+
+
+// ---- GetNodeOffsets_ @ 15798
+// D:\SOURCE\PREY\loader.c
+bool __fastcall GetNodeOffsets(int a1)
+{
+  _BOOL1 v2; // cf
+  float v4; // [esp+0h] [ebp-10h]
+  float v5; // [esp+4h] [ebp-Ch]
+  float v6; // [esp+8h] [ebp-8h]
+
+  v4 = fabs(*(float *)(a1 + 24));
+  v6 = fabs(*(float *)(a1 + 28));
+  v5 = fabs(*(float *)(a1 + 32));
+  if ( v4 <= (double)v6 )
+  {
+    if ( v6 > (double)v5 )
+    {
+      *(_DWORD *)(a1 + 16) = 8;
+      *(_DWORD *)(a1 + 20) = 0;
+      v2 = *(float *)(a1 + 28) > 0.0;
+      goto LABEL_7;
+    }
+LABEL_6:
+    *(_DWORD *)(a1 + 16) = 0;
+    *(_DWORD *)(a1 + 20) = 4;
+    v2 = *(float *)(a1 + 32) > 0.0;
+    goto LABEL_7;
+  }
+  if ( v4 <= (double)v5 )
+    goto LABEL_6;
+  *(_DWORD *)(a1 + 16) = 4;
+  *(_DWORD *)(a1 + 20) = 8;
+  v2 = *(float *)(a1 + 24) > 0.0;
+LABEL_7:
+  *(_DWORD *)(a1 + 56) = v2;
+  return v2;
+}
+
+
+// ---- InitPolygon_ @ 15838
+// D:\SOURCE\PREY\loader.c
+int __fastcall InitPolygon(int a1)
+{
+  int v2; // ecx
+  float **v3; // esi
+  float *v4; // edx
+  float v5; // eax
+  float v6; // eax
+  float v7; // eax
+  float v8; // eax
+  float v9; // eax
+  float v10; // eax
+  double v11; // st7
+  int v12; // esi
+  int result; // eax
+  int v14; // ecx
+  int v15; // esi
+  double v16; // st7
+  double v17; // st6
+  double v18; // st5
+  double v19; // st6
+  float v20; // [esp+8h] [ebp-50h]
+  float v21; // [esp+Ch] [ebp-4Ch]
+  float v22; // [esp+10h] [ebp-48h]
+  float v23; // [esp+2Ch] [ebp-2Ch]
+  float v24; // [esp+34h] [ebp-24h]
+  float v25; // [esp+38h] [ebp-20h]
+  float v26; // [esp+3Ch] [ebp-1Ch]
+  float v27; // [esp+40h] [ebp-18h]
+  float v28; // [esp+44h] [ebp-14h]
+  float v29; // [esp+48h] [ebp-10h]
+  float v30; // [esp+54h] [ebp-4h]
+
+  v2 = 0;
+  v25 = 1.0e20;
+  v26 = 1.0e20;
+  v24 = -1.0e20;
+  v27 = -1.0e20;
+  v28 = -1.0e20;
+  v20 = 0.0;
+  v22 = 0.0;
+  v21 = 0.0;
+  v29 = 1.0e20;
+  if ( *(int *)(a1 + 4) > 0 )
+  {
+    v3 = *(float ***)(a1 + 8);
+    do
+    {
+      v4 = *v3;
+      if ( v26 >= (double)(*v3)[3] )
+        v5 = v4[3];
+      else
+        v5 = v26;
+      v26 = v5;
+      if ( v25 >= (double)v4[4] )
+        v6 = v4[4];
+      else
+        v6 = v25;
+      v25 = v6;
+      if ( v29 >= (double)v4[5] )
+        v7 = v4[5];
+      else
+        v7 = v29;
+      v29 = v7;
+      if ( v28 <= (double)v4[3] )
+        v8 = v4[3];
+      else
+        v8 = v28;
+      v28 = v8;
+      if ( v27 <= (double)v4[4] )
+        v9 = v4[4];
+      else
+        v9 = v27;
+      v27 = v9;
+      if ( v24 <= (double)v4[5] )
+        v10 = v4[5];
+      else
+        v10 = v24;
+      ++v3;
+      ++v2;
+      v24 = v10;
+      v21 = v21 + v4[3];
+      v22 = v22 + v4[4];
+      v20 = v20 + v4[5];
+    }
+    while ( v2 < *(_DWORD *)(a1 + 4) );
+  }
+  v11 = 1.0 / (double)*(int *)(a1 + 4);
+  *(float *)(a1 + 136) = v26;
+  *(float *)(a1 + 140) = v25;
+  *(float *)(a1 + 144) = v29;
+  *(float *)(a1 + 148) = v28;
+  v12 = *(_DWORD *)(a1 + 4);
+  *(float *)(a1 + 152) = v27;
+  *(float *)&result = v24;
+  v14 = 0;
+  *(float *)(a1 + 156) = v24;
+  v30 = 0.0;
+  *(float *)(a1 + 72) = v21 * v11;
+  *(float *)(a1 + 76) = v22 * v11;
+  *(float *)(a1 + 80) = v11 * v20;
+  if ( v12 > 0 )
+  {
+    v15 = *(_DWORD *)(a1 + 8);
+    do
+    {
+      v16 = *(float *)(*(_DWORD *)v15 + 12) - *(float *)(a1 + 72);
+      v17 = *(float *)(*(_DWORD *)v15 + 16) - *(float *)(a1 + 76);
+      v18 = v17 * v17;
+      v19 = *(float *)(*(_DWORD *)v15 + 20) - *(float *)(a1 + 80);
+      v23 = v16 * v16 + v18 + v19 * v19;
+      if ( v30 <= (double)v23 )
+        *(float *)&result = v16 * v16 + v18 + v19 * v19;
+      else
+        *(float *)&result = v30;
+      v15 += 4;
+      ++v14;
+      v30 = *(float *)&result;
+    }
+    while ( v14 < *(_DWORD *)(a1 + 4) );
+  }
+  *(float *)(a1 + 84) = sqrt(v30);
+  return result;
+}
+

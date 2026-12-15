@@ -1,0 +1,168 @@
+// D:\SOURCE\PREY\vector3.c
+
+// ---- VECTOR3_VectorAdd_ @ 175A0
+// D:\SOURCE\PREY\vector3.c
+float *__fastcall VECTOR3_VectorAdd(float *result, float *a2, float *a3)
+{
+  *result = *a2 + *a3;
+  result[1] = a2[1] + a3[1];
+  result[2] = a2[2] + a3[2];
+  return result;
+}
+
+
+// ---- VECTOR3_VectorSub_ @ 175BC
+// D:\SOURCE\PREY\vector3.c
+float *__fastcall VECTOR3_VectorSub(float *result, float *a2, float *a3)
+{
+  *result = *a2 - *a3;
+  result[1] = a2[1] - a3[1];
+  result[2] = a2[2] - a3[2];
+  return result;
+}
+
+
+// ---- VECTOR3_ScaleVector_ @ 175D8
+// D:\SOURCE\PREY\vector3.c
+float *__fastcall VECTOR3_ScaleVector(float *result, float *a2, float a3)
+{
+  *result = *a2 * a3;
+  result[1] = a2[1] * a3;
+  result[2] = a3 * a2[2];
+  return result;
+}
+
+
+// ---- VECTOR3_VectorLength_ @ 175F4
+// D:\SOURCE\PREY\vector3.c
+double __fastcall VECTOR3_VectorLength(float *a1)
+{
+  float v2; // [esp+0h] [ebp-4h]
+
+  v2 = sqrt(a1[1] * a1[1] + *a1 * *a1 + a1[2] * a1[2]);
+  _get_errno_ptr();
+  return v2;
+}
+
+
+// ---- VECTOR3_NormalizeVector_ @ 17620
+// D:\SOURCE\PREY\vector3.c
+int __fastcall VECTOR3_NormalizeVector(float *a1)
+{
+  int result; // eax
+  double v3; // st7
+  double v4; // st6
+  double v5; // st5
+  double v6; // st7
+  float v7; // [esp+0h] [ebp-8h]
+
+  v7 = sqrt(a1[1] * a1[1] + *a1 * *a1 + a1[2] * a1[2]);
+  result = _get_errno_ptr();
+  v3 = 1.0 / v7;
+  v4 = *a1 * v3;
+  v5 = a1[1] * v3;
+  v6 = v3 * a1[2];
+  *a1 = v4;
+  a1[1] = v5;
+  a1[2] = v6;
+  return result;
+}
+
+
+// ---- VECTOR3_2x2Det_ @ 1766C
+// D:\SOURCE\PREY\vector3.c
+double __stdcall VECTOR3_2x2Det(float a1, float a2, float a3, float a4)
+{
+  return a1 * a4 - a3 * a2;
+}
+
+
+// ---- VECTOR3_CrossProduct_ @ 17684
+// D:\SOURCE\PREY\vector3.c
+float *__fastcall VECTOR3_CrossProduct(float *result, float *a2, float *a3)
+{
+  *result = a3[2] * a2[1] - a3[1] * a2[2];
+  result[1] = -(a3[2] * *a2 - *a3 * a2[2]);
+  result[2] = a3[1] * *a2 - *a3 * a2[1];
+  return result;
+}
+
+
+// ---- VECTOR3_TripleProduct_ @ 176FC
+// D:\SOURCE\PREY\vector3.c
+double __fastcall VECTOR3_TripleProduct(float *a1, float *a2, float *a3, int a4)
+{
+  float v6[4]; // [esp+0h] [ebp-10h] BYREF
+
+  LODWORD(v6[3]) = a4;
+  VECTOR3_CrossProduct(v6, a2, a3);
+  return a1[1] * v6[1] + *a1 * v6[0] + a1[2] * v6[2];
+}
+
+
+// ---- VECTOR3_DecomposeVector_ @ 17728
+// D:\SOURCE\PREY\vector3.c
+int __fastcall VECTOR3_DecomposeVector(float *a1, float *a2, float *a3)
+{
+  double v5; // st7
+  float v6; // [esp+0h] [ebp-8h]
+
+  v6 = sqrt(a1[1] * a1[1] + *a1 * *a1 + a1[2] * a1[2]);
+  _get_errno_ptr();
+  *a3 = v6;
+  v5 = 1.0 / *a3;
+  *a2 = *a1 * v5;
+  a2[1] = a1[1] * v5;
+  a2[2] = v5 * a1[2];
+  return LODWORD(v6);
+}
+
+
+// ---- VECTOR3_RotateVAV_ @ 17774
+// D:\SOURCE\PREY\vector3.c
+float *__userpurge VECTOR3_RotateVAV@<eax>(float *a1@<eax>, float *a2@<edx>, float *a3@<esi>, float a4, float a5)
+{
+  double v7; // st6
+  double v8; // st7
+  double v9; // st7
+  double v10; // st6
+  double v11; // st5
+  double v12; // st7
+  float v14; // [esp+0h] [ebp-44h] BYREF
+  float v15; // [esp+4h] [ebp-40h]
+  float v16; // [esp+8h] [ebp-3Ch]
+  float v17; // [esp+Ch] [ebp-38h]
+  float v18; // [esp+10h] [ebp-34h]
+  float v19; // [esp+14h] [ebp-30h]
+  float v20; // [esp+18h] [ebp-2Ch]
+  float v21; // [esp+1Ch] [ebp-28h]
+  float v22; // [esp+20h] [ebp-24h]
+  float v23; // [esp+24h] [ebp-20h]
+  float v24; // [esp+28h] [ebp-1Ch]
+  float v25; // [esp+2Ch] [ebp-18h]
+
+  v7 = a1[1] * a4;
+  v8 = a1[2] * a4;
+  v23 = *a1 * a4;
+  v24 = v7;
+  v25 = v8;
+  VECTOR3_CrossProduct(&v14, a2, a1);
+  v14 = v14 * a5;
+  v15 = v15 * a5;
+  v16 = a5 * v16;
+  v9 = (a2[1] * a1[1] + *a2 * *a1 + a2[2] * a1[2]) * (1.0 - a4);
+  v10 = *a2 * v9;
+  v11 = a2[1] * v9;
+  v12 = v9 * a2[2];
+  v20 = v10;
+  v21 = v11;
+  v22 = v12;
+  v17 = v23 + v14 + v20;
+  v18 = v24 + v15 + v21;
+  v19 = v25 + v16 + v22;
+  *a3 = v17;
+  a3[1] = v18;
+  a3[2] = v19;
+  return a3;
+}
+

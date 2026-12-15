@@ -1,0 +1,240 @@
+// D:\SOURCE\PREY\span.c
+
+// ---- GetSpan_ @ 17280
+// D:\SOURCE\PREY\span.c
+int GetSpan()
+{
+  int result; // eax
+
+  if ( (unsigned int)&loc_1869E + spancache + 2 <= spannodeptr )
+    Error(aSpanDepletedSp);
+  result = spannodeptr;
+  spannodeptr += 16;
+  return result;
+}
+
+
+// ---- InitSpanBuffer_ @ 172B4
+// D:\SOURCE\PREY\span.c
+int __fastcall InitSpanBuffer(int a1)
+{
+  int result; // eax
+  __int64 v2; // rax
+
+  if ( spanbufferstarted )
+    return ResetSpanBuffer(a1);
+  spanbufferstarted = 1;
+  spancache = SafeMalloc((char *)&loc_1869E + 2);
+  do
+  {
+    v2 = SafeMalloc(16);
+    *(int *)((char *)&spanbuffer + HIDWORD(v2)) = v2;
+    *(_DWORD *)v2 = -2;
+    *(_DWORD *)(v2 + 12) = v2;
+    *(_DWORD *)(v2 + 8) = v2;
+    result = *(int *)((char *)&spanbuffer + HIDWORD(v2));
+    *(_DWORD *)(result + 4) = -2;
+  }
+  while ( HIDWORD(v2) != 796 );
+  return result;
+}
+
+
+// ---- FreeSpanBuffer_ @ 1731C
+// D:\SOURCE\PREY\span.c
+int FreeSpanBuffer()
+{
+  int v0; // edx
+  int v1; // eax
+  int result; // eax
+
+  if ( spanbufferstarted )
+  {
+    v0 = 0;
+    spanbufferstarted = 0;
+    do
+    {
+      v1 = spanbuffer[v0++];
+      SafeFree(v1);
+    }
+    while ( v0 != 200 );
+    return SafeFree(spancache);
+  }
+  return result;
+}
+
+
+// ---- ResetSpanBuffer_ @ 17354
+// D:\SOURCE\PREY\span.c
+int ResetSpanBuffer()
+{
+  int result; // eax
+  int v1; // edx
+
+  spannodeptr = spancache;
+  for ( result = 0; result != 200; ++result )
+  {
+    v1 = spanbuffer[result];
+    *(_DWORD *)(v1 + 12) = v1;
+    *(_DWORD *)(v1 + 8) = v1;
+  }
+  return result * 4;
+}
+
+
+// ---- SpanDepth_ @ 1737C
+// D:\SOURCE\PREY\span.c
+int __fastcall SpanDepth(_DWORD *a1)
+{
+  int v2; // ecx
+  _DWORD *v3; // edx
+  int i; // ebx
+
+  v2 = -2;
+  v3 = (_DWORD *)a1[2];
+  for ( i = 0; v3 != a1; v3 = (_DWORD *)v3[2] )
+  {
+    printf("span%ld startx=%ld endx=%ld\n", i++, *v3, v3[1]);
+    if ( v2 + 1 == *v3 )
+      Error(aNonMergedSpan);
+    v2 = v3[1];
+  }
+  return i;
+}
+
+
+// ---- AddSpan_ @ 173D0
+// D:\SOURCE\PREY\span.c
+int __fastcall AddSpan(int a1, int a2, int a3, int a4)
+{
+  int v6; // edx
+  int v7; // eax
+  int *v8; // esi
+  int *v9; // eax
+  int v10; // ebx
+  int result; // eax
+  int *Span; // eax
+  int *i; // esi
+  int v14; // ebx
+  int v15; // ebx
+  int v16; // edx
+  int v17; // eax
+  int v18; // edx
+  int *v19; // eax
+  int v20; // edx
+  int *v22; // [esp+8h] [ebp-1Ch]
+  int v23; // [esp+Ch] [ebp-18h]
+  int v24; // [esp+10h] [ebp-14h]
+  int *v25; // [esp+14h] [ebp-10h]
+
+  v24 = a3 >> 16;
+  v6 = a1 >> 16;
+  v7 = spanbuffer[a2 >> 16];
+  v23 = v6;
+  v22 = nullptr;
+  v8 = *(int **)(v7 + 8);
+  v25 = (int *)v7;
+  if ( v8 == (int *)v7 )
+  {
+LABEL_8:
+    if ( v22 )
+    {
+      for ( i = (int *)v22[2]; ; i = v19 )
+      {
+        v17 = v6 << 16;
+        if ( i == v25 )
+        {
+          _span_function(v17, a2, a3, a4);
+          v22[1] = v24;
+          return v24;
+        }
+        v14 = *i - 1;
+        if ( v14 > v24 )
+        {
+          v22[1] = v24;
+          if ( v6 == v23 )
+            return _span_function(a1, a2, a3, a4);
+          else
+            return _span_function(v17, a2, a3, a4);
+        }
+        v15 = v14 << 16;
+        if ( v24 <= i[1] )
+          break;
+        if ( v6 == v23 )
+        {
+          v18 = a2;
+          v17 = a1;
+        }
+        else
+        {
+          v18 = a2;
+        }
+        _span_function(v17, v18, v15, a2);
+        v19 = (int *)i[2];
+        v20 = i[1];
+        *(_DWORD *)(i[3] + 8) = v19;
+        v19[3] = i[3];
+        i[2] = (int)i;
+        v6 = v20 + 1;
+        i[3] = (int)i;
+      }
+      if ( v6 == v23 )
+      {
+        v16 = a2;
+        v17 = a1;
+      }
+      else
+      {
+        v16 = a2;
+      }
+      _span_function(v17, v16, v15, a2);
+      v22[1] = i[1];
+      result = i[2];
+      *(_DWORD *)(i[3] + 8) = result;
+      *(_DWORD *)(result + 12) = i[3];
+      i[2] = (int)i;
+      i[3] = (int)i;
+    }
+    else
+    {
+      Span = (int *)GetSpan();
+      Span[2] = (int)v25;
+      Span[3] = v25[3];
+      *(_DWORD *)(v25[3] + 8) = Span;
+      v25[3] = (int)Span;
+      *Span = v6;
+      Span[1] = v24;
+      return _span_function(a1, a2, a3, a4);
+    }
+    return result;
+  }
+  while ( 1 )
+  {
+    if ( v6 < *v8 )
+    {
+      v9 = (int *)GetSpan();
+      v9[2] = (int)v8;
+      v10 = v8[3];
+      v9[3] = v10;
+      *(_DWORD *)(v10 + 8) = v9;
+      v8[3] = (int)v9;
+      v22 = v9;
+      *v9 = v6;
+      goto LABEL_8;
+    }
+    result = v8[1] + 1;
+    if ( v6 <= result )
+      break;
+    v8 = (int *)v8[2];
+    if ( v8 == v25 )
+      goto LABEL_8;
+  }
+  if ( v24 > v8[1] )
+  {
+    v6 = v8[1] + 1;
+    v22 = v8;
+    goto LABEL_8;
+  }
+  return result;
+}
+

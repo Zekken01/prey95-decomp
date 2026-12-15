@@ -1,0 +1,617 @@
+// P:\LIBMACT\zone.c
+
+// ---- Z_GetZonePtr_ @ 203C0
+// P:\LIBMACT\zone.c
+int __fastcall Z_GetZonePtr(unsigned int a1, char a2)
+{
+  if ( a1 >= 8 )
+    Error((int)aZGetzoneptrZon, a2);
+  return MemoryZone[a1];
+}
+
+
+// ---- Z_SetZonePtr_ @ 203E4
+// P:\LIBMACT\zone.c
+void __fastcall Z_SetZonePtr(unsigned int a1, int a2)
+{
+  char v3; // [esp+0h] [ebp-4h]
+
+  if ( a1 >= 8 )
+    Error((int)aZSetzoneptrZon, v3);
+  MemoryZone[a1] = a2;
+}
+
+
+// ---- Z_ClearZone_ @ 20408
+// P:\LIBMACT\zone.c
+int __fastcall Z_ClearZone(__int16 a1, int a2)
+{
+  int result; // eax
+  int v4; // edx
+
+  *(_WORD *)(a2 + 10) = 1;
+  result = a2 + 32;
+  *(_WORD *)(a2 + 8) = a1;
+  *(_DWORD *)(a2 + 20) = a2 + 32;
+  *(_DWORD *)(a2 + 24) = a2 + 32;
+  *(_DWORD *)(a2 + 16) = a2;
+  *(_DWORD *)(a2 + 28) = a2 + 32;
+  *(_DWORD *)(a2 + 44) = 0;
+  *(_DWORD *)(a2 + 48) = a2 + 4;
+  *(_DWORD *)(a2 + 52) = a2 + 4;
+  v4 = *(_DWORD *)a2 - 32;
+  *(_WORD *)(result + 4) = a1;
+  *(_DWORD *)(result + 8) = v4;
+  return result;
+}
+
+
+// ---- Z_AllocateZone_ @ 20444
+// P:\LIBMACT\zone.c
+int __fastcall Z_AllocateZone(__int16 a1, int a2)
+{
+  int v4; // ebx
+  int v5; // edx
+  int v6; // ebx
+
+  v4 = a2 + 32;
+  v5 = malloc(a2 + 32, a2);
+  if ( !v5 )
+  {
+    Z_AvailHeap(0, 0, v4, a2);
+    Error((int)aZAllocatezoneC, v4);
+  }
+  *(_WORD *)(v5 + 10) = 1;
+  *(_DWORD *)v5 = a2;
+  *(_WORD *)(v5 + 8) = a1;
+  *(_DWORD *)(v5 + 20) = v5 + 32;
+  *(_DWORD *)(v5 + 24) = v5 + 32;
+  *(_DWORD *)(v5 + 16) = v5;
+  *(_DWORD *)(v5 + 28) = v5 + 32;
+  *(_DWORD *)(v5 + 44) = 0;
+  *(_DWORD *)(v5 + 48) = v5 + 4;
+  *(_DWORD *)(v5 + 52) = v5 + 4;
+  v6 = *(_DWORD *)v5 - 32;
+  *(_WORD *)(v5 + 36) = a1;
+  *(_DWORD *)(v5 + 40) = v6;
+  return v5;
+}
+
+
+// ---- Z_GetFreeZone_ @ 204AC
+// P:\LIBMACT\zone.c
+int __fastcall Z_GetFreeZone(int a1, char a2)
+{
+  int v2; // ebx
+  unsigned int v3; // edx
+
+  v2 = -1;
+  v3 = 0;
+  while ( Z_GetZonePtr(v3, v3) )
+  {
+    if ( (int)++v3 >= 8 )
+      goto LABEL_5;
+  }
+  v2 = v3;
+LABEL_5:
+  if ( v2 == -1 )
+    Error((int)aZGetfreezoneNo, a2);
+  return v2;
+}
+
+
+// ---- Z_Init_ @ 204E4
+// P:\LIBMACT\zone.c
+int __fastcall Z_Init(int a1)
+{
+  int FreeZone; // ebx
+  int Zone; // eax
+
+  FreeZone = Z_GetFreeZone(a1, a1);
+  Zone = Z_AllocateZone(FreeZone, a1);
+  Z_SetZonePtr(FreeZone, Zone);
+  return FreeZone;
+}
+
+
+// ---- Z_ShutDownZone_ @ 20504
+// P:\LIBMACT\zone.c
+int __fastcall Z_ShutDownZone(unsigned int a1, char a2)
+{
+  int result; // eax
+  int ZonePtr; // eax
+
+  result = Z_GetZonePtr(a1, a2);
+  if ( result )
+  {
+    Z_FreeZone(a1);
+    ZonePtr = Z_GetZonePtr(a1, 0);
+    free(ZonePtr);
+    Z_SetZonePtr(a1, 0);
+  }
+  return result;
+}
+
+
+// ---- Z_ShutDown_ @ 20530
+// P:\LIBMACT\zone.c
+void __fastcall Z_ShutDown(int a1, char a2)
+{
+  signed int i; // ebx
+  int ZonePtr; // eax
+
+  for ( i = 0; i < 8; ++i )
+  {
+    if ( Z_GetZonePtr(i, a2) )
+    {
+      Z_FreeZone(i);
+      a2 = 0;
+      ZonePtr = Z_GetZonePtr(i, 0);
+      free(ZonePtr);
+      Z_SetZonePtr(i, 0);
+    }
+  }
+}
+
+
+// ---- Z_GetSize_ @ 20564
+// P:\LIBMACT\zone.c
+int __fastcall Z_GetSize(int a1)
+{
+  int v1; // edx
+
+  v1 = a1 - 24;
+  if ( !Z_GetZonePtr(*(int *)(a1 - 24 + 2) >> 16, a1 - 24) )
+    Error((int)aZGetsizeReceiv, BYTE2(*(_DWORD *)(v1 + 2)));
+  return *(_DWORD *)(v1 + 8) - 24;
+}
+
+
+// ---- Z_Free_ @ 20594
+// P:\LIBMACT\zone.c
+_DWORD *__usercall Z_Free@<eax>(int a1@<eax>, char a2@<sil>)
+{
+  _DWORD *v2; // edx
+  int ZonePtr; // ebx
+  _DWORD *v4; // esi
+  _DWORD *v5; // eax
+  int v6; // ecx
+  _DWORD *result; // eax
+  int v8; // ecx
+
+  v2 = (_DWORD *)(a1 - 24);
+  ZonePtr = Z_GetZonePtr(*(int *)(a1 - 24 + 2) >> 16, a1 - 24);
+  if ( !ZonePtr )
+    Error((int)&aAngzFreeTriedT[3], BYTE2(*(_DWORD *)((char *)v2 + 2)));
+  if ( !v2[3] )
+    Error((int)&aCzFreeFreedAFr[1], a2);
+  v4 = (_DWORD *)v2[3];
+  if ( (unsigned int)v4 > 0x100 )
+    *v4 = 0;
+  v5 = (_DWORD *)v2[5];
+  v2[3] = 0;
+  if ( !v5[3] )
+  {
+    v5[2] += v2[2];
+    v6 = v2[4];
+    v5[4] = v6;
+    *(_DWORD *)(v6 + 20) = v5;
+    if ( v2 == *(_DWORD **)(ZonePtr + 28) )
+      *(_DWORD *)(ZonePtr + 28) = v5;
+    v2 = v5;
+  }
+  result = (_DWORD *)v2[4];
+  if ( !result[3] )
+  {
+    v2[2] += result[2];
+    v8 = result[4];
+    v2[4] = v8;
+    *(_DWORD *)(v8 + 20) = v2;
+    if ( result == *(_DWORD **)(ZonePtr + 28) )
+      *(_DWORD *)(ZonePtr + 28) = v2;
+  }
+  return result;
+}
+
+
+// ---- Z_FreeTags_ @ 20634
+// P:\LIBMACT\zone.c
+int *__fastcall Z_FreeTags(unsigned int a1, int a2, int a3)
+{
+  int *result; // eax
+  int *v6; // esi
+  int *v7; // edx
+  int v8; // ebx
+
+  result = (int *)Z_GetZonePtr(a1, a2);
+  if ( result )
+  {
+    v6 = result + 1;
+    result = (int *)result[5];
+    if ( result != v6 )
+    {
+      do
+      {
+        v7 = (int *)result[4];
+        if ( result[3] )
+        {
+          v8 = result[1] >> 16;
+          if ( v8 >= a2 && v8 <= a3 )
+            Z_Free((int)(result + 6), (char)v6);
+        }
+        result = v7;
+      }
+      while ( v7 != v6 );
+    }
+  }
+  return result;
+}
+
+
+// ---- Z_FreeZone_ @ 2067C
+// P:\LIBMACT\zone.c
+int __fastcall Z_FreeZone(unsigned int a1, char a2)
+{
+  __int16 v2; // si
+  int ZonePtr; // ecx
+  int v4; // ebx
+  int v5; // eax
+  int v6; // edx
+  int v8; // edx
+
+  v2 = a1;
+  ZonePtr = Z_GetZonePtr(a1, a2);
+  if ( !ZonePtr )
+    Error((int)&aLzFreezoneTrie[2], v2);
+  v4 = ZonePtr + 4;
+  v5 = *(_DWORD *)(ZonePtr + 20);
+  if ( v5 != ZonePtr + 4 )
+  {
+    do
+    {
+      v6 = *(_DWORD *)(v5 + 16);
+      if ( *(_DWORD *)(v5 + 12) )
+        Z_Free(v5 + 24, v2);
+      v5 = v6;
+    }
+    while ( v6 != v4 );
+  }
+  *(_WORD *)(ZonePtr + 10) = 1;
+  *(_WORD *)(ZonePtr + 8) = v2;
+  *(_DWORD *)(ZonePtr + 20) = ZonePtr + 32;
+  *(_DWORD *)(ZonePtr + 24) = ZonePtr + 32;
+  *(_DWORD *)(ZonePtr + 16) = ZonePtr;
+  *(_DWORD *)(ZonePtr + 28) = ZonePtr + 32;
+  *(_DWORD *)(ZonePtr + 44) = 0;
+  *(_DWORD *)(ZonePtr + 48) = v4;
+  *(_DWORD *)(ZonePtr + 52) = v4;
+  v8 = *(_DWORD *)ZonePtr - 32;
+  *(_WORD *)(ZonePtr + 36) = v2;
+  *(_DWORD *)(ZonePtr + 40) = v8;
+  return ZonePtr + 32;
+}
+
+
+// ---- Z_Malloc_ @ 206F8
+// P:\LIBMACT\zone.c
+int __fastcall Z_Malloc(int a1, int a2, unsigned int a3, _DWORD *a4)
+{
+  int v6; // ebx
+  int v7; // esi
+  int *v8; // ecx
+  int *v9; // edi
+  int *v10; // edx
+  int v11; // ebx
+  int v12; // eax
+  int v13; // edx
+  int v14; // eax
+  int v15; // edx
+  int v17; // [esp+0h] [ebp-18h]
+  int ZonePtr; // [esp+4h] [ebp-14h]
+  __int16 v19; // [esp+8h] [ebp-10h]
+
+  v17 = a2;
+  v19 = a3;
+  ZonePtr = Z_GetZonePtr(a3, a2);
+  if ( !ZonePtr )
+    Error((int)aZMallocTriedTo, a1);
+  v6 = *(_DWORD *)(ZonePtr + 28);
+  v7 = a1 + 24;
+  if ( !*(_DWORD *)(*(_DWORD *)(v6 + 20) + 12) )
+    v6 = *(_DWORD *)(v6 + 20);
+  v8 = (int *)v6;
+  v9 = *(int **)(v6 + 20);
+  v10 = nullptr;
+  while ( 1 )
+  {
+    if ( v10 == v9 )
+    {
+      Z_DumpHeap(0, 200);
+      Error((int)aZMallocFailedO, v7);
+    }
+    v10 = v8;
+    if ( v8[3] )
+    {
+      if ( v8[1] >> 16 >= 100 )
+      {
+        v11 = *(_DWORD *)(v6 + 20);
+        Z_Free((int)(v8 + 6), v7);
+        v6 = *(_DWORD *)(v11 + 16);
+        v8 = *(int **)(v6 + 16);
+      }
+      else
+      {
+        v6 = v8[4];
+        v8 = (int *)v6;
+      }
+    }
+    else
+    {
+      v8 = (int *)v8[4];
+    }
+    if ( !*(_DWORD *)(v6 + 12) )
+    {
+      v12 = *(_DWORD *)(v6 + 8);
+      if ( v7 <= v12 )
+        break;
+    }
+  }
+  v13 = v12 - v7;
+  if ( v12 - v7 > 64 )
+  {
+    v14 = v6 + v7;
+    *(_DWORD *)(v14 + 12) = 0;
+    *(_WORD *)(v14 + 6) = 0;
+    *(_DWORD *)(v14 + 8) = v13;
+    *(_DWORD *)(v14 + 20) = v6;
+    *(_WORD *)(v14 + 4) = v19;
+    v15 = *(_DWORD *)(v6 + 16);
+    *(_DWORD *)(v14 + 16) = v15;
+    *(_DWORD *)(v15 + 20) = v6 + v7;
+    *(_DWORD *)(v6 + 16) = v6 + v7;
+    *(_DWORD *)(v6 + 8) = v7;
+  }
+  if ( a4 )
+  {
+    *(_DWORD *)(v6 + 12) = a4;
+    *a4 = v6 + 24;
+  }
+  else
+  {
+    if ( v17 >= 100 )
+      Error((int)&aNzMallocAnOwne[1], v17);
+    *(_DWORD *)(v6 + 12) = 2;
+  }
+  *(_WORD *)(v6 + 6) = v17;
+  *(_DWORD *)(ZonePtr + 28) = *(_DWORD *)(v6 + 16);
+  *(_DWORD *)v6 = 439041101;
+  return v6 + 24;
+}
+
+
+// ---- Z_Realloc_ @ 20820
+// P:\LIBMACT\zone.c
+_DWORD *__fastcall Z_Realloc(const void **a1, int a2)
+{
+  unsigned int v4; // ebx
+  int *v5; // edx
+  int v6; // edi
+  const void **v7; // ecx
+  int v8; // eax
+  unsigned int v9; // ecx
+  char *v10; // esi
+  char *v11; // edi
+  const void *v12; // edx
+  char *v13; // edi
+  char *v14; // esi
+  unsigned int v15; // ecx
+  _DWORD *result; // eax
+
+  v4 = *(int *)((char *)*a1 - 22) >> 16;
+  v5 = (int *)((char *)*a1 - 24);
+  if ( !Z_GetZonePtr(v4, (char)v5) )
+    Error((int)&aTzReallocTried[1], BYTE2(*(unsigned int *)((char *)v5 + 2)));
+  v6 = v5[2];
+  v7 = (const void **)v5[3];
+  if ( v7 != a1 )
+    v7 = nullptr;
+  v8 = Z_Malloc(a2, v5[1] >> 16, v4, v7);
+  v9 = v6;
+  v10 = (char *)*a1;
+  v11 = (char *)v8;
+  v12 = (const void *)v8;
+  LOBYTE(v8) = v9;
+  v9 >>= 2;
+  qmemcpy(v11, *a1, 4 * v9);
+  v14 = &v10[4 * v9];
+  v13 = &v11[4 * v9];
+  v15 = v8 & 3;
+  qmemcpy(v13, v14, v15);
+  result = Z_Free((int)*a1, (_BYTE)v14 + v15);
+  *a1 = v12;
+  return result;
+}
+
+
+// ---- Z_ZoneUsed_ @ 20898
+// P:\LIBMACT\zone.c
+int __fastcall Z_ZoneUsed(unsigned int a1)
+{
+  char v1; // dl
+  int ZonePtr; // ebx
+  int v3; // ebx
+  int v4; // eax
+  int v5; // edx
+
+  v1 = a1;
+  ZonePtr = Z_GetZonePtr(a1, a1);
+  if ( !ZonePtr )
+    Error((int)aZZoneusedZoneD, v1);
+  v3 = ZonePtr + 4;
+  v4 = *(_DWORD *)(v3 + 16);
+  v5 = 0;
+  while ( 1 )
+  {
+    if ( *(__int16 *)(v4 + 6) > 0 && *(_DWORD *)(v4 + 12) )
+      v5 += *(_DWORD *)(v4 + 8);
+    if ( v3 == *(_DWORD *)(v4 + 16) )
+      break;
+    v4 = *(_DWORD *)(v4 + 16);
+  }
+  return v5;
+}
+
+
+// ---- Z_ZoneFree_ @ 208E0
+// P:\LIBMACT\zone.c
+int __fastcall Z_ZoneFree(unsigned int a1)
+{
+  char v1; // dl
+  int ZonePtr; // ebx
+  int v3; // ebx
+  _DWORD *v4; // eax
+  int v5; // edx
+
+  v1 = a1;
+  ZonePtr = Z_GetZonePtr(a1, a1);
+  if ( !ZonePtr )
+    Error((int)aZZoneusedZoneD_0, v1);
+  v3 = ZonePtr + 4;
+  v4 = *(_DWORD **)(v3 + 16);
+  v5 = 0;
+  while ( 1 )
+  {
+    if ( !v4[3] && v5 < v4[2] )
+      v5 = v4[2];
+    if ( v3 == v4[4] )
+      break;
+    v4 = (_DWORD *)v4[4];
+  }
+  return v5;
+}
+
+
+// ---- Z_ZoneSize_ @ 20928
+// P:\LIBMACT\zone.c
+int __fastcall Z_ZoneSize(unsigned int a1)
+{
+  char v1; // dl
+  int ZonePtr; // ebx
+
+  v1 = a1;
+  ZonePtr = Z_GetZonePtr(a1, a1);
+  if ( !ZonePtr )
+    Error((int)aZZonesizeZoneD, v1);
+  return *(_DWORD *)ZonePtr;
+}
+
+
+// ---- Z_ChangeTag_ @ 2094C
+// P:\LIBMACT\zone.c
+void __fastcall Z_ChangeTag(int a1, __int16 a2)
+{
+  int v3; // edx
+
+  v3 = a1 - 24;
+  if ( !Z_GetZonePtr(*(int *)(a1 - 24 + 2) >> 16, a1 - 24) )
+    Error((int)aZChangetagRece, BYTE2(*(_DWORD *)(v3 + 2)));
+  *(_WORD *)(v3 + 6) = a2;
+}
+
+
+// ---- Z_AvailHeap_ @ 2097C
+// P:\LIBMACT\zone.c
+int __fastcall Z_AvailHeap(int a1, int a2, int a3, int a4)
+{
+  _WORD v5[8]; // [esp+1Ch] [ebp-18h] BYREF
+  int v6; // [esp+2Ch] [ebp-8h]
+
+  v6 = a4;
+  memset(v5, 0, 12);
+  v5[0] = __DS__;
+  int386x(1280);
+  return MemInfo;
+}
+
+
+// ---- Z_DumpHeap_ @ 209D0
+// P:\LIBMACT\zone.c
+void __fastcall Z_DumpHeap(int a1, int *j)
+{
+  int *v3; // ecx
+  _DWORD *ZonePtr; // edi
+  int v5; // ebx
+  _DWORD *v6; // edi
+  int v7; // eax
+  int i; // [esp+0h] [ebp-18h]
+
+  v3 = j;
+  LOBYTE(j) = 0;
+  for ( i = 0; i < 8; ++i )
+  {
+    ZonePtr = (_DWORD *)Z_GetZonePtr(i, (char)j);
+    if ( ZonePtr )
+    {
+      SoftwareError((int)aZoneD, i);
+      SoftwareError((int)&aZonzoneSizeILo[3], *ZonePtr);
+      v5 = 0;
+      v6 = ZonePtr + 1;
+      SoftwareError((int)&aZontagRangeITo[3], a1);
+      for ( j = (int *)v6[4]; ; j = (int *)j[4] )
+      {
+        v7 = j[1] >> 16;
+        if ( v7 >= a1 && v7 <= (int)v3 )
+        {
+          SoftwareError((int)&aTivblockPSize7[3], (char)j);
+          v5 += j[2];
+        }
+        if ( v6 == (_DWORD *)j[4] )
+          break;
+        if ( (int *)((char *)j + j[2]) != (int *)j[4] )
+          SoftwareError((int)aErrorBlockSize, i);
+        if ( j != *(int **)(j[4] + 20) )
+          SoftwareError((int)&aDNerrorNextBlo[3], i);
+        if ( !j[3] && !*(_DWORD *)(j[4] + 12) )
+          SoftwareError((int)&aLoerrorTwoCons[3], i);
+      }
+      SoftwareError((int)aTotalSizeOfBlo, v5);
+    }
+    else
+    {
+      LOBYTE(j) = i;
+      SoftwareError((int)&aRzoneDNotActiv[1], i);
+    }
+  }
+}
+
+
+// ---- Z_CheckHeap_ @ 20ADC
+// P:\LIBMACT\zone.c
+void __fastcall Z_CheckHeap(int a1, int a2)
+{
+  signed int i; // ecx
+  int ZonePtr; // eax
+  int j; // ebx
+  char v5; // [esp+0h] [ebp-18h]
+
+  for ( i = 0; i < 8; ++i )
+  {
+    ZonePtr = Z_GetZonePtr(i, a2);
+    if ( ZonePtr )
+    {
+      a2 = *(_DWORD *)(ZonePtr + 20);
+      for ( j = ZonePtr + 4; j != *(_DWORD *)(a2 + 16); a2 = *(_DWORD *)(a2 + 16) )
+      {
+        if ( a2 + *(_DWORD *)(a2 + 8) != *(_DWORD *)(a2 + 16) )
+          Error((int)aZCheckheapBloc, v5);
+        if ( a2 != *(_DWORD *)(*(_DWORD *)(a2 + 16) + 20) )
+          Error((int)&aZCheckheapNext[1], v5);
+        if ( !*(_DWORD *)(a2 + 12) && !*(_DWORD *)(*(_DWORD *)(a2 + 16) + 12) )
+          Error((int)&aZCheckheapTwoC[1], v5);
+        if ( *(__int16 *)(a2 + 6) > 0 && *(_DWORD *)(a2 + 12) && *(_DWORD *)a2 != 439041101 )
+          Error((int)&aLZCheckheapCor[2], v5);
+      }
+    }
+  }
+}
+

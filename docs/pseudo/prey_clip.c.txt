@@ -1,0 +1,741 @@
+// D:\SOURCE\PREY\clip.c
+
+// ---- EncodeVertex_ @ 12870
+// D:\SOURCE\PREY\clip.c
+char __fastcall EncodeVertex(int a1)
+{
+  double v2; // st7
+  char result; // al
+
+  v2 = *(float *)(a1 + 16);
+  *(_BYTE *)(a1 + 28) = 2 * (*(float *)(a1 + 12) < (double)*(float *)(a1 + 20));
+  *(_BYTE *)(a1 + 28) |= 4 * (v2 < *(float *)(a1 + 20));
+  *(_BYTE *)(a1 + 28) |= 8 * (-*(float *)(a1 + 20) < *(float *)(a1 + 12));
+  *(_BYTE *)(a1 + 28) |= -*(float *)(a1 + 20) < *(float *)(a1 + 16);
+  result = 16 * (*(float *)(a1 + 20) > (double)flt_400F4);
+  *(_BYTE *)(a1 + 28) |= result;
+  return result;
+}
+
+
+// ---- Intersect_ @ 128E8
+// D:\SOURCE\PREY\clip.c
+int __stdcall Intersect(float a1, float *a2, float *a3)
+{
+  int result; // eax
+  double v4; // st7
+  double v5; // st6
+
+  result = _emptyvertexptr;
+  *(float *)(_emptyvertexptr + 12) = (a3[3] - a2[3]) * a1 + a2[3];
+  *(float *)(result + 16) = (a3[4] - a2[4]) * a1 + a2[4];
+  v4 = a1 * (a3[5] - a2[5]);
+  v5 = a2[5];
+  *(_DWORD *)(result + 24) = 0;
+  _emptyvertexptr = result + 32;
+  *(float *)(result + 20) = v4 + v5;
+  return result;
+}
+
+
+// ---- PointerSetup_ @ 12940
+// D:\SOURCE\PREY\clip.c
+int PointerSetup()
+{
+  int result; // eax
+
+  result = 4 * Numclippedverts;
+  qmemcpy(&Preclipvert, &Postclipvert, 4 * Numclippedverts);
+  return result;
+}
+
+
+// ---- ClipAgainstFront_ @ 1296C
+// D:\SOURCE\PREY\clip.c
+int ClipAgainstFront()
+{
+  int v0; // esi
+  float *v1; // edx
+  int v2; // ecx
+  int v3; // ebx
+  int v4; // eax
+  int v5; // edx
+  int v6; // edx
+  int v7; // eax
+  float v9; // [esp+0h] [ebp-4h]
+  float v10; // [esp+0h] [ebp-4h]
+
+  qmemcpy(Preclipvert, Postclipvert, 4 * Numclippedverts);
+  cvcount = 0;
+  v0 = 0;
+  v1 = (float *)*(&dword_D28BC + Numclippedverts);
+  if ( Numclippedverts > 0 )
+  {
+    v2 = 0;
+    while ( 1 )
+    {
+      v3 = Preclipvert[v2];
+      if ( *(float *)(v3 + 20) > (double)flt_400F8 )
+        break;
+      if ( v1[5] > (double)flt_400F8 )
+      {
+        v10 = (dbl_400FC - v1[5]) / (*(float *)(v3 + 20) - v1[5]);
+        v7 = Intersect(v10, v1, (float *)Preclipvert[v2]);
+        v6 = cvcount + 1;
+        Postclipvert[cvcount] = v7;
+LABEL_9:
+        cvcount = v6;
+      }
+      v1 = (float *)v3;
+      ++v0;
+      ++v2;
+      if ( v0 >= Numclippedverts )
+        goto LABEL_11;
+    }
+    if ( v1[5] <= (double)flt_400F8 )
+    {
+      v9 = (dbl_400FC - v1[5]) / (*(float *)(v3 + 20) - v1[5]);
+      v4 = Intersect(v9, v1, (float *)Preclipvert[v2]);
+      v5 = cvcount + 1;
+      Postclipvert[cvcount] = v4;
+      cvcount = v5;
+    }
+    v6 = cvcount + 1;
+    dword_D31D4[cvcount + 1] = v3;
+    goto LABEL_9;
+  }
+LABEL_11:
+  Numclippedverts = cvcount;
+  return cvcount;
+}
+
+
+// ---- ClipAgainstTop_ @ 12A98
+// D:\SOURCE\PREY\clip.c
+void ClipAgainstTop()
+{
+  int v0; // ebp
+  int v1; // esi
+  float *v2; // edx
+  int v3; // ecx
+  int v4; // ebx
+  double v5; // st7
+  int v6; // eax
+  double v7; // st7
+  int v8; // eax
+  float *v9; // [esp-4h] [ebp-24h]
+  float *v10; // [esp-4h] [ebp-24h]
+  float v11; // [esp+0h] [ebp-20h]
+  float v12; // [esp+0h] [ebp-20h]
+
+  qmemcpy(Preclipvert, Postclipvert, 4 * Numclippedverts);
+  v0 = 0;
+  v1 = 0;
+  v2 = (float *)*(&dword_D28BC + Numclippedverts);
+  if ( Numclippedverts > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      v4 = Preclipvert[v3];
+      if ( -*(float *)(v4 + 20) >= *(float *)(v4 + 16) )
+      {
+        if ( -v2[5] < v2[4] )
+        {
+          v7 = v2[4] + v2[5];
+          v10 = (float *)Preclipvert[v3];
+          v12 = v7 / (v7 - *(float *)(v4 + 16) - *(float *)(v4 + 20));
+          cvcount = v0;
+          v8 = Intersect(v12, v2, v10);
+          v0 = cvcount + 1;
+          dword_D31D4[cvcount + 1] = v8;
+        }
+      }
+      else
+      {
+        if ( -v2[5] >= v2[4] )
+        {
+          v5 = v2[4] + v2[5];
+          v9 = (float *)Preclipvert[v3];
+          v11 = v5 / (v5 - *(float *)(v4 + 16) - *(float *)(v4 + 20));
+          cvcount = v0;
+          v6 = Intersect(v11, v2, v9);
+          v0 = cvcount + 1;
+          Postclipvert[cvcount] = v6;
+        }
+        dword_D31D4[++v0] = v4;
+      }
+      v2 = (float *)v4;
+      ++v1;
+      ++v3;
+    }
+    while ( v1 < Numclippedverts );
+  }
+  Numclippedverts = v0;
+  cvcount = v0;
+}
+
+
+// ---- ClipAgainstRight_ @ 12BB0
+// D:\SOURCE\PREY\clip.c
+void ClipAgainstRight()
+{
+  int v0; // ebp
+  int v1; // esi
+  float *v2; // edx
+  int v3; // ecx
+  int v4; // ebx
+  double v5; // st7
+  int v6; // eax
+  double v7; // st7
+  int v8; // eax
+  float *v9; // [esp-4h] [ebp-24h]
+  float *v10; // [esp-4h] [ebp-24h]
+  float v11; // [esp+0h] [ebp-20h]
+  float v12; // [esp+0h] [ebp-20h]
+
+  qmemcpy(Preclipvert, Postclipvert, 4 * Numclippedverts);
+  v0 = 0;
+  v1 = 0;
+  v2 = (float *)*(&dword_D28BC + Numclippedverts);
+  if ( Numclippedverts > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      v4 = Preclipvert[v3];
+      if ( *(float *)(v4 + 12) >= (double)*(float *)(v4 + 20) )
+      {
+        if ( v2[3] < (double)v2[5] )
+        {
+          v7 = v2[5] - v2[3];
+          v10 = (float *)Preclipvert[v3];
+          v12 = v7 / (v7 - *(float *)(v4 + 20) + *(float *)(v4 + 12));
+          cvcount = v0;
+          v8 = Intersect(v12, v2, v10);
+          v0 = cvcount + 1;
+          dword_D31D4[cvcount + 1] = v8;
+        }
+      }
+      else
+      {
+        if ( v2[3] >= (double)v2[5] )
+        {
+          v5 = v2[5] - v2[3];
+          v9 = (float *)Preclipvert[v3];
+          v11 = v5 / (v5 - *(float *)(v4 + 20) + *(float *)(v4 + 12));
+          cvcount = v0;
+          v6 = Intersect(v11, v2, v9);
+          v0 = cvcount + 1;
+          Postclipvert[cvcount] = v6;
+        }
+        dword_D31D4[++v0] = v4;
+      }
+      v2 = (float *)v4;
+      ++v1;
+      ++v3;
+    }
+    while ( v1 < Numclippedverts );
+  }
+  Numclippedverts = v0;
+  cvcount = v0;
+}
+
+
+// ---- ClipAgainstBottom_ @ 12CC0
+// D:\SOURCE\PREY\clip.c
+void ClipAgainstBottom()
+{
+  int v0; // ebp
+  int v1; // esi
+  float *v2; // edx
+  int v3; // ecx
+  int v4; // ebx
+  double v5; // st7
+  int v6; // eax
+  double v7; // st7
+  int v8; // eax
+  float *v9; // [esp-4h] [ebp-24h]
+  float *v10; // [esp-4h] [ebp-24h]
+  float v11; // [esp+0h] [ebp-20h]
+  float v12; // [esp+0h] [ebp-20h]
+
+  qmemcpy(Preclipvert, Postclipvert, 4 * Numclippedverts);
+  v0 = 0;
+  v1 = 0;
+  v2 = (float *)*(&dword_D28BC + Numclippedverts);
+  if ( Numclippedverts > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      v4 = Preclipvert[v3];
+      if ( *(float *)(v4 + 16) >= (double)*(float *)(v4 + 20) )
+      {
+        if ( v2[4] < (double)v2[5] )
+        {
+          v7 = v2[5] - v2[4];
+          v10 = (float *)Preclipvert[v3];
+          v12 = v7 / (v7 - *(float *)(v4 + 20) + *(float *)(v4 + 16));
+          cvcount = v0;
+          v8 = Intersect(v12, v2, v10);
+          v0 = cvcount + 1;
+          dword_D31D4[cvcount + 1] = v8;
+        }
+      }
+      else
+      {
+        if ( v2[4] >= (double)v2[5] )
+        {
+          v5 = v2[5] - v2[4];
+          v9 = (float *)Preclipvert[v3];
+          v11 = v5 / (v5 - *(float *)(v4 + 20) + *(float *)(v4 + 16));
+          cvcount = v0;
+          v6 = Intersect(v11, v2, v9);
+          v0 = cvcount + 1;
+          Postclipvert[cvcount] = v6;
+        }
+        dword_D31D4[++v0] = v4;
+      }
+      v2 = (float *)v4;
+      ++v1;
+      ++v3;
+    }
+    while ( v1 < Numclippedverts );
+  }
+  Numclippedverts = v0;
+  cvcount = v0;
+}
+
+
+// ---- ClipAgainstLeft_ @ 12DD0
+// D:\SOURCE\PREY\clip.c
+void ClipAgainstLeft()
+{
+  int v0; // ebp
+  int v1; // esi
+  float *v2; // edx
+  int v3; // ecx
+  int v4; // ebx
+  double v5; // st7
+  int v6; // eax
+  double v7; // st7
+  int v8; // eax
+  float *v9; // [esp-4h] [ebp-24h]
+  float *v10; // [esp-4h] [ebp-24h]
+  float v11; // [esp+0h] [ebp-20h]
+  float v12; // [esp+0h] [ebp-20h]
+
+  qmemcpy(Preclipvert, Postclipvert, 4 * Numclippedverts);
+  v0 = 0;
+  v1 = 0;
+  v2 = (float *)*(&dword_D28BC + Numclippedverts);
+  if ( Numclippedverts > 0 )
+  {
+    v3 = 0;
+    do
+    {
+      v4 = Preclipvert[v3];
+      if ( -*(float *)(v4 + 20) >= *(float *)(v4 + 12) )
+      {
+        if ( -v2[5] < v2[3] )
+        {
+          v7 = v2[3] + v2[5];
+          v10 = (float *)Preclipvert[v3];
+          v12 = v7 / (v7 - *(float *)(v4 + 12) - *(float *)(v4 + 20));
+          cvcount = v0;
+          v8 = Intersect(v12, v2, v10);
+          v0 = cvcount + 1;
+          dword_D31D4[cvcount + 1] = v8;
+        }
+      }
+      else
+      {
+        if ( -v2[5] >= v2[3] )
+        {
+          v5 = v2[3] + v2[5];
+          v9 = (float *)Preclipvert[v3];
+          v11 = v5 / (v5 - *(float *)(v4 + 12) - *(float *)(v4 + 20));
+          cvcount = v0;
+          v6 = Intersect(v11, v2, v9);
+          v0 = cvcount + 1;
+          Postclipvert[cvcount] = v6;
+        }
+        dword_D31D4[++v0] = v4;
+      }
+      v2 = (float *)v4;
+      ++v1;
+      ++v3;
+    }
+    while ( v1 < Numclippedverts );
+  }
+  Numclippedverts = v0;
+  cvcount = v0;
+}
+
+
+// ---- Clip_ @ 12EE8
+// D:\SOURCE\PREY\clip.c
+void __fastcall Clip(int a1)
+{
+  const void *v1; // esi
+  unsigned int v2; // ecx
+
+  v1 = *(const void **)(a1 + 8);
+  v2 = 4 * *(_DWORD *)(a1 + 4);
+  _emptyvertexptr = (int)&EmptyVertex;
+  qmemcpy(Postclipvert, v1, v2);
+  Numclippedverts = *(_DWORD *)(a1 + 4);
+  ClipAgainstRight();
+  if ( Numclippedverts )
+  {
+    ClipAgainstBottom();
+    if ( Numclippedverts )
+    {
+      ClipAgainstLeft();
+      if ( Numclippedverts )
+      {
+        ClipAgainstTop();
+        if ( Numclippedverts )
+          ClipAgainstFront();
+      }
+    }
+  }
+}
+
+
+// ---- SetMipdists_ @ 12F64
+// D:\SOURCE\PREY\clip.c
+int __fastcall SetMipdists(int a1)
+{
+  int result; // eax
+  int v3; // edx
+  double v4; // st7
+  double v5; // st5
+  int v6; // [esp+0h] [ebp-4h]
+
+  result = 0;
+  v3 = 0;
+  v4 = _texture_unit_length;
+  do
+  {
+    v6 = result + 1;
+    v5 = (double)(result + 1);
+    IF_POW(v4);
+    ++v3;
+    result = v6;
+    flt_D31BC[v3] = v5 * v4 * *(float *)(a1 + 132);
+  }
+  while ( v6 < 6 );
+  return result;
+}
+
+
+// ---- MipmapSubdivide_ @ 12FB4
+// D:\SOURCE\PREY\clip.c
+_DWORD *__fastcall MipmapSubdivide(_DWORD *a1, int a2)
+{
+  int v4; // esi
+  int v5; // edx
+  float v6; // eax
+  float v7; // eax
+  int v8; // edx
+  int v9; // edx
+  int *v10; // eax
+  int v11; // edx
+  int v12; // esi
+  int v13; // edi
+  int v14; // ebx
+  float v16; // [esp+0h] [ebp-28h]
+  float v17; // [esp+Ch] [ebp-1Ch]
+  float v18; // [esp+10h] [ebp-18h]
+
+  v18 = *(float *)(Postclipvert[0] + 20);
+  v17 = v18;
+  if ( Numclippedverts > 1 )
+  {
+    v4 = 1;
+    do
+    {
+      v5 = Postclipvert[v4];
+      if ( v17 >= (double)*(float *)(v5 + 20) )
+        v6 = *(float *)(v5 + 20);
+      else
+        v6 = v17;
+      v17 = v6;
+      if ( v18 <= (double)*(float *)(v5 + 20) )
+        v7 = *(float *)(v5 + 20);
+      else
+        v7 = v18;
+      ++v4;
+      v18 = v7;
+    }
+    while ( v4 < Numclippedverts );
+  }
+  v8 = 0;
+  for ( _minmip = 0; v17 > (double)_Mipdist[v8]; ++_minmip )
+    ++v8;
+  v9 = 0;
+  for ( _maxmip = 0; v18 > (double)_Mipdist[v9]; ++_maxmip )
+    ++v9;
+  if ( _minmip >= _maxmip )
+  {
+    v10 = Postclipvert;
+    _miplevel = _minmip;
+    v14 = a2;
+    v11 = Numclippedverts;
+  }
+  else
+  {
+    v10 = Postclipvert;
+    v11 = Numclippedverts;
+    v12 = _minmip;
+    Numoutverts = 0;
+    Numinverts = 0;
+    v13 = _minmip;
+    do
+    {
+      v16 = _Mipdist[v13];
+      oldinverts = Numinverts;
+      oldoutverts = Numoutverts;
+      ZSplit(v16, (int)v10, v11);
+      ++v13;
+      MakeLinkedBrep(&Invertarray[oldinverts], Numinverts - oldinverts, a2);
+      _miplevel = v12;
+      RenderPolygon(a1, a2);
+      ++v12;
+      v11 = Numoutverts - oldoutverts;
+      v10 = &Outvertarray[oldoutverts];
+    }
+    while ( v12 < _maxmip );
+    v14 = a2;
+    _miplevel = v12;
+  }
+  MakeLinkedBrep(v10, v11, v14);
+  return RenderPolygon(a1, a2);
+}
+
+
+// ---- ZSplit_ @ 131AC
+// D:\SOURCE\PREY\clip.c
+int __stdcall ZSplit(float a1, int a2, int a3)
+{
+  int v3; // ecx
+  int v4; // esi
+  int v5; // edi
+  int v6; // ebp
+  int result; // eax
+  float *i; // edx
+  float *v9; // ebx
+  double v10; // st7
+  int v11; // eax
+  double v12; // st7
+  double v13; // st6
+  int v14; // edx
+  double v15; // st7
+  int v16; // eax
+  double v17; // st7
+  double v18; // st6
+  int v19; // edx
+  int v20; // [esp+0h] [ebp-20h]
+
+  v3 = Numoutverts;
+  v4 = Numinverts;
+  v5 = _emptyvertexptr;
+  v6 = a2;
+  result = a3;
+  v20 = 0;
+  for ( i = *(float **)(a2 + 4 * a3 - 4); v20 < a3; v6 += 4 )
+  {
+    v9 = *(float **)v6;
+    if ( *(float *)(*(_DWORD *)v6 + 20) >= (double)a1 )
+    {
+      if ( i[5] < (double)a1 )
+      {
+        v15 = (a1 - i[5]) / (v9[5] - i[5]);
+        v16 = v5;
+        *(float *)(v5 + 12) = (v9[3] - i[3]) * v15 + i[3];
+        *(float *)(v5 + 16) = (v9[4] - i[4]) * v15 + i[4];
+        v17 = v15 * (v9[5] - i[5]);
+        v5 += 32;
+        v18 = i[5];
+        *(_DWORD *)(v16 + 24) = 0;
+        *(float *)(v16 + 20) = v17 + v18;
+        Invertarray[v4] = v16;
+        v19 = v3;
+        ++v4;
+        ++v3;
+        Outvertarray[v19] = v16;
+      }
+      dword_D26BC[++v3] = (int)v9;
+    }
+    else
+    {
+      if ( i[5] >= (double)a1 )
+      {
+        v10 = (a1 - i[5]) / (v9[5] - i[5]);
+        v11 = v5;
+        *(float *)(v5 + 12) = (v9[3] - i[3]) * v10 + i[3];
+        *(float *)(v5 + 16) = (v9[4] - i[4]) * v10 + i[4];
+        v12 = v10 * (v9[5] - i[5]);
+        v5 += 32;
+        v13 = i[5];
+        *(_DWORD *)(v11 + 24) = 0;
+        *(float *)(v11 + 20) = v12 + v13;
+        Outvertarray[v3] = v11;
+        v14 = v4;
+        ++v3;
+        ++v4;
+        Invertarray[v14] = v11;
+      }
+      dword_D24BC[++v4] = (int)v9;
+    }
+    i = v9;
+    result = ++v20;
+  }
+  _emptyvertexptr = v5;
+  Numinverts = v4;
+  Numoutverts = v3;
+  return result;
+}
+
+
+// ---- InView_ @ 13328
+// D:\SOURCE\PREY\clip.c
+bool __stdcall InView(double a1, double a2, double a3, double a4, double a5, double a6)
+{
+  return (a5 - a1) * (a2 - a4) + (a2 - a6) * (a1 - a3) > 0.0;
+}
+
+
+// ---- LineIntersect_ @ 13370
+// D:\SOURCE\PREY\clip.c
+double *__stdcall LineIntersect(
+        double a1,
+        double a2,
+        double a3,
+        double a4,
+        double a5,
+        double a6,
+        double *a7,
+        double *a8)
+{
+  double v9; // st5
+  double v10; // st4
+  double v11; // st3
+
+  v9 = *a7 - a5;
+  v10 = a6 - *a8;
+  v11 = ((a1 - a5) * (a2 - a4) + (a6 - a2) * (a1 - a3)) / ((a2 - a4) * v9 + (a1 - a3) * v10);
+  *a7 = a5 + v9 * v11;
+  *a8 = a6 - v11 * v10;
+  return a8;
+}
+
+
+// ---- LineClip_ @ 13420
+// D:\SOURCE\PREY\clip.c
+void __stdcall LineClip(int a1, int a2, int a3, int a4, double a5, double a6)
+{
+  int v6; // ebx
+  int i; // edx
+  double v8; // st7
+  unsigned __int16 v9; // fps
+  _BOOL1 v10; // c0
+  char v11; // c2
+  _BOOL1 v12; // c3
+  unsigned __int16 v13; // ax
+  double v14; // st7
+  unsigned __int16 v15; // fps
+  _BOOL1 v16; // c0
+  char v17; // c2
+  _BOOL1 v18; // c3
+  double v19; // st6
+  double v20; // st5
+  double v21; // st4
+  double v22; // st7
+  __int16 v23; // ax
+  __int16 v24; // ax
+  __int16 v25; // ax
+  double v26[4]; // [esp-38h] [ebp-148h] BYREF
+  int v27; // [esp-4h] [ebp-114h]
+  _BYTE v28[32]; // [esp+0h] [ebp-110h] BYREF
+  double v29[4]; // [esp+20h] [ebp-F0h] BYREF
+  double v30[4]; // [esp+40h] [ebp-D0h] BYREF
+  double v31[4]; // [esp+60h] [ebp-B0h] BYREF
+  int v32; // [esp+ECh] [ebp-24h]
+  int v33[2]; // [esp+F0h] [ebp-20h] BYREF
+  double v34; // [esp+F8h] [ebp-18h] BYREF
+  double v35; // [esp+100h] [ebp-10h] BYREF
+  int v36[2]; // [esp+108h] [ebp-8h] BYREF
+
+  v33[0] = a1;
+  v33[1] = a2;
+  v36[0] = a3;
+  v36[1] = a4;
+  v35 = a5;
+  v34 = a6;
+  v6 = 1;
+  for ( i = 0; i != 128; i += 32 )
+  {
+    qmemcpy(v28, (char *)&ClipLine + i, sizeof(v28));
+    qmemcpy(v31, v28, sizeof(v31));
+    if ( (*(double *)v33 - v31[0]) * (v31[1] - v31[3]) + (v31[1] - *(double *)v36) * (v31[0] - v31[2]) <= 0.0 )
+    {
+      qmemcpy(v28, (char *)&ClipLine + i, sizeof(v28));
+      qmemcpy(v30, v28, sizeof(v30));
+      v14 = (v35 - v30[0]) * (v30[1] - v30[3]) + (v30[1] - v34) * (v30[0] - v30[2]);
+      v16 = v14 > 0.0;
+      v17 = 0;
+      v18 = 0.0 == v14;
+      v13 = v15;
+      if ( v14 <= 0.0 )
+      {
+        v6 = 0;
+      }
+      else
+      {
+        qmemcpy(v26, (char *)&ClipLine + i, sizeof(v26));
+        v13 = (unsigned __int16)LineIntersect(v26[0], v26[1], v26[2], v26[3], v35, v34, (double *)v33, (double *)v36);
+      }
+    }
+    else
+    {
+      qmemcpy(v28, (char *)&ClipLine + i, sizeof(v28));
+      qmemcpy(v29, v28, sizeof(v29));
+      v8 = (v35 - v29[0]) * (v29[1] - v29[3]) + (v29[1] - v34) * (v29[0] - v29[2]);
+      v10 = v8 > 0.0;
+      v11 = 0;
+      v12 = 0.0 == v8;
+      v13 = v9;
+      if ( v8 <= 0.0 )
+      {
+        qmemcpy(v26, (char *)&ClipLine + i, sizeof(v26));
+        v13 = (unsigned __int16)LineIntersect(
+                                  v26[0],
+                                  v26[1],
+                                  v26[2],
+                                  v26[3],
+                                  *(double *)v33,
+                                  *(double *)v36,
+                                  &v35,
+                                  &v34);
+      }
+    }
+  }
+  if ( v6 )
+  {
+    v19 = v35;
+    v20 = *(double *)v36;
+    v27 = 30;
+    v21 = v34;
+    v22 = *(double *)v33;
+    _CHP(v13);
+    _CHP(v23);
+    _CHP(v24);
+    _CHP(v25);
+    v32 = (int)v22;
+    BresenhamLine((int)v22, (int)v20, (int)v19, (int)v21, v27);
+  }
+}
+

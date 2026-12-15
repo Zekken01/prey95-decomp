@@ -1,0 +1,1992 @@
+// D:\SOURCE\PREY\engine.c
+
+// ---- ENGINE_Init_ @ 10010
+// D:\SOURCE\PREY\engine.c
+int __fastcall ENGINE_Init(int *a1)
+{
+  char v2; // bl
+  int v3; // edx
+  int v4; // eax
+  int v5; // edx
+  int result; // eax
+
+  SURFACE_Startup();
+  v2 = 10;
+  Red = (unsigned __int8)CMAP_BestColor(0, 1072693248, 0, 0, 0, 0, Palette, 0, 255);
+  Green = (unsigned __int8)CMAP_BestColor(858993459, 1070805811, -1717986918, 1072273817, 0, 0, Palette, 0, 255);
+  Blue = (unsigned __int8)CMAP_BestColor(0, 0, 0, 0, 0, 1072693248, Palette, 0, 255);
+  White = (unsigned __int8)CMAP_BestColor(0, 1072693248, 0, 1072693248, 0, 1072693248, Palette, 0, 255);
+  outp = (unsigned int (*)(unsigned int, unsigned int))fopen(aClipDat, &unk_40004, 10, a1);
+  InitScanConversion();
+  v3 = 0;
+  if ( *a1 > 0 )
+  {
+    v4 = 0;
+    do
+    {
+      v4 += 176;
+      *(_BYTE *)(a1[12] + v4 - 176) = v2 & 0x80;
+      ++v3;
+      ++v2;
+    }
+    while ( v3 < *a1 );
+  }
+  v5 = 0;
+  for ( result = 0; result != 200; ++result )
+  {
+    ylookup[result] = v5;
+    v5 += 320;
+  }
+  return result * 4;
+}
+
+
+// ---- ENGINE_Shutdown_ @ 10140
+// D:\SOURCE\PREY\engine.c
+int ENGINE_Shutdown()
+{
+  int v0; // eax
+  int result; // eax
+
+  v0 = SURFACE_Shutdown();
+  FreeSpanBuffer(v0);
+  fclose(outp);
+  for ( result = 0; result < 2048; ++result )
+    ;
+  return result;
+}
+
+
+// ---- InitScanConversion_ @ 10160
+// D:\SOURCE\PREY\engine.c
+int InitScanConversion()
+{
+  int v0; // eax
+  int v1; // eax
+  int v2; // eax
+  int result; // eax
+
+  memset(&_left, 0, 400);
+  v0 = memset(&_right, 0, 400);
+  InitSpanBuffer(v0);
+  v1 = SafeMalloc(20);
+  *(_DWORD *)(v1 + 16) = v1;
+  _leftedgelist = v1;
+  *(_DWORD *)(v1 + 12) = v1;
+  v2 = SafeMalloc(20);
+  *(_DWORD *)(v2 + 16) = v2;
+  _rightedgelist = v2;
+  *(_DWORD *)(v2 + 12) = v2;
+  result = SafeMalloc(20);
+  *(_DWORD *)(result + 16) = result;
+  _currentlbrep = result;
+  *(_DWORD *)(result + 12) = result;
+  return result;
+}
+
+
+// ---- ENGINE_DrawScene_ @ 101CC
+// D:\SOURCE\PREY\engine.c
+int __fastcall ENGINE_DrawScene(int a1, int a2, int a3)
+{
+  int v3; // eax
+  int v4; // ebp
+  int v5; // eax
+  int v6; // eax
+  __int16 v7; // dx
+
+  display_buffer = a1;
+  if ( currdrawmode != 2 )
+    a1 = VID_ClearViewBuffer(0);
+  if ( !float_precision )
+    PRECISION_Low(a1);
+  VECTOR3_ScaleVector(_aspect_ratio);
+  TransformVertices(a2, a3);
+  VECTOR3_ScaleVector(_inv_aspect_ratio);
+  _newpcvertptr = (int)&EmptyTreeVertex;
+  v3 = ViewerIncell(a3, a2);
+  _currincell = v3;
+  _zbias = ((_BYTE)_zbias + 1) & 3;
+  if ( v3 != -1 )
+  {
+    v4 = 32 * v3 + *(_DWORD *)(a2 + 60);
+    RLE_Decompress(*(_DWORD *)(v4 + 28), _currincellvis, _numincellbytes, 255);
+    v5 = RLE_Decompress(*(_DWORD *)(v4 + 24), _currnodevis, _numnodebytes, 255);
+    v6 = ResetSpanBuffer(v5);
+    if ( _ftob == 1 )
+    {
+      ResetSpanBuffer(v6);
+      RenderBSPTreeFrontToBack(*(_DWORD *)(a2 + 44), a3);
+    }
+    else
+    {
+      RenderBSPTreeBackToFront(*(_DWORD *)(a2 + 44), a3);
+    }
+    if ( _volume_render )
+      RenderIncell(*(_DWORD *)(a2 + 60) + 32 * _currincell, a3);
+    if ( currdrawmode )
+      RenderSky(a3);
+  }
+  CheckTransformAngles(a3);
+  v7 = _mulindex;
+  Muls[_mulindex] = _mulcount;
+  _mulindex = (v7 + 1) & 0x7FF;
+  _mulcount = 0;
+  return PRECISION_High();
+}
+
+
+// ---- RenderSky_ @ 1031C
+// D:\SOURCE\PREY\engine.c
+int __fastcall RenderSky(float *a1)
+{
+  int v2; // eax
+  double v3; // st6
+  double v4; // st5
+  double v5; // st4
+  double v6; // st3
+  double v7; // st2
+  double v8; // st7
+  int v9; // edx
+  int v10; // esi
+  int v11; // ecx
+  int v12; // edx
+  int result; // eax
+
+  v2 = WAD_CacheLumpName(&aPrey22[3], mainzone, 1);
+  v3 = a1[3] * flt_4001B;
+  v4 = a1[4] * flt_4001B;
+  v5 = a1[5] * flt_4001B;
+  v6 = a1[6] * flt_4001B;
+  v7 = a1[7] * flt_4001B;
+  v8 = flt_4001B * a1[8];
+  miptexture = v2;
+  v9 = *(_DWORD *)(v2 + 2);
+  _viewer = (int)a1;
+  v10 = 0;
+  *(float *)&rowinc = v3;
+  *(float *)&dword_D2454 = v4;
+  *(float *)&dword_D2458 = v5;
+  colinc = v6;
+  flt_D2464 = v7;
+  flt_D2468 = v8;
+  skytexture = (v9 >> 16) + v2;
+  _span_function = (int)SkyTextureSpan;
+  currcolor = Red;
+  do
+  {
+    v11 = v10;
+    v12 = v10;
+    v10 += (int)sub_10000;
+    result = AddSpan(0, v12, 20905984, v11);
+  }
+  while ( v10 != 13041664 );
+  return result;
+}
+
+
+// ---- BlockTextureSky_ @ 103D8
+// D:\SOURCE\PREY\engine.c
+int __fastcall BlockTextureSky(float *a1)
+{
+  double v1; // st6
+  double v2; // st4
+  double v3; // st7
+  double v4; // st6
+  int v5; // eax
+  long double v6; // rtt
+  long double v7; // st4
+  double v8; // st7
+  double v9; // st6
+  long double v10; // rt0
+  long double v11; // st4
+  long double v12; // st5
+  int v13; // eax
+  double v14; // rt0
+  long double v15; // st6
+  int v16; // eax
+  int v17; // eax
+  double v18; // st6
+  long double v19; // st5
+  double v20; // st7
+  long double v21; // st5
+  double v22; // st4
+  double v23; // st6
+  int v24; // eax
+  int v25; // eax
+  double v26; // rt0
+  long double v27; // st6
+  int v28; // eax
+  int v29; // ebx
+  int v30; // edx
+  int v31; // eax
+  int v32; // esi
+  int v33; // edi
+  int v35; // [esp-10h] [ebp-D4h]
+  int v36; // [esp-Ch] [ebp-D0h]
+  int v37; // [esp-8h] [ebp-CCh]
+  int v38; // [esp-4h] [ebp-C8h]
+  float v39; // [esp+0h] [ebp-C4h] BYREF
+  float v40; // [esp+4h] [ebp-C0h]
+  float v41; // [esp+8h] [ebp-BCh]
+  int v42; // [esp+Ch] [ebp-B8h]
+  int v43; // [esp+10h] [ebp-B4h]
+  float v44; // [esp+14h] [ebp-B0h]
+  float v45; // [esp+18h] [ebp-ACh] BYREF
+  float v46; // [esp+1Ch] [ebp-A8h]
+  float v47; // [esp+20h] [ebp-A4h]
+  float v48; // [esp+24h] [ebp-A0h] BYREF
+  float v49; // [esp+28h] [ebp-9Ch]
+  float v50; // [esp+2Ch] [ebp-98h]
+  float v51; // [esp+30h] [ebp-94h] BYREF
+  float v52; // [esp+34h] [ebp-90h]
+  float v53; // [esp+38h] [ebp-8Ch]
+  float v54; // [esp+3Ch] [ebp-88h] BYREF
+  float v55; // [esp+40h] [ebp-84h]
+  float v56; // [esp+44h] [ebp-80h]
+  float v57; // [esp+48h] [ebp-7Ch] BYREF
+  float v58; // [esp+4Ch] [ebp-78h]
+  float v59; // [esp+50h] [ebp-74h]
+  int v60; // [esp+54h] [ebp-70h]
+  int v61; // [esp+58h] [ebp-6Ch]
+  int v62; // [esp+5Ch] [ebp-68h]
+  int v63; // [esp+60h] [ebp-64h]
+  float v64; // [esp+64h] [ebp-60h]
+  int v65; // [esp+68h] [ebp-5Ch]
+  int v66; // [esp+6Ch] [ebp-58h]
+  int v67; // [esp+70h] [ebp-54h]
+  int v68; // [esp+74h] [ebp-50h]
+  int v69; // [esp+78h] [ebp-4Ch]
+  int v70; // [esp+7Ch] [ebp-48h]
+  int v71; // [esp+80h] [ebp-44h]
+  int v72; // [esp+84h] [ebp-40h]
+  int v73; // [esp+88h] [ebp-3Ch]
+  int v74; // [esp+8Ch] [ebp-38h]
+  int v75; // [esp+90h] [ebp-34h]
+  int v76; // [esp+94h] [ebp-30h]
+  int v77; // [esp+98h] [ebp-2Ch]
+  int v78; // [esp+9Ch] [ebp-28h]
+  unsigned int v79; // [esp+A0h] [ebp-24h]
+  int v80; // [esp+A4h] [ebp-20h]
+  int v81; // [esp+A8h] [ebp-1Ch]
+
+  v1 = a1[13] * flt_4005E;
+  v2 = a1[12] * flt_40062;
+  v42 = -1021313024;
+  v44 = a1[33];
+  v57 = v1 + v2 + a1[14] * v44;
+  v58 = a1[16] * flt_4005E + a1[15] * flt_40062 + a1[17] * v44;
+  v3 = flt_4005E * a1[19] + flt_40062 * a1[18];
+  v4 = a1[20] * v44;
+  v43 = -1027080192;
+  v59 = v3 + v4;
+  VECTOR3_VectorAdd(&v54, &v57, &rowinc);
+  VECTOR3_VectorAdd(&v48, &v57, &colinc);
+  v5 = VECTOR3_VectorAdd(&v45, &v48, &rowinc);
+  v6 = dbl_40066 / sqrt(v58 * v58 + v57 * v57 + v59 * v59);
+  v64 = v6;
+  v7 = dbl_40066 / sqrt(v55 * v55 + v54 * v54 + v56 * v56);
+  v8 = v64 * v59;
+  v64 = v7;
+  v9 = v64 * v56;
+  v64 = dbl_40066 / sqrt(v49 * v49 + v48 * v48 + v50 * v50);
+  v10 = v7 * v54;
+  v11 = v6 * v57;
+  v12 = v10;
+  _CHP(v5);
+  _CHP(v13);
+  v65 = (int)v11;
+  v66 = (int)v8;
+  v14 = v9;
+  v15 = v12;
+  _CHP(v16);
+  _CHP(v17);
+  v68 = (int)v15;
+  v67 = (int)v14;
+  v18 = v64 * v48;
+  v19 = dbl_40066 / sqrt(v46 * v46 + v45 * v45 + v47 * v47);
+  v20 = v64 * v50;
+  v64 = v19;
+  v21 = v19 * v45;
+  v39 = v48;
+  v40 = v49;
+  v41 = v50;
+  v38 = (int)v14 >> 16;
+  v22 = v18;
+  v23 = v64 * v47;
+  _CHP(v68);
+  _CHP(v24 >> 16);
+  v37 = v25;
+  v36 = v66 >> 16;
+  v60 = (int)v22;
+  v61 = (int)v20;
+  v35 = v65 >> 16;
+  v51 = v45;
+  v52 = v46;
+  v53 = v47;
+  v26 = v23;
+  v27 = v21;
+  _CHP(v65 >> 16);
+  _CHP(v28);
+  v62 = (int)v27;
+  v63 = (int)v26;
+  printf("\n u1 %ld v1 %ld u2 %ld v2 %ld", v35, v36, v37, v38);
+  printf("\n u3 %ld v3 %ld u4 %ld v4 %ld", v60 >> 16, v61 >> 16, v62 >> 16, v63 >> 16);
+  v69 = (v60 - v65) >> 6;
+  v70 = (v61 - v66) >> 6;
+  v71 = 256;
+  v72 = (v62 - v68) >> 6;
+  v48 = v39;
+  v49 = v40;
+  v50 = v41;
+  v73 = (v63 - v67) >> 6;
+  v45 = v51;
+  v46 = v52;
+  v47 = v53;
+  v74 = 0;
+  v75 = v67;
+  v77 = v65;
+  v78 = v66;
+  v79 = 0;
+  v76 = v68;
+  do
+  {
+    v29 = v77;
+    v81 = (v76 - v77) >> 6;
+    v80 = (v75 - v78) >> 6;
+    v30 = v78;
+    v31 = 0;
+    v32 = v74 + ylookup[v79 / 4] + display_buffer;
+    do
+    {
+      ++v32;
+      ++v31;
+      v33 = v80;
+      *(_BYTE *)(v32 - 1) = *(_BYTE *)(skytexture + (((BYTE2(v29) & 0x3F) + (HIWORD(v30) << 6)) & 0xFFF));
+      v30 += v33;
+      v29 += v81;
+    }
+    while ( v31 < 64 );
+    v77 += v69;
+    v78 += v70;
+    v76 += v72;
+    v75 += v73;
+    v79 += 4;
+  }
+  while ( v79 != v71 );
+  VECTOR3_VectorAdd(&v54, &v54, &rowinc);
+  VECTOR3_VectorAdd(&v45, &v45, &rowinc);
+  VECTOR3_VectorAdd(&v39, &v39, &colinc);
+  return VECTOR3_VectorAdd(&v51, &v51, &colinc);
+}
+
+
+// ---- GetSkyUV_ @ 10820
+// D:\SOURCE\PREY\engine.c
+void __stdcall GetSkyUV(float a1, float a2, float a3, int a4, int a5)
+{
+  long double v5; // st5
+  long double v6; // st6
+  long double v7; // st7
+  _DWORD *v8; // eax
+  _DWORD *v9; // eax
+
+  v5 = dbl_4006E / sqrt(a1 * a1 + a2 * a2 + a3 * a3);
+  v6 = a1 * v5;
+  v7 = a3 * v5;
+  _CHP(a4);
+  *v8 = (int)v6;
+  _CHP(a5);
+  *v9 = (int)v7;
+}
+
+
+// ---- SkyTextureSpan_ @ 1086C
+// D:\SOURCE\PREY\engine.c
+int __fastcall SkyTextureSpan(int a1, int a2, int a3)
+{
+  int v3; // edi
+  int v4; // eax
+  long double v5; // st7
+  double v6; // st5
+  double v7; // rt2
+  double v8; // st5
+  double v9; // st4
+  double v10; // st5
+  long double v11; // st6
+  long double v12; // st5
+  long double v13; // st7
+  long double v14; // st4
+  long double v15; // st6
+  int v16; // eax
+  int v17; // edx
+  int v18; // eax
+  int v19; // eax
+  int v20; // ecx
+  _BYTE *v21; // edx
+  int v22; // esi
+  int v23; // ebx
+  int v24; // eax
+  long double v25; // st6
+  long double v26; // rt0
+  int v27; // eax
+  int v28; // eax
+  double v29; // st7
+  double v30; // st5
+  double v31; // rtt
+  double v32; // st5
+  long double v33; // st6
+  int v34; // eax
+  int v35; // eax
+  int result; // eax
+  float v37; // [esp+0h] [ebp-9Ch]
+  float v38; // [esp+4h] [ebp-98h]
+  float v39; // [esp+8h] [ebp-94h]
+  float v40; // [esp+Ch] [ebp-90h]
+  float v41; // [esp+10h] [ebp-8Ch]
+  float v42; // [esp+14h] [ebp-88h]
+  int v43; // [esp+34h] [ebp-68h]
+  int v44; // [esp+3Ch] [ebp-60h]
+  float v45; // [esp+44h] [ebp-58h]
+  float v46; // [esp+48h] [ebp-54h]
+  float v47; // [esp+4Ch] [ebp-50h]
+  int v48; // [esp+50h] [ebp-4Ch]
+  float v49; // [esp+54h] [ebp-48h]
+  float v50; // [esp+58h] [ebp-44h]
+  int v51; // [esp+5Ch] [ebp-40h]
+  float v52; // [esp+60h] [ebp-3Ch]
+  float v53; // [esp+64h] [ebp-38h]
+  float v54; // [esp+68h] [ebp-34h]
+  float v55; // [esp+68h] [ebp-34h]
+  int v56; // [esp+6Ch] [ebp-30h]
+  int v57; // [esp+70h] [ebp-2Ch]
+  int v58; // [esp+74h] [ebp-28h]
+  float v59; // [esp+78h] [ebp-24h]
+  float v60; // [esp+7Ch] [ebp-20h]
+  float v61; // [esp+80h] [ebp-1Ch]
+  int i; // [esp+84h] [ebp-18h]
+  int v63; // [esp+88h] [ebp-14h]
+  int v64; // [esp+8Ch] [ebp-10h]
+  int v65; // [esp+90h] [ebp-Ch]
+  int v66; // [esp+94h] [ebp-8h]
+  float v67; // [esp+98h] [ebp-4h]
+
+  v4 = a1 >> 16;
+  v3 = v4;
+  LOBYTE(v4) = v4 & 0xC0;
+  v44 = v4;
+  v43 = a2 >> 16;
+  v41 = (float)((a2 >> 16) - 100);
+  v40 = (float)(v4 - 160);
+  v42 = *(float *)(_viewer + 132);
+  v47 = *(float *)&rowinc;
+  v38 = *(float *)(_viewer + 64) * v41 + *(float *)(_viewer + 60) * v40 + *(float *)(_viewer + 68) * v42;
+  v46 = *(float *)&dword_D2454;
+  v45 = *(float *)&dword_D2458;
+  v48 = a3 >> 16;
+  v37 = *(float *)(_viewer + 52) * v41 + *(float *)(_viewer + 48) * v40 + *(float *)(_viewer + 56) * v42;
+  v39 = *(float *)(_viewer + 76) * v41 + *(float *)(_viewer + 72) * v40 + *(float *)(_viewer + 80) * v42;
+  v54 = fabs(v38) + dbl_40076;
+  v5 = sqrt(v37 * v37 + v54 * v54 + v39 * v39);
+  v6 = v37 + *(float *)&rowinc;
+  v53 = v6;
+  v7 = v6 * v53;
+  v8 = v54 + *(float *)&dword_D2454;
+  v55 = v8;
+  v9 = v8 * v55;
+  v10 = v39 + *(float *)&dword_D2458;
+  v52 = v10;
+  v11 = sqrt(v7 + v9 + v10 * v52);
+  v12 = dbl_4007E / v5;
+  v13 = dbl_4007E / v5 * v39;
+  v14 = dbl_4007E / v11;
+  v15 = v14 * v53;
+  _CHP(dword_D2458);
+  _CHP(v16);
+  v17 = (int)(v12 * v37);
+  _CHP(v18);
+  _CHP(v19);
+  v51 = ((int)(v14 * v52) - (int)v13) >> 6;
+  v20 = ((int)v15 - v17) >> 6;
+  v66 = ((unsigned __int64)(v20 * (__int64)((v3 - v44) << 16) + 0x8000) >> 16) + v17;
+  v65 = ((unsigned __int64)(v51 * (__int64)((v3 - v44) << 16) + 0x8000) >> 16) + (int)v13;
+  v21 = (_BYTE *)(v3 + ylookup[v43] + display_buffer);
+  if ( v44 + 64 <= a3 >> 16 )
+  {
+    v22 = skytexture;
+    for ( i = v3; i < v44 + 64; ++i )
+    {
+      v23 = ((BYTE2(v66) & 0x3F) + (HIWORD(v65) << 6)) & 0xFFF;
+      ++v21;
+      v66 += v20;
+      *(v21 - 1) = *(_BYTE *)(v23 + v22);
+      v65 += v51;
+    }
+    v66 = (int)v15;
+    v65 = (int)(v14 * v52);
+    v24 = v48 - i;
+    while ( 1 )
+    {
+      v58 = v24;
+      v29 = v52 + v45;
+      v61 = v29;
+      v30 = v55 + v46;
+      v59 = v30;
+      v31 = v30 * v59;
+      v32 = v53 + v47;
+      v60 = v32;
+      v49 = v31;
+      v50 = v29 * v61;
+      v67 = v32 * v60 + v49 + v50;
+      if ( v24 < 64 )
+        break;
+      v53 = v32;
+      v55 = v59;
+      v52 = v29;
+      v25 = dbl_4007E / sqrt(v67);
+      v26 = v25 * v61;
+      _CHP(LODWORD(v61));
+      v57 = (int)(v25 * v60);
+      _CHP(v57 - v66);
+      v56 = (int)v26;
+      v63 = v27 >> 6;
+      v64 = ((int)v26 - v65) >> 6;
+      v28 = 0;
+      do
+      {
+        *v21 = *(_BYTE *)(v22 + (((BYTE2(v66) & 0x3F) + (HIWORD(v65) << 6)) & 0xFFF));
+        ++v28;
+        ++v21;
+        v66 += v63;
+        v65 += v64;
+      }
+      while ( v28 < 64 );
+      v66 = v57;
+      v65 = v56;
+      v24 = v58 - 64;
+      i += 64;
+    }
+    v33 = dbl_4007E / sqrt(v67);
+    _CHP(v66);
+    _CHP(v34);
+    v20 = ((int)(v33 * v60) - v35) >> 6;
+    v51 = ((int)(v33 * v61) - v65) >> 6;
+  }
+  else
+  {
+    v22 = skytexture;
+    i = v3;
+  }
+  while ( 1 )
+  {
+    result = i;
+    if ( i > v48 )
+      break;
+    *v21++ = *(_BYTE *)(v22 + (((HIWORD(v65) << 6) + (BYTE2(v66) & 0x3F)) & 0xFFF));
+    v66 += v20;
+    ++i;
+    v65 += v51;
+  }
+  skytexture = v22;
+  return result;
+}
+
+
+// ---- CheckTransformAngles_ @ 10DA4
+// D:\SOURCE\PREY\engine.c
+void __fastcall CheckTransformAngles(float *a1)
+{
+  float *v2; // ebx
+  float *v3; // ecx
+  long double v4; // st7
+  long double v5; // st5
+  long double v6; // st6
+  long double v7; // rt2
+  double v8; // st7
+  long double v9; // st5
+  long double v10; // st4
+  double v11; // st3
+  long double v12; // st3
+  double v13; // st5
+  double v14; // st4
+  double v15; // st4
+  double v16; // st1
+  double v17; // st3
+  float v18; // [esp+0h] [ebp-90h]
+  float v19; // [esp+4h] [ebp-8Ch]
+  float v20; // [esp+8h] [ebp-88h]
+  float v21; // [esp+Ch] [ebp-84h]
+  float v22; // [esp+10h] [ebp-80h]
+  float v23; // [esp+14h] [ebp-7Ch]
+  float v24; // [esp+18h] [ebp-78h]
+  float v25; // [esp+1Ch] [ebp-74h]
+  float v26; // [esp+20h] [ebp-70h]
+  float v27; // [esp+24h] [ebp-6Ch]
+  float v28; // [esp+28h] [ebp-68h]
+  float v29; // [esp+2Ch] [ebp-64h]
+  float v30; // [esp+30h] [ebp-60h]
+  float v31; // [esp+34h] [ebp-5Ch]
+  float v32; // [esp+38h] [ebp-58h]
+  float v33; // [esp+3Ch] [ebp-54h]
+  float v34; // [esp+40h] [ebp-50h]
+  float v35; // [esp+6Ch] [ebp-24h]
+  float v36; // [esp+70h] [ebp-20h]
+  float v37; // [esp+74h] [ebp-1Ch]
+  float v38; // [esp+78h] [ebp-18h]
+  float v39; // [esp+78h] [ebp-18h]
+  float v40; // [esp+7Ch] [ebp-14h]
+  float v41; // [esp+7Ch] [ebp-14h]
+  float v42; // [esp+80h] [ebp-10h]
+
+  v2 = a1 + 3;
+  v3 = a1 + 9;
+  v4 = a1[11];
+  IF_DATAN2(v4);
+  v5 = cos(v4);
+  v6 = cos(-v4);
+  v7 = sin(v4);
+  v8 = sin(-v4);
+  v40 = v5;
+  v38 = v7;
+  v9 = v5 * v3[2] + -v7 * *v3;
+  IF_DATAN2(v8);
+  v10 = cos(-v9);
+  v11 = v38 * v2[2] + v40 * *v2;
+  IF_DATAN2(v8);
+  v12 = -v11;
+  v39 = v8;
+  v42 = sin(-v9);
+  v13 = v8 * v42;
+  v36 = cos(v12);
+  v35 = sin(v12);
+  v41 = v6;
+  v37 = v10;
+  v25 = v6 * v35 - v13 * v36;
+  v24 = v13 * v35 + v41 * v36;
+  v14 = v39 * v37;
+  v26 = v14;
+  v30 = v25 * flt_4264C + v24 * _IVEC + v14 * flt_42650;
+  v15 = v41 * v42;
+  v16 = -v39;
+  v18 = v15 * v35 + v16 * v36;
+  v19 = v16 * v35 - v15 * v36;
+  v34 = v37 * v36;
+  v20 = v41 * v37;
+  v17 = v35 * -v37;
+  v33 = v17;
+  if ( fabs(a1[3] - v30) >= dbl_40095 )
+    goto LABEL_10;
+  v31 = v34 * flt_4264C + v17 * _IVEC + v42 * flt_42650;
+  if ( fabs(a1[4] - v31) >= dbl_40095
+    || (v32 = v19 * flt_4264C + v18 * _IVEC + v20 * flt_42650, fabs(a1[5] - v32) >= dbl_40095)
+    || (v21 = v25 * flt_42658 + v24 * _JVEC + v26 * flt_4265C, fabs(a1[6] - v21) >= dbl_40095)
+    || (v22 = v34 * flt_42658 + v33 * _JVEC + v42 * flt_4265C, fabs(a1[7] - v22) >= dbl_40095)
+    || (v23 = v19 * flt_42658 + v18 * _JVEC + v20 * flt_4265C, fabs(a1[8] - v23) >= dbl_40095)
+    || (v27 = v25 * flt_42664 + v24 * _KVEC + v26 * flt_42668, fabs(a1[9] - v27) >= dbl_40095)
+    || (v28 = v34 * flt_42664 + v33 * _KVEC + v42 * flt_42668, fabs(a1[10] - v28) >= dbl_40095)
+    || (v29 = v19 * flt_42664 + v18 * _KVEC + v20 * flt_42668, fabs(a1[11] - v29) >= dbl_40095) )
+  {
+LABEL_10:
+    printf("\n goddamnit!");
+    fflush(&unk_42792);
+  }
+}
+
+
+// ---- TransformComponentArray_ @ 1119C
+// D:\SOURCE\PREY\engine.c
+float *__fastcall TransformComponentArray(float *result, int a2, float a3, float a4, float a5, float a6)
+{
+  int i; // edx
+  double v10; // st4
+
+  for ( i = 0; i < a2; *(result - 1) = v10 * a5 )
+  {
+    v10 = *result - a6;
+    result += 4;
+    ++i;
+    *(result - 3) = a3 * v10;
+    *(result - 2) = a4 * v10;
+  }
+  return result;
+}
+
+
+// ---- TransformVertices_ @ 111E8
+// D:\SOURCE\PREY\engine.c
+int __fastcall TransformVertices(_DWORD *a1, float *a2)
+{
+  int v4; // esi
+  float *v5; // eax
+  int i; // edx
+  double v7; // st4
+  int v8; // esi
+  float *v9; // eax
+  int j; // edx
+  double v11; // st4
+  int v12; // esi
+  float *v13; // eax
+  int k; // edx
+  double v15; // st4
+  _DWORD *v16; // edx
+  int result; // eax
+  int m; // edi
+  float *v19; // esi
+  float *v20; // ecx
+  double v21; // st6
+  double v22; // st7
+  float v23; // [esp+0h] [ebp-84h]
+  float v24; // [esp+4h] [ebp-80h]
+  float v25; // [esp+8h] [ebp-7Ch]
+  float v26; // [esp+24h] [ebp-60h]
+  float v27; // [esp+28h] [ebp-5Ch]
+  float v28; // [esp+2Ch] [ebp-58h]
+  float v29; // [esp+30h] [ebp-54h]
+  float v30; // [esp+34h] [ebp-50h]
+  float v31; // [esp+38h] [ebp-4Ch]
+  float v32; // [esp+4Ch] [ebp-38h]
+  float v33; // [esp+50h] [ebp-34h]
+  float v34; // [esp+54h] [ebp-30h]
+  float v35; // [esp+58h] [ebp-2Ch]
+  float v36; // [esp+60h] [ebp-24h]
+  float v37; // [esp+68h] [ebp-1Ch]
+
+  v27 = a2[4];
+  v30 = a2[5];
+  v26 = a2[7];
+  v29 = a2[8];
+  v28 = a2[10];
+  v4 = a1[5];
+  v37 = a2[3];
+  v32 = a2[6];
+  v31 = a2[11];
+  v35 = a2[9];
+  v5 = (float *)a1[8];
+  v36 = a2[24];
+  for ( i = 0; i < v4; *(v5 - 1) = v7 * v35 )
+  {
+    v7 = *v5 - v36;
+    v5 += 4;
+    ++i;
+    *(v5 - 3) = v37 * v7;
+    *(v5 - 2) = v32 * v7;
+  }
+  v8 = a1[6];
+  v9 = (float *)a1[9];
+  v34 = a2[25];
+  for ( j = 0; j < v8; *(v9 - 1) = v11 * v28 )
+  {
+    v11 = *v9 - v34;
+    v9 += 4;
+    ++j;
+    *(v9 - 3) = v27 * v11;
+    *(v9 - 2) = v26 * v11;
+  }
+  v12 = a1[7];
+  v13 = (float *)a1[10];
+  v33 = a2[26];
+  for ( k = 0; k < v12; *(v13 - 1) = v15 * v31 )
+  {
+    v15 = *v13 - v33;
+    v13 += 4;
+    ++k;
+    *(v13 - 3) = v30 * v15;
+    *(v13 - 2) = v29 * v15;
+  }
+  v16 = (_DWORD *)a1[13];
+  result = a1[14];
+  for ( m = 0; m < a1[1]; result += 32 )
+  {
+    v19 = (float *)v16[1];
+    v20 = (float *)v16[2];
+    v21 = *(float *)(*v16 + 8) + v19[2] + v20[2];
+    v22 = *(float *)(*v16 + 12) + v19[3] + v20[3];
+    v25 = *(float *)(*v16 + 4) + v19[1] + v20[1];
+    *(_DWORD *)(result + 24) = 0;
+    v24 = v21;
+    *(float *)(result + 12) = v25;
+    v23 = v22;
+    *(float *)(result + 16) = v24;
+    v16 += 3;
+    *(float *)(result + 20) = v23;
+    ++m;
+  }
+  return result;
+}
+
+
+// ---- MouseFunction_ @ 113FC
+// D:\SOURCE\PREY\engine.c
+int __fastcall MouseFunction(int a1, int a2)
+{
+  int Position; // eax
+  int Buttons; // edx
+  int result; // eax
+  int v7; // esi
+  int i; // edi
+  int v9; // ebx
+  int v10; // [esp+18h] [ebp-38h] BYREF
+  int v11; // [esp+1Ch] [ebp-34h]
+  int v12; // [esp+20h] [ebp-30h]
+  float v13; // [esp+24h] [ebp-2Ch] BYREF
+  float v14; // [esp+28h] [ebp-28h]
+  float v15; // [esp+2Ch] [ebp-24h]
+  _DWORD v16[2]; // [esp+30h] [ebp-20h] BYREF
+  float v17; // [esp+38h] [ebp-18h]
+  int v18; // [esp+3Ch] [ebp-14h] BYREF
+  int v19; // [esp+40h] [ebp-10h] BYREF
+  float v20; // [esp+44h] [ebp-Ch]
+  int v21; // [esp+48h] [ebp-8h]
+  float v22; // [esp+4Ch] [ebp-4h]
+
+  Position = MOUSE_GetPosition(&v18, &v19);
+  Buttons = MOUSE_GetButtons(Position);
+  v21 = v19 - 100;
+  v20 = (float)(v18 - 160);
+  v22 = (float)(v19 - 100);
+  *(float *)v16 = v20;
+  *(float *)&v16[1] = v22;
+  v17 = *(float *)(a1 + 132);
+  v13 = *(float *)(a1 + 52) * v22 + *(float *)(a1 + 48) * v20 + *(float *)(a1 + 56) * v17;
+  v14 = *(float *)(a1 + 64) * v22 + *(float *)(a1 + 60) * v20 + *(float *)(a1 + 68) * v17;
+  v15 = *(float *)(a1 + 76) * v22 + *(float *)(a1 + 72) * v20 + *(float *)(a1 + 80) * v17;
+  VECTOR3_NormalizeVector(v16, Buttons);
+  v10 = *(_DWORD *)(a1 + 96);
+  v11 = *(_DWORD *)(a1 + 100);
+  v12 = *(_DWORD *)(a1 + 104);
+  if ( (Buttons & 1) != 0 )
+  {
+    CLI_printf(" rayx %f rayy %f rayz %f\n", v13, v14, v15);
+    CLI_printf("x %ld y %ld\n", v18, v19);
+  }
+  _blocker = 0;
+  _mint = 1621981420;
+  result = PolygonRayHit(a2, &v10, &v13);
+  if ( _blocker )
+  {
+    v7 = 0;
+    for ( i = 0; ; ++i )
+    {
+      result = _blocker;
+      if ( i >= *(_DWORD *)(_blocker + 4) )
+        break;
+      v9 = *(_DWORD *)(*(_DWORD *)(v7 + *(_DWORD *)(_blocker + 8)) + 24);
+      if ( v9 )
+        DrawBox(*(int *)(v9 + 2) >> 16, *(int *)(v9 + 6) >> 16, 5, 25, v10, v11, v12);
+      v7 += 4;
+    }
+  }
+  return result;
+}
+
+
+// ---- PolygonRayHit_ @ 1158C
+// D:\SOURCE\PREY\engine.c
+int __fastcall PolygonRayHit(int result, float *a2, float *a3)
+{
+  int *v3; // ebp
+  double v4; // st4
+  double v5; // st6
+  double v6; // st7
+  int v7; // eax
+  int v8; // eax
+  int v9; // eax
+  float v10; // [esp+0h] [ebp-34h] BYREF
+  float v11; // [esp+4h] [ebp-30h]
+  float v12; // [esp+8h] [ebp-2Ch]
+  float v13; // [esp+Ch] [ebp-28h] BYREF
+  float v14; // [esp+10h] [ebp-24h]
+  float v15; // [esp+14h] [ebp-20h]
+  int v16; // [esp+20h] [ebp-14h]
+
+  v3 = (int *)result;
+  if ( result )
+  {
+    v13 = *(float *)(result + 24);
+    v14 = *(float *)(result + 28);
+    v15 = *(float *)(result + 32);
+    v4 = v15 * a2[2];
+    v5 = -(v14 * a2[1] + v13 * *a2 + v4 + *(float *)(result + 36)) / (v14 * a3[1] + v13 * *a3 + v15 * a3[2]);
+    v6 = v14 * a2[1] + v13 * *a2 + v4 + *(float *)(result + 36);
+    *(float *)&v16 = v5;
+    v10 = v5 * *a3 + *a2;
+    v11 = *(float *)&v16 * a3[1] + a2[1];
+    v12 = *(float *)&v16 * a3[2] + a2[2];
+    if ( v6 <= 0.0 )
+    {
+      PolygonRayHit(*(_DWORD *)(result + 64), a2, a3);
+      if ( *(float *)&v16 > 0.0 && *(float *)&v16 < (double)*(float *)&_mint )
+      {
+        VECTOR3_ScaleVector(-1.0);
+        v9 = NodeBlockingPoly(v3[13], *v3 >> 16, &v10, &v13, LODWORD(v10), LODWORD(v11), LODWORD(v12));
+        if ( v9 )
+        {
+          _blocker = v9;
+          _mint = v16;
+        }
+      }
+      v8 = v3[15];
+    }
+    else
+    {
+      PolygonRayHit(*(_DWORD *)(result + 60), a2, a3);
+      if ( *(float *)&v16 > 0.0 && *(float *)&v16 < (double)*(float *)&_mint )
+      {
+        v7 = ((int (__fastcall *)(int, _DWORD, float *, float *))NodeBlockingPoly)(v3[12], *(__int16 *)v3, &v10, &v13);
+        if ( v7 )
+        {
+          _blocker = v7;
+          _mint = v16;
+        }
+      }
+      v8 = v3[16];
+    }
+    return PolygonRayHit(v8, a2, a3);
+  }
+  return result;
+}
+
+
+// ---- NodeBlockingPoly_ @ 116F0
+// D:\SOURCE\PREY\engine.c
+int __fastcall NodeBlockingPoly(int *a1, int a2, float *a3, int a4)
+{
+  int v4; // eax
+  int v5; // ebx
+  int v6; // edi
+  float *v7; // ecx
+  int v8; // ebp
+  float *v9; // esi
+  int v10; // edx
+  float v12[3]; // [esp+Ch] [ebp-40h] BYREF
+  float v13[3]; // [esp+18h] [ebp-34h] BYREF
+  int v14; // [esp+24h] [ebp-28h]
+  int v15; // [esp+28h] [ebp-24h]
+  int v16; // [esp+2Ch] [ebp-20h]
+  int *v17; // [esp+30h] [ebp-1Ch]
+  int v18; // [esp+34h] [ebp-18h]
+  int v19; // [esp+38h] [ebp-14h]
+  float *v20; // [esp+3Ch] [ebp-10h]
+
+  v14 = a2;
+  v20 = a3;
+  v18 = a4;
+  v16 = 0;
+  if ( a2 <= 0 )
+    return 0;
+  v17 = a1;
+  while ( 1 )
+  {
+    v19 = *v17;
+    v4 = *(_DWORD *)(v19 + 4);
+    v5 = *(_DWORD *)(v19 + 8);
+    v6 = 0;
+    v15 = 1;
+    v7 = *(float **)(v5 + 4 * v4 - 4);
+    if ( v4 > 0 )
+    {
+      v8 = 0;
+      while ( 1 )
+      {
+        v9 = *(float **)(*(_DWORD *)(v19 + 8) + v8);
+        v12[0] = v9[3] - v7[3];
+        v10 = v18;
+        v12[1] = v9[4] - v7[4];
+        v12[2] = v9[5] - v7[5];
+        VECTOR3_CrossProduct(v13, v18, v12);
+        VECTOR3_NormalizeVector(v13, v10);
+        if ( (v20[1] - v7[4]) * v13[1] + (*v20 - v7[3]) * v13[0] + (v20[2] - v7[5]) * v13[2] < 0.0 )
+          break;
+        v7 = v9;
+        ++v6;
+        v8 += 4;
+        if ( v6 >= *(_DWORD *)(v19 + 4) )
+          goto LABEL_8;
+      }
+      v15 = 0;
+    }
+LABEL_8:
+    if ( v15 )
+      return v19;
+    ++v17;
+    if ( ++v16 >= v14 )
+      return 0;
+  }
+}
+
+
+// ---- PerspectiveProject_ @ 1181C
+// D:\SOURCE\PREY\engine.c
+int __fastcall PerspectiveProject(int result, int a2)
+{
+  int v2; // ecx
+  float *v3; // eax
+  _DWORD *v4; // ebx
+  double v5; // st7
+  float v6; // [esp+0h] [ebp-Ch]
+
+  v2 = result;
+  if ( !*(_DWORD *)(result + 24) )
+  {
+    v3 = (float *)_newpcvertptr;
+    *(_DWORD *)(v2 + 24) = _newpcvertptr;
+    v6 = *(float *)(a2 + 136) / *(float *)(v2 + 20);
+    *v3 = v6;
+    result = (int)(v3 + 5);
+    v4 = (_DWORD *)(*(_DWORD *)(v2 + 24) + 4);
+    v5 = *(float *)(v2 + 12) * v6 + flt_400C9;
+    _newpcvertptr = result;
+    *v4 = (int)v5;
+    *(_DWORD *)(*(_DWORD *)(v2 + 24) + 8) = (int)(*(float *)(v2 + 16) * v6 * _inv_aspect_ratio + flt_400CD);
+  }
+  return result;
+}
+
+
+// ---- NewPostclipVertex_ @ 11880
+// D:\SOURCE\PREY\engine.c
+int __fastcall NewPostclipVertex(int a1, char a2)
+{
+  if ( _newpcvertptr > (unsigned int)&_leftedgelist )
+    Error(aPcvertptrExcee, a2);
+  _newpcvertptr += 20;
+  memset(_newpcvertptr, 0, 20);
+  return _newpcvertptr;
+}
+
+
+// ---- Wireframe_ @ 118C0
+// D:\SOURCE\PREY\engine.c
+int __fastcall Wireframe(int a1, char a2)
+{
+  int v3; // esi
+  int result; // eax
+
+  v3 = *(_DWORD *)(a1 + 12);
+  for ( result = *(_DWORD *)(a1 + 16); v3 != a1; v3 = *(_DWORD *)(v3 + 12) )
+  {
+    IncrementalLine(a2);
+    result = v3;
+  }
+  return result;
+}
+
+
+// ---- BuildEdge_ @ 11900
+// D:\SOURCE\PREY\engine.c
+int __fastcall BuildEdge(int result, int a2, int a3, int a4)
+{
+  int v5; // ecx
+
+  for ( ; result > 0; *(_WORD *)(a2 - 2) = v5 )
+  {
+    a2 += 2;
+    --result;
+    v5 = a3 >> 16;
+    a3 += a4;
+  }
+  return result;
+}
+
+
+// ---- InitEdgeLists_ @ 1191C
+// D:\SOURCE\PREY\engine.c
+int InitEdgeLists()
+{
+  int v0; // eax
+  int result; // eax
+
+  v0 = SafeMalloc(20);
+  *(_DWORD *)(v0 + 16) = v0;
+  _leftedgelist = v0;
+  *(_DWORD *)(v0 + 12) = v0;
+  result = SafeMalloc(20);
+  *(_DWORD *)(result + 16) = result;
+  _rightedgelist = result;
+  *(_DWORD *)(result + 12) = result;
+  return result;
+}
+
+
+// ---- BuildEdgeTable_ @ 11948
+// D:\SOURCE\PREY\engine.c
+_DWORD *__fastcall BuildEdgeTable(_DWORD *a1)
+{
+  int v1; // esi
+  _DWORD *v2; // edi
+  void *v3; // ecx
+  _DWORD *result; // eax
+  _DWORD *v6; // ebp
+  int v7; // edx
+  int v8; // eax
+  int v9; // eax
+  _DWORD *v10; // ecx
+  int j; // esi
+  _DWORD *v12; // eax
+  int k; // edi
+  int v14; // ebx
+  int v15; // eax
+  _DWORD *v16; // eax
+  int v17; // ebx
+  int v19; // [esp+4h] [ebp-28h]
+  int v20; // [esp+8h] [ebp-24h]
+  int v21; // [esp+Ch] [ebp-20h]
+  _DWORD *i; // [esp+10h] [ebp-1Ch]
+
+  v1 = _leftedgelist;
+  v2 = (_DWORD *)_rightedgelist;
+  v3 = &EmptyEdge;
+  *(_DWORD *)(_leftedgelist + 16) = _leftedgelist;
+  *(_DWORD *)(v1 + 12) = v1;
+  v2[4] = v2;
+  v2[3] = v2;
+  _numedges = 0;
+  *(_DWORD *)(v1 + 4) = -1;
+  v2[1] = -1;
+  _maxscanline = 0x8000;
+  result = (_DWORD *)a1[4];
+  v6 = (_DWORD *)a1[3];
+  for ( i = result; v6 != a1; v6 = (_DWORD *)v6[3] )
+  {
+    v7 = v6[1] - i[1];
+    v19 = v6[2] - i[2];
+    v21 = (int)i[2] >> 16;
+    v8 = v6[2];
+    _newedge = (int)v3;
+    _leftedgelist = v1;
+    v20 = v8 >> 16;
+    _rightedgelist = (int)v2;
+    if ( v21 != v8 >> 16 )
+    {
+      v9 = ((__int64)v7 << 16) / v19;
+      if ( v6[2] <= i[2] )
+      {
+        v10 = (_DWORD *)_newedge;
+        *(_DWORD *)_newedge = v6[1];
+        v10[1] = v6[2];
+        k = _rightedgelist;
+        v10[2] = v9;
+        v16 = *(_DWORD **)(k + 12);
+        for ( j = _leftedgelist; v16 != (_DWORD *)k; v16 = (_DWORD *)v16[3] )
+        {
+          if ( v10[1] <= v16[1] )
+            break;
+        }
+        v10[3] = v16;
+        v17 = v16[4];
+        v10[4] = v17;
+        *(_DWORD *)(v17 + 12) = v10;
+        v16[4] = v10;
+        v15 = *(int *)&_minscanline >> 16;
+        if ( *(int *)&_minscanline >> 16 <= v21 )
+          LOWORD(v15) = v21;
+      }
+      else
+      {
+        v10 = (_DWORD *)_newedge;
+        *(_DWORD *)_newedge = i[1];
+        v10[1] = i[2];
+        j = _leftedgelist;
+        v10[2] = v9;
+        v12 = *(_DWORD **)(j + 12);
+        for ( k = _rightedgelist; v12 != (_DWORD *)j; v12 = (_DWORD *)v12[3] )
+        {
+          if ( v10[1] <= v12[1] )
+            break;
+        }
+        v10[3] = v12;
+        v14 = v12[4];
+        v10[4] = v14;
+        *(_DWORD *)(v14 + 12) = v10;
+        v12[4] = v10;
+        v15 = *(int *)&_minscanline >> 16;
+        if ( *(int *)&_minscanline >> 16 <= v20 )
+          LOWORD(v15) = v20;
+      }
+      _maxscanline = v15;
+      _leftedgelist = j;
+      _rightedgelist = k;
+      _newedge = (int)(v10 + 5);
+      ++_numedges;
+    }
+    v2 = (_DWORD *)_rightedgelist;
+    v1 = _leftedgelist;
+    v3 = (void *)_newedge;
+    result = a1;
+    i = v6;
+  }
+  _rightedgelist = (int)v2;
+  _leftedgelist = v1;
+  _newedge = (int)v3;
+  return result;
+}
+
+
+// ---- SolidFill_ @ 11B34
+// D:\SOURCE\PREY\engine.c
+_DWORD *__fastcall SolidFill(_DWORD *a1)
+{
+  _DWORD *result; // eax
+  int (*v2)(); // eax
+  int v3; // esi
+  int v4; // edi
+  int i; // ebp
+  __int16 v6; // dx
+  __int16 v7; // bx
+  int (*v8)(); // [esp+0h] [ebp-1Ch]
+
+  result = BuildEdgeTable(a1);
+  if ( _numedges >= 2 )
+  {
+    if ( _ftob )
+      v2 = (int (*)())AddSpan;
+    else
+      v2 = SolidFillSpan;
+    v3 = *(_DWORD *)(_leftedgelist + 12);
+    v8 = v2;
+    v4 = *(_DWORD *)(_rightedgelist + 12);
+    for ( i = *(int *)(v3 + 4) >> 16; ; ++i )
+    {
+      result = (_DWORD *)(*(int *)&_minscanline >> 16);
+      if ( i >= *(int *)&_minscanline >> 16 )
+        break;
+      ((void (__fastcall *)(_DWORD, _DWORD, _DWORD, _DWORD, int (*)()))v8)(
+        *(_DWORD *)v3,
+        *(_DWORD *)(v3 + 4),
+        *(_DWORD *)v4,
+        *(_DWORD *)(v4 + 4),
+        v8);
+      if ( *(int *)(v3 + 4) >> 16 == (*(int *)(*(_DWORD *)(v3 + 12) + 4) >> 16) - 1 )
+      {
+        v3 = *(_DWORD *)(v3 + 12);
+      }
+      else
+      {
+        v6 = *(_WORD *)(v3 + 6) + 1;
+        *(_DWORD *)v3 += *(_DWORD *)(v3 + 8);
+        *(_WORD *)(v3 + 6) = v6;
+      }
+      if ( *(int *)(v4 + 4) >> 16 == (*(int *)(*(_DWORD *)(v4 + 12) + 4) >> 16) - 1 )
+      {
+        v4 = *(_DWORD *)(v4 + 12);
+      }
+      else
+      {
+        v7 = *(_WORD *)(v4 + 6) + 1;
+        *(_DWORD *)v4 += *(_DWORD *)(v4 + 8);
+        *(_WORD *)(v4 + 6) = v7;
+      }
+    }
+  }
+  return result;
+}
+
+
+// ---- SolidFillSpan_ @ 11BFC
+// D:\SOURCE\PREY\engine.c
+unsigned int __fastcall SolidFillSpan(int a1, int a2, int a3)
+{
+  int v4; // edx
+  unsigned int result; // eax
+  unsigned int i; // ebx
+
+  v4 = (a3 >> 16) - (a1 >> 16);
+  result = display_buffer + (a1 >> 16) + ylookup[a2 >> 16];
+  for ( i = v4 + result; result <= i; *(_BYTE *)(result - 1) = currcolor )
+    ++result;
+  return result;
+}
+
+
+// ---- ZBufferFill_ @ 11C38
+// D:\SOURCE\PREY\engine.c
+void __fastcall ZBufferFill(int a1, int a2, float *a3)
+{
+  double v3; // rtt
+  double v4; // st7
+  _DWORD *v5; // eax
+  int v6; // eax
+  __int16 v7; // di
+  __int16 *i; // ebp
+  int v9; // eax
+  int v10; // ebx
+  _BYTE *v11; // edx
+  __int16 *v12; // ebx
+  double v13; // st7
+  _BYTE *v14; // esi
+  float v15; // [esp+0h] [ebp-40h]
+  float v16; // [esp+4h] [ebp-3Ch]
+  float v17; // [esp+8h] [ebp-38h]
+  float v18; // [esp+Ch] [ebp-34h]
+  float v19; // [esp+18h] [ebp-28h]
+  float v20; // [esp+1Ch] [ebp-24h]
+  _WORD *v21; // [esp+20h] [ebp-20h]
+  _BYTE v22[6]; // [esp+28h] [ebp-18h]
+
+  v16 = a3[6] * *(float *)(a2 + 12) + a3[7] * *(float *)(a2 + 16) + a3[8] * *(float *)(a2 + 20);
+  v15 = a3[3] * *(float *)(a2 + 12) + a3[4] * *(float *)(a2 + 16) + a3[5] * *(float *)(a2 + 20);
+  v17 = a3[9] * *(float *)(a2 + 12) + a3[10] * *(float *)(a2 + 16) + a3[11] * *(float *)(a2 + 20);
+  v3 = flt_400F0
+     / (*(float *)(**(_DWORD **)(a2 + 8) + 16) * _inv_aspect_ratio * v16
+      + *(float *)(**(_DWORD **)(a2 + 8) + 12) * v15
+      + *(float *)(**(_DWORD **)(a2 + 8) + 20) * v17);
+  v18 = v15 * v3;
+  v4 = v17 * v3 * a3[33];
+  v19 = v3 * v16;
+  _CHP(a1);
+  v20 = v4;
+  BuildEdgeTable(v5);
+  if ( _numedges >= 2 )
+  {
+    v6 = 2 * (*(int *)((char *)&display_buffer + 2) >> 16);
+    v7 = _minscanline;
+    v21 = (_WORD *)((char *)&_right + v6);
+    for ( i = (__int16 *)((char *)&_left + v6); v7 < _maxscanline; ++i )
+    {
+      v9 = *i;
+      v10 = v9 + ylookup[v7];
+      *(_WORD *)&v22[4] = *v21;
+      v11 = (_BYTE *)(v10 + display_buffer);
+      v12 = (__int16 *)((char *)&zbuffer + 2 * v10);
+      v13 = (double)(v9 - 160) * v18 + (double)(v7 - 100) * v19 + v20;
+      v14 = &v11[(*(int *)&v22[2] >> 16) - v9];
+      _CHP(v9);
+      for ( *(_DWORD *)v22 = (int)v13; v11 <= v14; *(_DWORD *)v22 += (int)v18 )
+      {
+        if ( *(int *)v22 >> 9 > *v12 )
+        {
+          *v12 = *(int *)v22 >> 9;
+          *v11 = currcolor;
+        }
+        ++v11;
+        ++v12;
+      }
+      ++v7;
+      ++v21;
+    }
+  }
+}
+
+
+// ---- TexturePolygon_ @ 11E08
+// D:\SOURCE\PREY\engine.c
+_DWORD *__fastcall TexturePolygon(_DWORD *a1, int a2, int a3)
+{
+  _DWORD *result; // eax
+  int (*v4)(); // eax
+  int v5; // esi
+  int v6; // edi
+  int i; // ebp
+  int (*v8)(); // [esp+0h] [ebp-14h]
+
+  result = BuildEdgeTable(a1);
+  if ( _numedges >= 2 )
+  {
+    TexturePrep(a2, a3);
+    if ( _ftob )
+      v4 = (int (*)())AddSpan;
+    else
+      v4 = TextureSpan;
+    v5 = *(_DWORD *)(_leftedgelist + 12);
+    v8 = v4;
+    v6 = *(_DWORD *)(_rightedgelist + 12);
+    for ( i = *(int *)(v5 + 4) >> 16; ; ++i )
+    {
+      result = (_DWORD *)(*(int *)&_minscanline >> 16);
+      if ( i >= *(int *)&_minscanline >> 16 )
+        break;
+      ((void (__fastcall *)(_DWORD, _DWORD, _DWORD, _DWORD, int (*)()))v8)(
+        *(_DWORD *)v5,
+        *(_DWORD *)(v5 + 4),
+        *(_DWORD *)v6,
+        *(_DWORD *)(v6 + 4),
+        v8);
+      if ( *(int *)(v5 + 4) >> 16 == (*(int *)(*(_DWORD *)(v5 + 12) + 4) >> 16) - 1 )
+      {
+        v5 = *(_DWORD *)(v5 + 12);
+      }
+      else
+      {
+        *(_DWORD *)v5 += *(_DWORD *)(v5 + 8);
+        ++*(_WORD *)(v5 + 6);
+      }
+      if ( *(int *)(v6 + 4) >> 16 == (*(int *)(*(_DWORD *)(v6 + 12) + 4) >> 16) - 1 )
+      {
+        v6 = *(_DWORD *)(v6 + 12);
+      }
+      else
+      {
+        *(_DWORD *)v6 += *(_DWORD *)(v6 + 8);
+        ++*(_WORD *)(v6 + 6);
+      }
+    }
+  }
+  return result;
+}
+
+
+// ---- RenderIncell_ @ 11ECC
+// D:\SOURCE\PREY\engine.c
+int __fastcall RenderIncell(_DWORD *a1, float *a2)
+{
+  int v2; // ebx
+  int i; // eax
+  double v4; // st7
+  double v5; // st6
+  double v6; // st5
+  int result; // eax
+  int v8; // edi
+  int v9; // esi
+  float v10; // [esp+0h] [ebp-30h]
+  float v11; // [esp+4h] [ebp-2Ch]
+  float v12; // [esp+8h] [ebp-28h]
+  int v14; // [esp+10h] [ebp-20h]
+  int j; // [esp+14h] [ebp-1Ch]
+  char v16; // [esp+18h] [ebp-18h]
+
+  v14 = a1[5];
+  v2 = a1[4];
+  VECTOR3_ScaleVector(_aspect_ratio);
+  for ( i = 0; i < a1[2]; v2 += 32 )
+  {
+    v4 = *(float *)v2 - a2[24];
+    v5 = *(float *)(v2 + 8) - a2[26];
+    v6 = *(float *)(v2 + 4) - a2[25];
+    *(_DWORD *)(v2 + 24) = 0;
+    v11 = v6;
+    v10 = v4;
+    v12 = v5;
+    *(float *)(v2 + 12) = a2[4] * v11 + a2[3] * v10 + a2[5] * v12;
+    *(float *)(v2 + 16) = a2[7] * v11 + a2[6] * v10 + a2[8] * v12;
+    ++i;
+    *(float *)(v2 + 20) = a2[10] * v11 + a2[9] * v10 + a2[11] * v12;
+  }
+  VECTOR3_ScaleVector(_inv_aspect_ratio);
+  result = (int)a1;
+  for ( j = 0; j < a1[3]; ++j )
+  {
+    result = Clip(v14);
+    if ( Numclippedverts > 0 )
+    {
+      MakeLinkedBrep(&Postclipvert, Numclippedverts, a2);
+      v8 = _currentlbrep;
+      v16 = Blue;
+      v9 = *(_DWORD *)(_currentlbrep + 12);
+      result = *(_DWORD *)(_currentlbrep + 16);
+      if ( v9 != _currentlbrep )
+      {
+        do
+        {
+          IncrementalLine(v16);
+          result = v9;
+          v9 = *(_DWORD *)(v9 + 12);
+        }
+        while ( v9 != v8 );
+      }
+    }
+    v14 += 176;
+  }
+  return result;
+}
+
+
+// ---- RenderCoplanarPolys_ @ 12048
+// D:\SOURCE\PREY\engine.c
+int __fastcall RenderCoplanarPolys(int result, int a2, int a3)
+{
+  int *v3; // ebp
+  int i; // edi
+  int v5; // ecx
+
+  v3 = (int *)result;
+  if ( result )
+  {
+    for ( i = 0; i < a2; ++v3 )
+    {
+      v5 = *v3;
+      _currpoly = *v3;
+      Clip(_currpoly);
+      result = Numclippedverts;
+      if ( Numclippedverts >= 3 )
+      {
+        if ( _mipmap )
+        {
+          result = MipmapSubdivide(v5, a3);
+        }
+        else
+        {
+          MakeLinkedBrep(&Postclipvert, Numclippedverts, a3);
+          _miplevel = 0;
+          result = RenderPolygon(v5, a3);
+        }
+      }
+      ++i;
+    }
+  }
+  return result;
+}
+
+
+// ---- RenderPolygon_ @ 120C0
+// D:\SOURCE\PREY\engine.c
+_DWORD *__fastcall RenderPolygon(_DWORD *result, int a2)
+{
+  int v2; // edi
+  _DWORD *v3; // esi
+  char v4; // [esp+0h] [ebp-14h]
+
+  currcolor = *(_BYTE *)result;
+  _shademap = result[30];
+  if ( currdrawmode )
+  {
+    if ( (unsigned __int8)currdrawmode <= 1u )
+    {
+      _span_function = (int)SolidFillSpan;
+      return SolidFill((_DWORD *)_currentlbrep);
+    }
+    else if ( currdrawmode == 2 )
+    {
+      _span_function = (int)TextureSpan;
+      return TexturePolygon((_DWORD *)_currentlbrep, (int)result, a2);
+    }
+  }
+  else
+  {
+    v2 = _currentlbrep;
+    v4 = Red;
+    v3 = *(_DWORD **)(_currentlbrep + 12);
+    result = *(_DWORD **)(_currentlbrep + 16);
+    if ( v3 != (_DWORD *)_currentlbrep )
+    {
+      do
+      {
+        IncrementalLine(v4);
+        result = v3;
+        v3 = (_DWORD *)v3[3];
+      }
+      while ( v3 != (_DWORD *)v2 );
+    }
+  }
+  return result;
+}
+
+
+// ---- MakeLinkedBrep_ @ 1216C
+// D:\SOURCE\PREY\engine.c
+int __fastcall MakeLinkedBrep(int *a1, int a2, int a3)
+{
+  int result; // eax
+  int v7; // esi
+  int v8; // ebx
+  int v9; // edx
+  int v10; // ebx
+
+  result = _currentlbrep;
+  *(_DWORD *)(_currentlbrep + 12) = _currentlbrep;
+  v7 = 0;
+  for ( *(_DWORD *)(result + 16) = result; v7 < a2; *(_DWORD *)(v9 + 16) = result )
+  {
+    v8 = *a1;
+    PerspectiveProject(*a1, a3);
+    result = *(_DWORD *)(v8 + 24);
+    v9 = _currentlbrep;
+    *(_DWORD *)(result + 12) = _currentlbrep;
+    v10 = *(_DWORD *)(v9 + 16);
+    *(_DWORD *)(result + 16) = v10;
+    ++a1;
+    *(_DWORD *)(v10 + 12) = result;
+    ++v7;
+  }
+  return result;
+}
+
+
+// ---- RenderBSPTreeBackToFront_ @ 121B8
+// D:\SOURCE\PREY\engine.c
+int __fastcall RenderBSPTreeBackToFront(int result, float *a2)
+{
+  __int16 *v2; // edi
+  double v3; // st7
+  double v4; // st6
+  double v5; // st4
+  double v6; // st3
+  int v7; // eax
+  float v8; // [esp+0h] [ebp-18h]
+  float v9; // [esp+4h] [ebp-14h]
+
+  v2 = (__int16 *)result;
+  if ( result )
+  {
+    v3 = *(float *)(result + 24) * a2[24] + *(float *)(result + 28) * a2[25];
+    v4 = *(float *)(result + 24) * a2[9] + *(float *)(result + 28) * a2[10];
+    v5 = *(float *)(result + 32) * a2[11];
+    v6 = *(float *)(result + 32) * a2[26];
+    _mulcount += 3;
+    v8 = v3 + v6 + *(float *)(result + 36);
+    v9 = v4 + v5;
+    *(float *)(result + 40) = v8;
+    if ( v8 <= 0.0 )
+    {
+      if ( -a2[31] < v9 )
+        RenderBSPTreeBackToFront(*(_DWORD *)(result + 60), a2);
+      v7 = *((_DWORD *)v2 + 16);
+    }
+    else
+    {
+      if ( v9 < (double)a2[31] )
+      {
+        RenderBSPTreeBackToFront(*(_DWORD *)(result + 64), a2);
+        if ( !_cellvis || ((1 << (v2[2] & 7)) & *(unsigned __int8 *)(_currnodevis + (*((int *)v2 + 1) >> 3))) != 0 )
+          RenderCoplanarPolys(*((_DWORD *)v2 + 12), *v2, (int)a2);
+      }
+      v7 = *((_DWORD *)v2 + 15);
+    }
+    return RenderBSPTreeBackToFront(v7, a2);
+  }
+  return result;
+}
+
+
+// ---- SideOfPlane_ @ 122AC
+// D:\SOURCE\PREY\engine.c
+double __fastcall SideOfPlane(float *a1, float *a2, float *a3)
+{
+  double result; // st7
+
+  result = a1[6] * a2[24] + a1[7] * a2[25] + a1[8] * a2[26] + a1[9];
+  *a3 = a1[6] * a2[9] + a1[7] * a2[10] + a1[8] * a2[11];
+  return result;
+}
+
+
+// ---- RenderBSPTreeFrontToBack_ @ 122EC
+// D:\SOURCE\PREY\engine.c
+void __fastcall RenderBSPTreeFrontToBack(__int16 *a1, float *a2)
+{
+  double v3; // st7
+  double v4; // st6
+  double v5; // st4
+  double v6; // st3
+  int v7; // eax
+  float v8; // [esp+0h] [ebp-18h]
+  float v9; // [esp+4h] [ebp-14h]
+
+  if ( a1 )
+  {
+    v3 = *((float *)a1 + 6) * a2[24] + *((float *)a1 + 7) * a2[25];
+    v4 = *((float *)a1 + 6) * a2[9] + *((float *)a1 + 7) * a2[10];
+    v5 = *((float *)a1 + 8) * a2[11];
+    v6 = *((float *)a1 + 8) * a2[26];
+    _mulcount += 3;
+    v8 = v3 + v6 + *((float *)a1 + 9);
+    v9 = v4 + v5;
+    *((float *)a1 + 10) = v8;
+    if ( v8 <= 0.0 )
+    {
+      RenderBSPTreeFrontToBack(*((_DWORD *)a1 + 16), a2);
+      if ( -a2[31] >= v9 )
+        return;
+      v7 = *((_DWORD *)a1 + 15);
+    }
+    else
+    {
+      RenderBSPTreeFrontToBack(*((_DWORD *)a1 + 15), a2);
+      if ( v9 >= (double)a2[31] )
+        return;
+      if ( !_cellvis || ((1 << (a1[2] & 7)) & *(unsigned __int8 *)(_currnodevis + (*((int *)a1 + 1) >> 3))) != 0 )
+        RenderCoplanarPolys(*((_DWORD *)a1 + 12), *a1, (int)a2);
+      v7 = *((_DWORD *)a1 + 16);
+    }
+    RenderBSPTreeFrontToBack(v7, a2);
+  }
+}
+
+
+// ---- ViewerIncell_ @ 123E0
+// D:\SOURCE\PREY\engine.c
+int __fastcall ViewerIncell(float *a1, int a2)
+{
+  int v2; // edx
+
+  v2 = *(_DWORD *)(a2 + 44);
+  while ( v2 )
+  {
+    if ( *(float *)(v2 + 24) * a1[24]
+       + *(float *)(v2 + 28) * a1[25]
+       + *(float *)(v2 + 32) * a1[26]
+       + *(float *)(v2 + 36) <= 0.0 )
+    {
+      v2 = *(_DWORD *)(v2 + 64);
+    }
+    else
+    {
+      if ( !*(_DWORD *)(v2 + 60) )
+        return *(_DWORD *)(v2 + 8);
+      v2 = *(_DWORD *)(v2 + 60);
+    }
+  }
+  return -1;
+}
+
+
+// ---- DecompressCell_ @ 12434
+// D:\SOURCE\PREY\engine.c
+int __fastcall DecompressCell(int a1, int a2)
+{
+  int v2; // esi
+
+  v2 = 32 * a2 + *(_DWORD *)(a1 + 60);
+  RLE_Decompress(*(_DWORD *)(v2 + 28), _currincellvis, _numincellbytes, 255);
+  return RLE_Decompress(*(_DWORD *)(v2 + 24), _currnodevis, _numnodebytes, 255);
+}
+
+
+// ---- RLE_Decompress_ @ 12478
+// D:\SOURCE\PREY\engine.c
+int __fastcall RLE_Decompress(int result, _BYTE *a2, int a3, char a4)
+{
+  unsigned __int8 *v4; // esi
+  _BYTE *v5; // edi
+  unsigned int v6; // ebp
+  char v7; // dl
+  unsigned __int8 *v8; // ebx
+  unsigned __int8 *v9; // esi
+  unsigned __int8 v10; // cl
+
+  v4 = (unsigned __int8 *)result;
+  v5 = a2;
+  v6 = (unsigned int)&a2[a3];
+  do
+  {
+    BYTE1(result) = a4;
+    v7 = *v4++;
+    if ( v7 == a4 )
+    {
+      v8 = v4;
+      v9 = v4 + 1;
+      v10 = *(v9 - 1);
+      result = memset(v5, *v9, *v8);
+      v4 = v9 + 1;
+      v5 += v10;
+    }
+    else
+    {
+      *v5++ = v7;
+    }
+  }
+  while ( (unsigned int)v5 < v6 );
+  return result;
+}
+
+
+// ---- DrawBox_ @ 124CC
+// D:\SOURCE\PREY\engine.c
+unsigned int __fastcall DrawBox(__int16 a1, __int16 a2, __int16 a3, char a4)
+{
+  int v6; // edx
+  unsigned int result; // eax
+  int v8; // ebx
+  int v9; // ebp
+  unsigned int v10; // edi
+  _BYTE *v11; // ebx
+  _BYTE *i; // edx
+  int j; // edx
+  _BYTE *k; // edx
+  int v15; // [esp+2h] [ebp-12h]
+
+  HIWORD(v15) = a1;
+  v6 = v15 >> 16;
+  result = (__int16)((a3 - 1) / 2);
+  if ( (int)((v15 >> 16) - result) >= 0 && (int)(v6 + result) <= 319 )
+  {
+    v8 = a2;
+    v9 = a2 - result;
+    if ( v9 >= 0 )
+    {
+      v10 = a2 + result;
+      if ( (int)(v8 + result) <= 199 )
+      {
+        v11 = (_BYTE *)(v6 + ylookup[v9] - result + display_buffer);
+        result = display_buffer + ylookup[v10] + v6 - result;
+        for ( i = v11; (unsigned int)i <= result; *(i - 320) = a4 )
+          i += 320;
+        for ( j = 0; (__int16)j < a3; *(_BYTE *)(result - 1) = a4 )
+        {
+          ++result;
+          *v11++ = a4;
+          ++j;
+        }
+        for ( k = v11; (unsigned int)k <= result; *(k - 320) = a4 )
+          k += 320;
+      }
+    }
+  }
+  return result;
+}
+
+
+// ---- IncrementalLine_ @ 12590
+// D:\SOURCE\PREY\engine.c
+int __fastcall IncrementalLine(int a1, int a2, int a3, int a4, char a5)
+{
+  int v5; // esi
+  int v6; // edi
+  int result; // eax
+  int v8; // eax
+  int v9; // ebp
+  int v10; // ebx
+  int v11; // edx
+  int v12; // edi
+  int j; // eax
+  int v14; // esi
+  _BYTE *v15; // esi
+  int v16; // eax
+  int v17; // eax
+  int v18; // ebp
+  int v19; // ebx
+  int v20; // eax
+  int i; // edi
+  int v22; // ecx
+  int v23; // eax
+  int v24; // ebp
+  int v25; // [esp+4h] [ebp-14h]
+  int v26; // [esp+8h] [ebp-10h]
+
+  v5 = a1;
+  v6 = a2;
+  v26 = a3;
+  v25 = a4;
+  if ( (int)abs32(a4 - a2) <= (int)abs32(a3 - a1) )
+  {
+    result = a1 >> 16;
+    if ( a3 >> 16 != v5 >> 16 )
+    {
+      if ( v5 > a3 )
+      {
+        v17 = v5;
+        v5 = a3;
+        v26 = v17;
+        v6 = a4;
+        v25 = a2;
+      }
+      v18 = ((__int64)(v25 - v6) << 16) / (v26 - v5);
+      v19 = v6 + ((v18 * (unsigned __int64)(unsigned __int16)-(__int16)v5 + 0x8000) >> 16);
+      v20 = v5 >> 16;
+      for ( i = v26 >> 16; v20 < i; *(_BYTE *)(v22 + display_buffer) = a5 )
+      {
+        v22 = v20 + ylookup[v19 >> 16];
+        v19 += v18;
+        ++v20;
+      }
+      HIWORD(v23) = HIWORD(v26);
+      LOWORD(v23) = 0;
+      v24 = ylookup[(int)(v25 + ((unsigned __int64)(v18 * (__int64)(v23 - v26) + 0x8000) >> 16)) >> 16];
+      result = display_buffer;
+      *(_BYTE *)(v24 + i + display_buffer) = a5;
+    }
+  }
+  else
+  {
+    result = (a4 >> 16) - (a2 >> 16);
+    if ( a4 >> 16 != a2 >> 16 )
+    {
+      if ( a2 > a4 )
+      {
+        v6 = a4;
+        v25 = a2;
+        v8 = v5;
+        v5 = a3;
+        v26 = v8;
+      }
+      v9 = ((__int64)(v26 - v5) << 16) / (v25 - v6);
+      v10 = v5 + ((v9 * (unsigned __int64)(unsigned __int16)-(__int16)v6 + 0x8000) >> 16);
+      v11 = v6 >> 16;
+      v12 = 4 * (v25 >> 16);
+      for ( j = 4 * v11; j < v12; *v15 = a5 )
+      {
+        v14 = ylookup[j / 4u];
+        j += 4;
+        ++v11;
+        v15 = (_BYTE *)(v14 + (v10 >> 16) + display_buffer);
+        v10 += v9;
+      }
+      HIWORD(v16) = HIWORD(v25);
+      LOWORD(v16) = 0;
+      result = display_buffer
+             + ylookup[v25 >> 16]
+             + ((int)(v26 + ((unsigned __int64)(v9 * (__int64)(v16 - v25) + 0x8000) >> 16)) >> 16);
+      *(_BYTE *)result = a5;
+    }
+  }
+  return result;
+}
+
+
+// ---- BresenhamLine_ @ 1278C
+// D:\SOURCE\PREY\engine.c
+int __fastcall BresenhamLine(int a1, int a2, int a3, int a4, char a5)
+{
+  int v7; // esi
+  int v8; // edi
+  int v9; // edx
+  int result; // eax
+  int v11; // ebx
+  int v12; // ebx
+  int v13; // [esp+0h] [ebp-1Ch]
+  int v15; // [esp+8h] [ebp-14h]
+  int v16; // [esp+Ch] [ebp-10h]
+
+  v7 = 2 * (a3 - a1);
+  v15 = 1;
+  if ( ((a3 - a1) & 0x40000000) != 0 )
+  {
+    v7 = -2 * (a3 - a1);
+    v15 = -1;
+  }
+  v16 = 320;
+  v8 = 2 * (a4 - a2);
+  if ( ((a4 - a2) & 0x40000000) != 0 )
+  {
+    v8 = -2 * (a4 - a2);
+    v16 = -320;
+  }
+  v9 = a1;
+  result = ylookup[a2];
+  if ( v7 <= v8 )
+  {
+    v13 = ylookup[a4];
+    v12 = v7 - (v8 >> 1);
+    while ( 1 )
+    {
+      *(_BYTE *)(result + v9 + display_buffer) = a5;
+      if ( result == v13 )
+        break;
+      if ( v12 >= 0 )
+      {
+        v12 -= v8;
+        v9 += v15;
+      }
+      v12 += v7;
+      result += v16;
+    }
+  }
+  else
+  {
+    v11 = v8 - (v7 >> 1);
+    while ( 1 )
+    {
+      *(_BYTE *)(result + v9 + display_buffer) = a5;
+      if ( v9 == a3 )
+        break;
+      if ( v11 >= 0 )
+      {
+        v11 -= v7;
+        result += v16;
+      }
+      v11 += v8;
+      v9 += v15;
+    }
+  }
+  return result;
+}
+

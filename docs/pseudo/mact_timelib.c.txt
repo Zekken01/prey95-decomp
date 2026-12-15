@@ -1,0 +1,38 @@
+// P:\LIBMACT\timelib.c
+
+// ---- I_Time_ @ 20B90
+// P:\LIBMACT\timelib.c
+int I_Time()
+{
+  _BYTE v1[12]; // [esp+0h] [ebp-Ch] BYREF
+
+  dos_gettime(v1);
+  return 1000 * v1[2] + 60000 * v1[1] + 3600000 * v1[0] + 10 * v1[3];
+}
+
+
+// ---- TIMELIB_StartTiming_ @ 20BF8
+// P:\LIBMACT\timelib.c
+int TIMELIB_StartTiming()
+{
+  int result; // eax
+  _BYTE v1[12]; // [esp+0h] [ebp-Ch] BYREF
+
+  dos_gettime(v1);
+  result = 10 * v1[3];
+  starttics = result + 1000 * v1[2] + 60000 * v1[1] + 3600000 * v1[0];
+  return result;
+}
+
+
+// ---- TIMELIB_StopTiming_ @ 20C64
+// P:\LIBMACT\timelib.c
+int TIMELIB_StopTiming()
+{
+  _BYTE v1[12]; // [esp+0h] [ebp-Ch] BYREF
+
+  dos_gettime(v1);
+  stoptics = 10 * v1[3] + 1000 * v1[2] + 60000 * v1[1] + 3600000 * v1[0];
+  return stoptics - starttics;
+}
+

@@ -1,0 +1,125 @@
+// D:\SOURCE\PREY\cli.c
+
+// ---- CLI_Setup_ @ 17860
+// D:\SOURCE\PREY\cli.c
+int CLI_Setup()
+{
+  int v0; // eax
+
+  CLI_AddVariable(2, aPrecision, &float_precision);
+  CLI_AddVariable(2, &aCellvis[2], &_cellvis);
+  CLI_AddVariable(2, aVolumerender, &_volume_render);
+  CLI_AddVariable(2, &aPtMipmap[3], &_mipmap);
+  CLI_AddVariable(2, &aSpan[1], &_ftob);
+  CLI_AddVariable(2, &aShading[3], &_shading);
+  CLI_AddVariable(2, aBlockshading, &blockshading);
+  CLI_AddVariable(0, &aTPvideosize[3], &videosize);
+  v0 = CLI_AddVariable(0, &a32videotype[2], &videotype);
+  return CLI_ReadSetup(v0);
+}
+
+
+// ---- CLI_ReadSetup_ @ 17918
+// D:\SOURCE\PREY\cli.c
+int __fastcall CLI_ReadSetup(int a1, char *a2)
+{
+  int result; // eax
+
+  result = SafeFileExists(&aDlpreyCfg[2], a2);
+  if ( result )
+  {
+    cliscripthandle = SCRIPT_Load(&aDlpreyCfg[2]);
+    return CLIUTIL_ReadVariables();
+  }
+  return result;
+}
+
+
+// ---- CLI_WriteSetup_ @ 17944
+// D:\SOURCE\PREY\cli.c
+int CLI_WriteSetup()
+{
+  CLIUTIL_WriteVariables(cliscripthandle, &aDlpreyCfg[2]);
+  SCRIPT_Save(cliscripthandle);
+  return SCRIPT_Free(cliscripthandle);
+}
+
+
+// ---- CLI_printf_ @ 1796C
+// D:\SOURCE\PREY\cli.c
+int __usercall CLI_printf@<eax>(int a1@<ecx>, int a2@<ebx>, int a3, ...)
+{
+  int v4; // eax
+  _BYTE v6[512]; // [esp+2h] [ebp-210h] BYREF
+  _DWORD v7[4]; // [esp+202h] [ebp-10h] BYREF
+  va_list va; // [esp+21Ah] [ebp+8h] BYREF
+
+  va_start(va, a3);
+  v7[2] = a1;
+  if ( clistarted )
+  {
+    va_copy((char **)v7, va);
+    vsprintf(v6, a3, v7);
+    v7[0] = 0;
+    v4 = strlen(v6, 0);
+    if ( v6[v4 - 1] != 10 )
+    {
+      v6[v4] = 10;
+      v6[v4 + 1] = 0;
+    }
+    return CLI_MessageString(preyframe, v6);
+  }
+  else
+  {
+    va_copy((char **)v7, va);
+    vprintf(a3, v7, a2, 0);
+    v7[0] = 0;
+    return fflush(&unk_42792);
+  }
+}
+
+
+// ---- CLI_Update_ @ 17A14
+// D:\SOURCE\PREY\cli.c
+int __fastcall CLI_Update(int a1)
+{
+  int updated; // eax
+
+  updated = CLI_UpdateFrame(preyframe);
+  if ( CLI_Active(updated) )
+    return memcpy(a1, *(_DWORD *)preyframe, *(_DWORD *)(preyframe + 12) * *(_DWORD *)(preyframe + 16));
+  else
+    return CLI_DisplayMessages(preyframe, a1);
+}
+
+
+// ---- CLI_Startup_ @ 17A58
+// D:\SOURCE\PREY\cli.c
+void __fastcall CLI_Startup(int a1, int a2, int a3, int a4)
+{
+  if ( !clistarted )
+  {
+    clistarted = 1;
+    CLIUTIL_Startup(a4);
+    preyframe = CLI_CreateFrame(0, 120, 0, 319, a3);
+    CLI_Disable();
+    CLI_Setup();
+  }
+}
+
+
+// ---- CLI_Shutdown_ @ 17AAC
+// D:\SOURCE\PREY\cli.c
+void __spoils<> CLI_Shutdown()
+{
+  int v0; // eax
+
+  if ( clistarted )
+  {
+    clistarted = 0;
+    CLI_WriteSetup();
+    v0 = CLI_DeleteFrame(preyframe);
+    CLIUTIL_ShutDown(v0);
+  }
+}
+

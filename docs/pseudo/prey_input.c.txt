@@ -1,0 +1,361 @@
+// D:\SOURCE\PREY\input.c
+
+// ---- CorrectCamera_ @ 13710
+// D:\SOURCE\PREY\input.c
+int __fastcall CorrectCamera(int a1)
+{
+  long double v2; // st7
+  int result; // eax
+  float v4; // [esp-4h] [ebp-58h]
+  float v5; // [esp-4h] [ebp-58h]
+  int v6; // [esp+0h] [ebp-54h]
+  int v7; // [esp+4h] [ebp-50h]
+  int v8; // [esp+8h] [ebp-4Ch]
+  int v9; // [esp+Ch] [ebp-48h]
+  int v10; // [esp+10h] [ebp-44h]
+  int v11; // [esp+14h] [ebp-40h]
+  int v12; // [esp+18h] [ebp-3Ch]
+  int v13; // [esp+1Ch] [ebp-38h]
+  int v14; // [esp+20h] [ebp-34h]
+  _DWORD v15[5]; // [esp+24h] [ebp-30h] BYREF
+  float v16; // [esp+38h] [ebp-1Ch]
+  float v17; // [esp+3Ch] [ebp-18h]
+  float v18; // [esp+40h] [ebp-14h]
+
+  v17 = -*(float *)(a1 + 28);
+  if ( fabs(1.0 - v17) >= dbl_4010C )
+  {
+    v2 = sin(dbl_40114);
+    v16 = cos(dbl_40114);
+  }
+  else
+  {
+    v16 = v17;
+    v2 = sqrt(1.0 - v17 * v17);
+  }
+  v18 = v2;
+  v15[0] = *(_DWORD *)(a1 + 32);
+  v15[1] = 0;
+  *(float *)&v15[2] = -*(float *)(a1 + 24);
+  VECTOR3_NormalizeVector(v15, v15);
+  VECTOR3_RotateVAV(v16, v18);
+  v4 = v18;
+  *(_DWORD *)(a1 + 12) = v9;
+  *(_DWORD *)(a1 + 16) = v10;
+  *(_DWORD *)(a1 + 20) = v11;
+  VECTOR3_RotateVAV(v16, v4);
+  v5 = v18;
+  *(_DWORD *)(a1 + 24) = v6;
+  *(_DWORD *)(a1 + 28) = v7;
+  *(_DWORD *)(a1 + 32) = v8;
+  result = VECTOR3_RotateVAV(v16, v5);
+  *(_DWORD *)(a1 + 36) = v12;
+  *(_DWORD *)(a1 + 40) = v13;
+  *(_DWORD *)(a1 + 44) = v14;
+  return result;
+}
+
+
+// ---- KeyboardControl_ @ 137F0
+// D:\SOURCE\PREY\input.c
+int __fastcall KeyboardControl(int *a1, float *a2)
+{
+  int v3; // eax
+  int result; // eax
+  int v5; // eax
+  float *v6; // edx
+  int v7; // ecx
+  int v8; // eax
+  float *v9; // edx
+  int v10; // ecx
+  int v11; // ecx
+  int v12; // ebx
+  bool v13; // eax
+  double v14; // st6
+  double v15; // st7
+  char *v16; // edx
+  char *v17; // esi
+  char *v18; // edi
+  char v19; // al
+  char v20; // al
+  char *v21; // esi
+  char *v22; // edi
+  char v23; // al
+  char v24; // al
+  char *v25; // esi
+  char *v26; // edi
+  char v27; // al
+  char v28; // al
+  int v29; // esi
+  int v30; // eax
+  char *v31; // [esp+14h] [ebp-110h]
+  char *v32; // [esp+14h] [ebp-110h]
+  char v33[128]; // [esp+18h] [ebp-10Ch] BYREF
+  char v34[8]; // [esp+98h] [ebp-8Ch] BYREF
+  int v35; // [esp+A0h] [ebp-84h]
+  int v36; // [esp+A4h] [ebp-80h]
+  _WORD v37[4]; // [esp+B0h] [ebp-74h] BYREF
+  int v38; // [esp+B8h] [ebp-6Ch]
+  __int16 v39; // [esp+BCh] [ebp-68h]
+  char v40; // [esp+BEh] [ebp-66h]
+  _BYTE v41[16]; // [esp+C0h] [ebp-64h] BYREF
+  _WORD v42[4]; // [esp+D0h] [ebp-54h] BYREF
+  int v43; // [esp+D8h] [ebp-4Ch]
+  __int16 v44; // [esp+DCh] [ebp-48h]
+  char v45; // [esp+DEh] [ebp-46h]
+  char v46[12]; // [esp+E0h] [ebp-44h] BYREF
+  float v47; // [esp+ECh] [ebp-38h] BYREF
+  float v48; // [esp+F0h] [ebp-34h]
+  float v49; // [esp+F4h] [ebp-30h]
+  float v50; // [esp+F8h] [ebp-2Ch] BYREF
+  float v51; // [esp+FCh] [ebp-28h]
+  float v52; // [esp+100h] [ebp-24h]
+  int v53; // [esp+114h] [ebp-10h]
+  float v54; // [esp+118h] [ebp-Ch]
+  float v55; // [esp+11Ch] [ebp-8h]
+  float *v56; // [esp+120h] [ebp-4h]
+
+  v56 = a2;
+  memset(&v47, 0, 12);
+  v3 = memset(&v50, 0, 12);
+  if ( byte_E40CF )
+  {
+    byte_E40CF = 0;
+    if ( CLI_Active(v3) )
+      v3 = CLI_Disable();
+    else
+      v3 = CLI_Enable();
+  }
+  result = CLI_Active(v3);
+  if ( !result )
+  {
+    if ( byte_E40F8 && byte_E40E0 )
+    {
+      v5 = SafeOpenWrite(aCamDmp, 0, 152);
+      v6 = v56;
+      v7 = v5;
+      SafeWrite();
+      SafeClose(v7, v6);
+      CLI_printf(aCameraSaved);
+      byte_E40F8 = 0;
+      byte_E40E0 = 0;
+    }
+    if ( byte_E40F8 && byte_E40E6 )
+    {
+      v8 = SafeOpenRead(aCamDmp, 0, 152);
+      v9 = v56;
+      v10 = v8;
+      SafeRead();
+      SafeClose(v10, v9);
+      CLI_printf("camera loaded at %f %f %f\n", v56[24], v56[25], v56[26]);
+      byte_E40F8 = 0;
+      byte_E40E6 = 0;
+    }
+    if ( byte_E40F1 )
+    {
+      v11 = 0;
+      if ( *a1 > 0 )
+      {
+        v12 = 0;
+        do
+        {
+          ++v11;
+          VECTOR3_ScaleVector(-1.0);
+          v12 += 176;
+        }
+        while ( v11 < *a1 );
+      }
+      byte_E40F1 = 0;
+    }
+    if ( byte_E40F9 || (CONTROL_ButtonState1 & 4) != 0 )
+    {
+      VECTOR3_ScaleVector(-1000.0);
+      Accelerate(v56, v46);
+      byte_E40F9 = 0;
+    }
+    if ( byte_E40E1 )
+    {
+      timing = 1;
+      byte_E40E1 = 0;
+    }
+    v13 = byte_E40EA || byte_E40F6;
+    v53 = v13 + 1;
+    v14 = (double)(v13 + 1);
+    v55 = v14 * dbl_401A6;
+    v54 = v14 * dbl_401AE;
+    if ( byte_E411D )
+    {
+      v51 = v54;
+    }
+    else if ( byte_E411C )
+    {
+      v51 = -v54;
+    }
+    if ( byte_E40DE )
+    {
+      v48 = -v55;
+    }
+    else if ( byte_E40EC )
+    {
+      v48 = v55;
+    }
+    if ( byte_E40ED )
+    {
+      v47 = -v55;
+    }
+    else if ( byte_E40EE )
+    {
+      v47 = v55;
+    }
+    if ( byte_E411A )
+    {
+      v49 = v55;
+    }
+    else if ( byte_E411B )
+    {
+      v49 = -v55;
+    }
+    if ( byte_E4123 )
+    {
+      v50 = v54;
+    }
+    else if ( byte_E4124 )
+    {
+      v50 = -v54;
+    }
+    CONTROL_GetButtonInput();
+    if ( (CONTROL_ButtonState1 & 2) != 0 )
+      v49 = v55;
+    CONTROL_GetMovementInput(v34);
+    v50 = (double)v35 * dbl_401B6 + v50;
+    v51 = (double)v36 * dbl_401BE + v51;
+    if ( byte_E40D1 )
+    {
+      if ( ++currdrawmode == 3 )
+        currdrawmode = 0;
+      byte_E40D1 = 0;
+    }
+    if ( byte_E40E6 )
+    {
+      LOBYTE(autolevel) = autolevel ^ 1;
+      if ( autolevel )
+        v31 = &aAutoLevelingOn[1];
+      else
+        v31 = &aAutoLevelingOf[2];
+      CLI_printf(v31);
+      byte_E40E6 = 0;
+    }
+    if ( byte_E40E2 )
+    {
+      LOBYTE(gravity) = gravity ^ 1;
+      if ( gravity )
+        v32 = &aGravityOn[1];
+      else
+        v32 = aGravityOff;
+      CLI_printf(v32);
+      byte_E40E2 = 0;
+    }
+    if ( byte_E40E1 )
+    {
+      if ( byte_E40F3 )
+      {
+        v56[33] = v56[33] + dbl_401D2;
+      }
+      else if ( byte_E40F4 )
+      {
+        v15 = v56[33] + dbl_401C6;
+        v56[33] = v15;
+        if ( v15 > flt_401CE )
+          v56[33] = 100.0;
+      }
+    }
+    else if ( byte_E40F3 )
+    {
+      v52 = -v54;
+    }
+    else if ( byte_E40F4 )
+    {
+      v52 = v54;
+    }
+    if ( byte_E40CE )
+    {
+      strcpy((char *)v42, "prey");
+      HIBYTE(v42[2]) = 0;
+      v42[3] = 0;
+      v43 = 0;
+      v44 = 0;
+      v45 = byte_136FC[2];
+      v16 = nullptr;
+      strcpy((char *)v37, ".lbm");
+      HIBYTE(v37[2]) = 0;
+      v37[3] = 0;
+      v38 = 0;
+      v39 = *(_WORD *)&algn_13704[7];
+      v40 = algn_13704[9];
+      do
+      {
+        v17 = (char *)v42;
+        v18 = v33;
+        do
+        {
+          v19 = *v17;
+          *v18 = *v17;
+          if ( !v19 )
+            break;
+          v20 = v17[1];
+          v17 += 2;
+          v18[1] = v20;
+          v18 += 2;
+        }
+        while ( v20 );
+        sprintf(v41, "%ld", v16);
+        v21 = v41;
+        v22 = &v33[strlen(v33)];
+        do
+        {
+          v23 = *v21;
+          *v22 = *v21;
+          if ( !v23 )
+            break;
+          v24 = v21[1];
+          v21 += 2;
+          v22[1] = v24;
+          v22 += 2;
+        }
+        while ( v24 );
+        v25 = (char *)v37;
+        v26 = &v33[strlen(v33)];
+        do
+        {
+          v27 = *v25;
+          *v26 = *v25;
+          if ( !v27 )
+            break;
+          v28 = v25[1];
+          v25 += 2;
+          v26[1] = v28;
+          v26 += 2;
+        }
+        while ( v28 );
+        if ( !SafeFileExists(v33, v16) )
+          break;
+        ++v16;
+      }
+      while ( (int)v16 < 1000 );
+      byte_E40CE = 0;
+      v29 = SafeMalloc(&loc_13880);
+      v30 = SaveLBM(200);
+      SaveFile(v33, v29, v30, 320);
+      SafeFree(v29);
+      printf("screen saved\n");
+    }
+    result = UpdateCamera(v56, &v50, &v47);
+    if ( autolevel && (LODWORD(v50) & 0x7FFFFFFF) == 0 && (LODWORD(v52) & 0x7FFFFFFF) == 0
+      || (CONTROL_ButtonState1 & 1) != 0 )
+    {
+      return CorrectCamera((int)v56);
+    }
+  }
+  return result;
+}
+

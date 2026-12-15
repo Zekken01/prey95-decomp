@@ -1,0 +1,233 @@
+// P:\LIBMACT\keyboard.c
+
+// ---- KB_KeyEvent_ @ 1D120
+// P:\LIBMACT\keyboard.c
+int __fastcall KB_KeyEvent(int result, int a2)
+{
+  char v2; // dl
+  int v3; // ebx
+  int v4; // edx
+
+  if ( a2 )
+  {
+    KB_KeyDown[result] = 1;
+    KB_LastScan = result;
+    if ( KeyPadActive || (result < 71 || result > 83) && (result < 103 || result > 104) && result != 55 )
+    {
+      if ( byte_E40F6 || byte_E40EA )
+        v2 = ShiftNames[result];
+      else
+        v2 = ASCIINames[result];
+    }
+    else
+    {
+      v2 = 0;
+    }
+    v3 = (unsigned __int8)(Keytail + 1);
+    if ( v3 != Keyhead )
+    {
+      KeyboardQueue[Keytail] = v2;
+      Keytail = v3;
+    }
+    if ( !v2 )
+    {
+      v4 = (unsigned __int8)(Keytail + 1);
+      if ( v4 != Keyhead )
+      {
+        KeyboardQueue[Keytail] = result;
+        Keytail = v4;
+      }
+    }
+  }
+  else
+  {
+    KB_KeyDown[result] = 0;
+  }
+  return result;
+}
+
+
+// ---- KB_Isr_ @ 1D1DC
+// P:\LIBMACT\keyboard.c
+void __usercall __noreturn KB_Isr(
+        int a1@<eax>,
+        int a2@<edx>,
+        int a3@<ecx>,
+        int a4@<ebx>,
+        int a5@<ebp>,
+        int a6@<edi>,
+        int a7@<esi>)
+{
+  _UNKNOWN *retaddr; // [esp+0h] [ebp+0h] BYREF
+
+  ((void (__cdecl __noreturn *)(_DWORD, _DWORD, _DWORD, _DWORD, int, int, int, int, _UNKNOWN **, int, int, int))_GETDS)(
+    (unsigned __int16)__GS__,
+    (unsigned __int16)__FS__,
+    (unsigned __int16)__ES__,
+    (unsigned __int16)__DS__,
+    a1,
+    a2,
+    a3,
+    a4,
+    &retaddr,
+    a5,
+    a6,
+    a7);
+}
+
+
+// ---- KB_KeyWaiting_ @ 1D3B0
+// P:\LIBMACT\keyboard.c
+bool KB_KeyWaiting()
+{
+  return Keyhead != Keytail;
+}
+
+
+// ---- KB_Getch_ @ 1D3C4
+// P:\LIBMACT\keyboard.c
+char KB_Getch()
+{
+  char result; // al
+
+  while ( Keyhead == Keytail )
+    ServiceEvents();
+  result = KeyboardQueue[Keyhead];
+  Keyhead = (unsigned __int8)(Keyhead + 1);
+  return result;
+}
+
+
+// ---- KB_Addch_ @ 1D404
+// P:\LIBMACT\keyboard.c
+char __fastcall KB_Addch(char result)
+{
+  int v1; // edx
+
+  v1 = (unsigned __int8)(Keytail + 1);
+  if ( v1 != Keyhead )
+  {
+    KeyboardQueue[Keytail] = result;
+    Keytail = v1;
+  }
+  return result;
+}
+
+
+// ---- KB_TurnKeypadOn_ @ 1D430
+// P:\LIBMACT\keyboard.c
+void KB_TurnKeypadOn()
+{
+  KeyPadActive = 1;
+}
+
+
+// ---- KB_TurnKeypadOff_ @ 1D43C
+// P:\LIBMACT\keyboard.c
+void KB_TurnKeypadOff()
+{
+  KeyPadActive = 0;
+}
+
+
+// ---- KB_KeypadActive_ @ 1D448
+// P:\LIBMACT\keyboard.c
+int KB_KeypadActive()
+{
+  return KeyPadActive;
+}
+
+
+// ---- KB_FlushKeyboardQueue_ @ 1D450
+// P:\LIBMACT\keyboard.c
+void KB_FlushKeyboardQueue()
+{
+  Keyhead = 0;
+  Keytail = 0;
+}
+
+
+// ---- KB_ClearKeysDown_ @ 1D464
+// P:\LIBMACT\keyboard.c
+int KB_ClearKeysDown()
+{
+  KB_LastScan = 0;
+  return memset(KB_KeyDown, 0, 128);
+}
+
+
+// ---- KB_ScanCodeToString_ @ 1D484
+// P:\LIBMACT\keyboard.c
+char *__fastcall KB_ScanCodeToString(unsigned __int8 a1)
+{
+  if ( a1 >= 0x6Au )
+    a1 = 0;
+  return ScanStrings[a1];
+}
+
+
+// ---- KB_StringToScanCode_ @ 1D4A0
+// P:\LIBMACT\keyboard.c
+unsigned __int8 __fastcall KB_StringToScanCode(int a1, char *s1, int a3, char *s2)
+{
+  unsigned __int8 i; // bl
+  const char *v6; // [esp-8h] [ebp-Ch]
+  const char *v7; // [esp-4h] [ebp-8h]
+
+  v7 = s2;
+  v6 = s1;
+  for ( i = 0; i < 0x6Au; ++i )
+  {
+    if ( !strcmpi(v6, v7) )
+      return i;
+  }
+  return 0;
+}
+
+
+// ---- KB_Startup_ @ 1D4E0
+// P:\LIBMACT\keyboard.c
+int KB_Startup()
+{
+  int result; // eax
+
+  if ( !KeyboardStarted )
+  {
+    KeyboardStarted = 1;
+    KeyPadActive = 0;
+    Keyhead = 0;
+    Keytail = 0;
+    KB_LastScan = 0;
+    memset(KB_KeyDown, 0, 128);
+    PauseCount = 0;
+    ExtendedKeyFlag = 0;
+    oldkeyboardisr = dos_getvect(9);
+    word_429A0 = 0;
+    dos_setvect(32777);
+    return printf("KB_Startup: Keyboard Started\n");
+  }
+  return result;
+}
+
+
+// ---- KB_Shutdown_ @ 1D568
+// P:\LIBMACT\keyboard.c
+int KB_Shutdown()
+{
+  int result; // eax
+
+  if ( KeyboardStarted )
+  {
+    dos_setvect(9);
+    PauseCount = 0;
+    ExtendedKeyFlag = 0;
+    KeyboardStarted = 0;
+    MEMORY[0x41C] = MEMORY[0x41A];
+    Keyhead = 0;
+    Keytail = 0;
+    KB_LastScan = 0;
+    return memset(KB_KeyDown, 0, 128);
+  }
+  return result;
+}
+

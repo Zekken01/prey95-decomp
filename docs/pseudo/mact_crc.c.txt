@@ -1,0 +1,31 @@
+// P:\LIBMACT\crc.c
+
+// ---- UpdateCRC_ @ 22B20
+// P:\LIBMACT\crc.c
+int __fastcall UpdateCRC(int a1, char a2)
+{
+  return (*(int *)((char *)&__LargestSizeB4MiniHeapRover + 2 * (unsigned __int8)(a1 ^ a2) + 2) >> 16) ^ (a1 >> 8);
+}
+
+
+// ---- CalculateCRC_ @ 22B38
+// P:\LIBMACT\crc.c
+int __fastcall CalculateCRC(_BYTE *a1, unsigned int a2)
+{
+  __int64 v4; // rax
+  int v5; // ecx
+
+  v4 = 0;
+  if ( a2 )
+  {
+    do
+    {
+      v5 = (unsigned __int16)crc16tab[(unsigned __int8)(v4 ^ *a1++)];
+      ++HIDWORD(v4);
+      LODWORD(v4) = v5 ^ ((int)v4 >> 8);
+    }
+    while ( HIDWORD(v4) < a2 );
+  }
+  return v4;
+}
+

@@ -1,0 +1,470 @@
+// D:\SOURCE\PREY\texture.c
+
+// ---- TexturePrep_ @ 162C0
+// D:\SOURCE\PREY\texture.c
+int __fastcall TexturePrep(int a1, float *a2)
+{
+  int v3; // eax
+  int v4; // edx
+  double v5; // st4
+  double v6; // st6
+  double v7; // st7
+  double v8; // st5
+  double v9; // st3
+  double v10; // st7
+  double v11; // rt0
+  double v12; // st7
+  double v13; // st3
+  double v14; // st4
+  double v15; // st6
+  double v16; // st7
+  double v17; // st3
+  double v18; // st2
+  double v19; // st1
+  double v20; // st5
+  float v21; // eax
+  float v23; // [esp+0h] [ebp-70h]
+  float v24; // [esp+4h] [ebp-6Ch]
+  float v25; // [esp+8h] [ebp-68h]
+  float v26; // [esp+Ch] [ebp-64h] BYREF
+  float v27; // [esp+10h] [ebp-60h]
+  float v28; // [esp+14h] [ebp-5Ch]
+  float v29; // [esp+18h] [ebp-58h] BYREF
+  float v30; // [esp+1Ch] [ebp-54h]
+  float v31; // [esp+20h] [ebp-50h]
+  float v32; // [esp+24h] [ebp-4Ch] BYREF
+  float v33; // [esp+28h] [ebp-48h]
+  float v34; // [esp+2Ch] [ebp-44h]
+  float v35; // [esp+30h] [ebp-40h]
+  float v36; // [esp+34h] [ebp-3Ch]
+  float v37; // [esp+38h] [ebp-38h]
+  float v38; // [esp+3Ch] [ebp-34h]
+  float v39; // [esp+40h] [ebp-30h]
+  float v40; // [esp+44h] [ebp-2Ch]
+  float v41; // [esp+48h] [ebp-28h]
+  float v42; // [esp+4Ch] [ebp-24h]
+  float v43; // [esp+50h] [ebp-20h]
+  float v44; // [esp+54h] [ebp-1Ch]
+  int v45; // [esp+58h] [ebp-18h]
+
+  v45 = a1;
+  if ( _miplevel < 0 )
+    _miplevel = 0;
+  _texture = (*(int *)(*(_DWORD *)(v45 + 92) + 2 * _miplevel + 2) >> 16) + *(_DWORD *)(v45 + 92);
+  _rightshift = _miplevel + 16;
+  _maxu = 63 >> _miplevel;
+  _maxv = 63 >> _miplevel;
+  RASTER_srcptr = _texture;
+  v3 = *(_DWORD *)(v45 + 124);
+  _leftshift = 6 - _miplevel;
+  RASTER_vlookup = v3;
+  RASTER_vshift = 6 - _miplevel;
+  RASTER_colormap = colormap;
+  RASTER_shademap = _shademap;
+  RASTER_fracshift = _miplevel + 16;
+  RASTER_shadeshift = 4 - _miplevel;
+  RASTER_vand = 63 >> _miplevel;
+  RASTER_uand = 63 >> _miplevel;
+  RASTER_DrawBlockPrep();
+  v4 = *(_DWORD *)(_currpoly + 132);
+  _unodes = ((*(_DWORD *)(_currpoly + 128) - 2) << 20) + 1;
+  v24 = *(float *)(v45 + 28) - a2[25];
+  v23 = *(float *)(v45 + 24) - a2[24];
+  v25 = *(float *)(v45 + 32) - a2[26];
+  v5 = a2[7] * v24 + a2[6] * v23;
+  v6 = a2[8];
+  v7 = a2[3] * *(float *)(v45 + 36) + a2[4] * *(float *)(v45 + 40) + a2[5] * *(float *)(v45 + 44);
+  v8 = a2[10] * v24 + a2[9] * v23;
+  v35 = a2[4] * v24 + a2[3] * v23 + a2[5] * v25;
+  v9 = v7;
+  v10 = a2[11];
+  v32 = v9;
+  v33 = a2[6] * *(float *)(v45 + 36) + a2[7] * *(float *)(v45 + 40) + a2[8] * *(float *)(v45 + 44);
+  v34 = a2[9] * *(float *)(v45 + 36) + a2[10] * *(float *)(v45 + 40) + a2[11] * *(float *)(v45 + 44);
+  v29 = a2[3] * *(float *)(v45 + 48) + a2[4] * *(float *)(v45 + 52) + a2[5] * *(float *)(v45 + 56);
+  v11 = v10 * v25;
+  v30 = a2[6] * *(float *)(v45 + 48) + a2[7] * *(float *)(v45 + 52) + a2[8] * *(float *)(v45 + 56);
+  v12 = a2[9] * *(float *)(v45 + 48) + a2[10] * *(float *)(v45 + 52);
+  v13 = a2[11] * *(float *)(v45 + 56);
+  _vnodes = ((v4 - 2) << 20) + 1;
+  v36 = v5 + v6 * v25;
+  v37 = v8 + v11;
+  v31 = v12 + v13;
+  VECTOR3_CrossProduct(&v26, &v32, &v29);
+  v42 = v28 * a2[33] * flt_404C4;
+  v39 = v37 * v30 - v36 * v31;
+  v41 = v35 * v31 - v29 * v37;
+  v40 = (v36 * v29 - v35 * v30) * a2[33] * flt_404C4;
+  v14 = v26 * flt_404CC;
+  v44 = v36 * v34 - v37 * v33;
+  v38 = v37 * v32 - v35 * v34;
+  v15 = v26 * xoff;
+  v16 = v27 * yoff;
+  v17 = v39 * flt_404C4;
+  v43 = (v35 * v33 - v36 * v32) * a2[33] * flt_404C4;
+  v18 = v41 * flt_404C4;
+  v19 = v26 * flt_404C8;
+  v20 = v44 * flt_404C4;
+  _CHP(LODWORD(v26));
+  _fixed_dwdx = (int)v19;
+  dudx = v17;
+  dudy = v18;
+  dvdx = v20;
+  dudc = v40 * flt_404C4;
+  dwdx = v21;
+  dvdy = v38 * flt_404C4;
+  dwdy = v27;
+  dwdc = v42 - (v15 + v16);
+  ustep = dudx * flt_404CC;
+  wstep = v14;
+  vstep = dvdx * flt_404CC;
+  dvdc = v43 * flt_404C4;
+  dudc = dudc - (v17 * xoff + dudy * yoff);
+  dvdc = dvdc - (dvdx * xoff + dvdy * yoff);
+  return LODWORD(v27);
+}
+
+
+// ---- DrawBlockShadeSpan_ @ 16710
+// D:\SOURCE\PREY\texture.c
+int __fastcall DrawBlockShadeSpan(int a1, int a2, int a3, int a4, int a5, int a6)
+{
+  int result; // eax
+
+  RASTER_ufrac = a1;
+  RASTER_vfrac = a2;
+  RASTER_ustep = a3;
+  RASTER_vstep = a4;
+  result = a6;
+  RASTER_count = a6;
+  RASTER_destptr = a5 - 1;
+  if ( a6 > 0 )
+    return ((int (*)(void))RASTER_DrawBlockLine)();
+  return result;
+}
+
+
+// ---- DrawShadeSpan_ @ 1674C
+// D:\SOURCE\PREY\texture.c
+int __fastcall DrawShadeSpan(int result, int a2, int a3, int a4, _BYTE *a5, int a6)
+{
+  int v6; // edi
+  int v7; // eax
+  int v8; // edx
+  int v9; // ebx
+  int v10; // esi
+  int v11; // edx
+  int v12; // eax
+  int v13; // esi
+  int v14; // ebx
+  int i; // [esp+Ch] [ebp-10h]
+
+  v6 = result;
+  for ( i = 0; i <= a6; a2 += a4 )
+  {
+    v7 = a2 >> 16;
+    v8 = v6 >> 16;
+    if ( a2 >> 16 < 0 )
+      v7 = 0;
+    if ( v8 < 0 )
+      v8 = 0;
+    v9 = v8;
+    v10 = v7;
+    v11 = v8 >> _miplevel;
+    v12 = v7 >> _miplevel;
+    v13 = v10 >> 4;
+    v14 = v9 >> 4;
+    if ( v14 > *(_DWORD *)(_currpoly + 128) - 2 )
+      v14 = *(_DWORD *)(_currpoly + 128) - 2;
+    if ( v13 > *(_DWORD *)(_currpoly + 132) - 2 )
+      v13 = *(_DWORD *)(_currpoly + 132) - 2;
+    ++i;
+    *a5 = *(_BYTE *)(*(unsigned __int8 *)(_texture + (_maxu & v11) + ((_maxv & v12) << _leftshift))
+                   + colormap
+                   + ((int)*(unsigned __int8 *)(16 * (v12 & 0xF)
+                                              + (*(unsigned __int8 *)(_shademap
+                                                                    + (*(_DWORD *)(_currpoly + 128) - 1) * v13
+                                                                    + v14) << 8)
+                                              + prelitmap
+                                              + (v11 & 0xF)) >> 3 << 8));
+    v6 += a3;
+    result = a4;
+    ++a5;
+  }
+  return result;
+}
+
+
+// ---- DrawUnshadedSpan_ @ 16884
+// D:\SOURCE\PREY\texture.c
+int __fastcall DrawUnshadedSpan(int result, int a2, int a3, int a4, int a5, int a6)
+{
+  int i; // ebx
+
+  for ( i = 0; i <= a6; result += a3 )
+  {
+    ++a5;
+    ++i;
+    *(_BYTE *)(a5 - 1) = *(_BYTE *)((((a2 >> _rightshift) & _maxv) << _leftshift)
+                                  + (_maxu & (result >> _rightshift))
+                                  + _texture);
+    a2 += a4;
+  }
+  return result;
+}
+
+
+// ---- DrawAndZBufferSpan_ @ 168FC
+// D:\SOURCE\PREY\texture.c
+int __fastcall DrawAndZBufferSpan(int result, int a2, int a3, int a4, int a5, int a6)
+{
+  int i; // ebx
+  int v8; // ecx
+
+  for ( i = 0; i < a6; a2 += a4 )
+  {
+    ++a5;
+    ++i;
+    *(_BYTE *)(a5 - 1) = *(_BYTE *)(((_maxv & (a2 >> _rightshift)) << _leftshift)
+                                  + (_maxu & (result >> _rightshift))
+                                  + _texture);
+    v8 = _zbuffptr;
+    *(_WORD *)_zbuffptr = _fixed_w;
+    _zbuffptr = v8 + 2;
+    result += a3;
+    _fixed_w += _fixed_dwdx;
+  }
+  return result;
+}
+
+
+// ---- DrawCachedSpan_ @ 169A0
+// D:\SOURCE\PREY\texture.c
+int __fastcall DrawCachedSpan(int result, int a2, int a3, int a4, int a5, int a6)
+{
+  int i; // ebx
+
+  for ( i = 0; i < a6; result += a3 )
+  {
+    ++a5;
+    ++i;
+    *(_BYTE *)(a5 - 1) = *(_BYTE *)((((a2 >> _rightshift) & _maxv) << _leftshift)
+                                  + (_maxu & (result >> _rightshift))
+                                  + _texture);
+    a2 += a4;
+  }
+  return result;
+}
+
+
+// ---- ZBufferSpan_ @ 16A18
+// D:\SOURCE\PREY\texture.c
+int __fastcall ZBufferSpan(int result, int a2, int a3)
+{
+  int i; // esi
+  int v4; // ecx
+
+  for ( i = _fixed_dwdx; a2 >= 0; *(_WORD *)(result - 2) = v4 )
+  {
+    result += 2;
+    --a2;
+    v4 = a3 >> 9;
+    a3 += i;
+  }
+  _fixed_dwdx = i;
+  return result;
+}
+
+
+// ---- TextureSpan_ @ 16A40
+// D:\SOURCE\PREY\texture.c
+void __fastcall TextureSpan(int a1, int a2, int a3)
+{
+  double v3; // st7
+  double v4; // st4
+  int v5; // esi
+  int v6; // edx
+  double v7; // st6
+  int v8; // eax
+  int v9; // ebx
+  int v10; // ecx
+  double v11; // st7
+  float v12; // [esp+0h] [ebp-3Ch]
+  float v13; // [esp+0h] [ebp-3Ch]
+  float v14; // [esp+0h] [ebp-3Ch]
+  int i; // [esp+4h] [ebp-38h]
+  int v16; // [esp+8h] [ebp-34h]
+  int v17; // [esp+Ch] [ebp-30h]
+  int v18; // [esp+10h] [ebp-2Ch]
+  int v19; // [esp+14h] [ebp-28h]
+  int v20; // [esp+1Ch] [ebp-20h]
+  int v21; // [esp+20h] [ebp-1Ch]
+  int v22; // [esp+24h] [ebp-18h]
+  int v23; // [esp+28h] [ebp-14h]
+  float v24; // [esp+2Ch] [ebp-10h]
+  float v25; // [esp+2Ch] [ebp-10h]
+  float v26; // [esp+30h] [ebp-Ch]
+  float v27; // [esp+30h] [ebp-Ch]
+  _BYTE *v28; // [esp+34h] [ebp-8h]
+  float v29; // [esp+38h] [ebp-4h]
+  float v30; // [esp+38h] [ebp-4h]
+
+  HIWORD(v21) = HIWORD(a1);
+  HIWORD(v22) = HIWORD(a2);
+  v20 = a3 >> 16;
+  LOWORD(v21) = 0;
+  v3 = (double)v21;
+  LOWORD(v22) = 0;
+  v4 = (double)v22;
+  v24 = dvdx * v3 + dvdy * v4 + dvdc;
+  v29 = v3 * dwdx + dwdy * v4 + dwdc;
+  v26 = dudx * v3 + v4 * dudy + dudc;
+  _fixed_w = (int)v29;
+  v12 = 1.0 / v29;
+  v19 = (int)(v26 * v12);
+  v5 = a2 >> 16;
+  v18 = (int)(v24 * v12);
+  v6 = a1 >> 16;
+  if ( v19 < 0 )
+    v19 = 0;
+  if ( v18 < 0 )
+    v18 = 0;
+  if ( v19 > _unodes )
+    v19 = _unodes;
+  if ( v18 > _vnodes )
+    v18 = _vnodes;
+  v30 = v29 + wstep;
+  v7 = v26 + ustep;
+  v27 = v7;
+  v13 = 1.0 / v30;
+  v25 = v24 + vstep;
+  v17 = (int)(v7 * v13);
+  v16 = (int)(v25 * v13);
+  if ( v17 < 0 )
+    v17 = 0;
+  if ( v16 < 0 )
+    v16 = 0;
+  if ( v17 > _unodes )
+    v17 = _unodes;
+  if ( v16 > _vnodes )
+    v16 = _vnodes;
+  v8 = v6 + ylookup[v5];
+  v28 = (_BYTE *)(v8 + display_buffer);
+  v9 = (v17 - v19) >> 3;
+  v23 = v8 + display_buffer - 1;
+  v10 = (v16 - v18) >> 3;
+  _zbuffptr = (int)&zbuffer + 2 * v8;
+  for ( i = v20 - v6; i >= 8; v10 = (v16 - v18) >> 3 )
+  {
+    v30 = v30 + wstep;
+    if ( _shading )
+    {
+      if ( blockshading )
+      {
+        RASTER_ustep = v9;
+        RASTER_destptr = v23;
+        RASTER_vstep = v10;
+        RASTER_ufrac = v19;
+        RASTER_count = 8;
+        RASTER_vfrac = v18;
+        ((void (*)(void))RASTER_DrawBlockLine)();
+      }
+      else
+      {
+        DrawShadeSpan(v19, v18, v9, v10, v28, 8);
+      }
+    }
+    else
+    {
+      DrawUnshadedSpan(v19, v18, v9, v10, (int)v28, 8);
+    }
+    v14 = 1.0 / v30;
+    v11 = v27 + ustep;
+    v27 = v11;
+    v23 += 8;
+    v19 = v17;
+    v25 = v25 + vstep;
+    v18 = v16;
+    v17 = (int)(v11 * v14);
+    v16 = (int)(v25 * v14);
+    v28 += 8;
+    if ( v17 < 0 )
+      v17 = 0;
+    if ( v16 < 0 )
+      v16 = 0;
+    if ( v17 > _unodes )
+      v17 = _unodes;
+    if ( v16 > _vnodes )
+      v16 = _vnodes;
+    v9 = (v17 - v19) >> 3;
+    i -= 8;
+  }
+  if ( _shading )
+  {
+    if ( blockshading )
+    {
+      RASTER_ustep = v9;
+      RASTER_destptr = v23;
+      RASTER_vstep = v10;
+      RASTER_ufrac = v19;
+      RASTER_count = i + 1;
+      RASTER_vfrac = v18;
+      if ( i + 1 > 0 )
+        ((void (*)(void))RASTER_DrawBlockLine)();
+    }
+    else
+    {
+      DrawShadeSpan(v19, v18, v9, v10, v28, i + 1);
+    }
+  }
+  else
+  {
+    DrawUnshadedSpan(v19, v18, v9, v10, (int)v28, i + 1);
+  }
+}
+
+
+// ---- UVatXYZ_ @ 16E04
+// D:\SOURCE\PREY\texture.c
+float *__fastcall UVatXYZ(float *a1, float *a2, float *a3, float a4, float a5, float a6)
+{
+  double v7; // st6
+  double v8; // st7
+  double v9; // rt2
+  double v10; // st6
+  double v11; // st7
+  double v12; // st6
+  double v13; // st7
+  float v15; // [esp+0h] [ebp-14h]
+  float v16; // [esp+4h] [ebp-10h]
+  float v17; // [esp+8h] [ebp-Ch]
+
+  v7 = a5 - a1[7];
+  v8 = a4 - a1[6];
+  v16 = v7;
+  v9 = v7 * a1[10];
+  v15 = v8;
+  v10 = a6 - a1[8];
+  v17 = v10;
+  v11 = v9 + v8 * a1[9] + v10 * a1[11];
+  v12 = _texture_scale;
+  *a2 = v11 * _texture_scale;
+  v13 = v12 * (v16 * a1[13] + v15 * a1[12] + v17 * a1[14]);
+  *a3 = v13;
+  return a1 + 12;
+}
+
+
+// ---- XYZatUV_ @ 16E7C
+// D:\SOURCE\PREY\texture.c
+float *__fastcall XYZatUV(float *a1, float *a2, float *a3, float *a4, float a5, float a6)
+{
+  double v6; // st7
+
+  *a2 = a1[9] * a5 + a1[6] + a1[12] * a6;
+  *a3 = a1[10] * a5 + a1[7] + a1[13] * a6;
+  v6 = a6 * a1[14] + a5 * a1[11] + a1[8];
+  *a4 = v6;
+  return a1 + 12;
+}
+
