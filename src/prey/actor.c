@@ -1068,22 +1068,22 @@ void InstantiateBlockActor
    )
 
    {
-   actor_t   *actor;
-   actor_t   *a;
-   polygon_t *p;
-   vector3    org;
-   vector3    size;
-   vector3    x;
-   vector3    z;
    float      d;
-   float      maxdist;
+   vector3    size;
    vertex_t  *v;
-   float      c;
-   float      s;
-   float      cp;
-   float      sp;
+   vector3    z;
    int        i;
+   actor_t   *actor;
+   float      s;
+   polygon_t *p;
+   actor_t   *a;
+   vector3    x;
+   vector3    org;
+   float      maxdist;
+   float      sp;
+   float      cp;
    double     t;
+   float      c;
 
    a = actor = ( actor_t * )SafeMalloc( sizeof( actor_t ) );
    actor->next = ActorList;
