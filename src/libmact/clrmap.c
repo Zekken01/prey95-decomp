@@ -252,15 +252,15 @@ void CMAP_CalculateColorMap
    )
 
    {
-   int    step;
    int    i;
-   double dg;
-   double dr;
-   rgb_t  color;
    int    j;
-   double db;
-   byte  *pal;
    int    level;
+   int    step;
+   byte  *pal;
+   double dr;
+   double dg;
+   double db;
+   rgb_t  color;
 
    if ( direction == 1 )
       {
