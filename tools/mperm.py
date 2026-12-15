@@ -1391,6 +1391,61 @@ def m_cond_zero(f, ctx, rng):
     return None
 
 
+MACROS = {}      # name -> (params, expression template AST); filled by parse_module
+
+
+def m_macro(f, ctx, rng):
+    """Expand a function-like macro call in place (MIN(a, b) -> ((a) < (b) ? (a) : (b)))."""
+    calls = [(n, p, nm) for n, p, nm in walk(f.body) if isinstance(n, c_ast.FuncCall) and p is not None
+             and isinstance(n.name, c_ast.ID) and n.name.name in MACROS]
+    if not calls:
+        return None
+    n, p, nm = rng.choice(calls)
+    params, tmpl = MACROS[n.name.name]
+    args = n.args.exprs if n.args else []
+    if len(args) != len(params):
+        return None
+    e = copy.deepcopy(tmpl)
+    sub = dict(zip(params, args))
+    if isinstance(e, c_ast.ID) and e.name in sub:
+        set_child(p, nm, copy.deepcopy(sub[e.name]))
+        return 'expand %s' % n.name.name
+    for x, xp, xnm in list(walk(e)):
+        if isinstance(x, c_ast.ID) and x.name in sub and xp is not None:
+            set_child(xp, xnm, copy.deepcopy(sub[x.name]))
+    set_child(p, nm, e)
+    return 'expand %s' % n.name.name
+
+
+def m_ternary(f, ctx, rng):
+    """x = c ? a : b;  <->  if (c) x = a; else x = b;"""
+    opts = []
+    for c in compounds(f):
+        for k, it in enumerate(c.block_items or []):
+            if isinstance(it, c_ast.Assignment) and it.op == '=' and isinstance(it.rvalue, c_ast.TernaryOp):
+                opts.append(('t2if', c, k))
+            if isinstance(it, c_ast.If) and it.iffalse is not None:
+                a, b = _body_list(it.iftrue), _body_list(it.iffalse)
+                if len(a) == 1 and len(b) == 1 and isinstance(a[0], c_ast.Assignment) and \
+                        isinstance(b[0], c_ast.Assignment) and a[0].op == b[0].op == '=' and \
+                        same(a[0].lvalue, b[0].lvalue) and pure(a[0].lvalue, ctx):
+                    opts.append(('if2t', c, k))
+    if not opts:
+        return None
+    kind, c, k = rng.choice(opts)
+    it = c.block_items[k]
+    if kind == 't2if':
+        if not pure(it.lvalue, ctx):
+            return None
+        t = it.rvalue
+        c.block_items[k] = c_ast.If(t.cond, c_ast.Assignment('=', it.lvalue, t.iftrue),
+                                    c_ast.Assignment('=', copy.deepcopy(it.lvalue), t.iffalse))
+        return 'ternary -> if'
+    a, b = _body_list(it.iftrue)[0], _body_list(it.iffalse)[0]
+    c.block_items[k] = c_ast.Assignment('=', a.lvalue, c_ast.TernaryOp(it.cond, a.rvalue, b.rvalue))
+    return 'if -> ternary'
+
+
 def m_register(f, ctx, rng):
     """Toggle the register storage class on a local."""
     ds = [n for n, _, _ in walk(f.body) if isinstance(n, c_ast.Decl) and n.name not in ctx.addr
@@ -1409,7 +1464,7 @@ MUTATIONS = [
     (m_swap_stmts, 3), (m_decl_order, 3), (m_decl_merge, 1), (m_flip_cmp, 2), (m_commute, 2),
     (m_assoc, 1), (m_temp_intro, 3), (m_temp_inline, 2), (m_loops, 2), (m_incr, 1), (m_cast, 2),
     (m_int_long, 1), (m_ptr_index, 1), (m_continue, 1), (m_chain, 1), (m_if_swap, 1), (m_cond_zero, 1),
-    (m_register, 1),
+    (m_register, 1), (m_macro, 2), (m_ternary, 2),
 ]
 
 
@@ -1472,6 +1527,17 @@ def parse_module(text, src, func):
     fdef = next((e for e in ast.ext if isinstance(e, c_ast.FuncDef) and e.decl.name == func), None)
     if fdef is None:
         raise SystemExit('function %s not in parsed AST' % func)
+    # function-like macros, for m_macro
+    MACROS.clear()
+    pre = ' '.join('typedef int %s;' % s_ for s_ in stubs)
+    for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\(([\w\s,]*)\)[ \t]+(.+?)[ \t]*$', text, re.M):
+        params = [x.strip() for x in m.group(2).split(',') if x.strip()]
+        try:
+            t = c_parser.CParser().parse(pre + '\nvoid __m(void) { __x = %s; }' % m.group(3))
+            body = [e for e in t.ext if isinstance(e, c_ast.FuncDef)][0].body.block_items[0].rvalue
+        except Exception:
+            continue
+        MACROS[m.group(1)] = (params, body)
     return ast, fdef, (fs, fe), defines
 
 
