@@ -387,11 +387,7 @@ void CMAP_BuildMonochromeMap
       base.g = pal[ 1 ];
       base.b = pal[ 2 ];
 
-      r = base.r / 256.0;
-      g = base.g / 256.0;
-      b = base.b / 256.0;
-
-      intensity = r * 0.299 + g * 0.587 + b * 0.114;
+      intensity = base.r / 256.0 * 0.299 + base.g / 256.0 * 0.587 + base.b / 256.0 * 0.114;
 
       r = red * intensity;
       g = green * intensity;

@@ -1177,9 +1177,9 @@ void CLI_DrawInput( cliframe_t *frame, int erase, int cursor )
 void CLI_CheckForInput( cliframe_t *frame )
    {
    char         saved[ 80 ];
+   char        *input;
    inputline_t *first;
    inputline_t *last;
-   char        *input;
    byte         ch;
    int          i;
    int          length;
