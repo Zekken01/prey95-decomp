@@ -1,70 +1,6 @@
 #include <math.h>
 
-typedef unsigned char byte;
-
-typedef struct
-   {
-   float x;
-   float y;
-   float z;
-   } vector3;
-
-typedef struct
-   {
-   short width;                           // guess
-   short height;                          // guess
-   short mipoffsets[ 4 ];                 // guess
-   } texture_t;                           // guess
-
-typedef struct
-   {
-   int        color;                      // guess
-   int        numverts;                   // guess
-   void     **verts;                      // guess
-   char       pad0[ 0xC ];                // guess
-   vector3    origin;                     // guess
-   vector3    uvec;                       // guess
-   vector3    vvec;                       // guess
-   char       pad1[ 0x5C - 0x3C ];        // guess
-   texture_t *texture;                    // guess
-   char       pad2[ 0x78 - 0x60 ];        // guess
-   byte      *shademap;                   // guess
-   int       *vlookup;                    // guess
-   int        lightwidth;                 // guess
-   int        lightheight;                // guess
-   } polygon_t;                           // guess
-
-typedef struct
-   {
-   char       pad0[ 0xC ];                // guess
-   float      matrix[ 3 ][ 3 ];           // guess
-   char       pad1[ 0x60 - 0x30 ];        // guess
-   vector3    origin;                     // guess
-   char       pad2[ 0x84 - 0x6C ];        // guess
-   float      dist;                       // guess
-   } view_t;                              // guess
-
-#pragma aux FloatToInt = \
-   "fistp dword ptr [ebx]" \
-   parm [ebx] [8087];
-
-void FloatToInt( int *dest, double value );
-
-void VECTOR3_CrossProduct( vector3 *c, vector3 *a, vector3 *b );
-void RASTER_DrawBlockPrep( void );
-void RASTER_DrawBlockLine( void );
-#pragma aux RASTER_DrawBlockPrep modify [eax ebx ecx edx esi edi];
-#pragma aux RASTER_DrawBlockLine modify [eax ebx ecx edx esi edi];
-
-extern polygon_t *_currpoly;
-extern byte    ( *colormap )[ 256 ];
-extern byte    ( *prelitmap )[ 16 ][ 16 ];
-extern int        ylookup[];
-extern byte      *display_buffer;
-extern short      zbuffer[];
-extern int        _shading;
-extern int        blockshading;
-extern float      _texture_scale;
+#include "texture.h"
 
 static float _xoff = 160 * 65536;
 static float _yoff = 100 * 65536;
@@ -197,8 +133,38 @@ void TexturePrep( polygon_t *p, view_t *view )
    wstep = dwdx * 524288;
    }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void DrawBlockShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
    {
+
+
+
+
+
+
+
+
    RASTER_destptr = dest - 1;
    RASTER_ufrac = u;
    RASTER_vfrac = v;
@@ -207,6 +173,37 @@ void DrawBlockShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
    RASTER_count = count;
    if ( count > 0 )
       RASTER_DrawBlockLine();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
    }
 
 void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
@@ -256,39 +253,57 @@ void DrawUnshadedSpan( int u, int v, int du, int dv, byte *dest, int count )
    {
    int i;
 
+
+
+
+
+
+
+
+
    for ( i = 0; i <= count; i++ )
       {
       *dest++ = _texture[ ( ( _maxv & ( v >> _rightshift ) ) << _leftshift ) + ( ( u >> _rightshift ) & _maxu ) ];
-      u += du;
-      v += dv;
-      }
+      u += du; v += dv; }
    }
 
 void DrawAndZBufferSpan( int u, int v, int du, int dv, byte *dest, int count )
    {
    int i;
 
+
+
+
+
+
+
+
+
+
+
    for ( i = 0; i < count; i++ )
       {
       *dest++ = _texture[ ( ( ( v >> _rightshift ) & _maxv ) << _leftshift ) + ( ( u >> _rightshift ) & _maxu ) ];
       *_zbuffptr = _fixed_w;
-      _zbuffptr++;
-      _fixed_w += _fixed_dwdx;
-      u += du;
-      v += dv;
-      }
+      _zbuffptr++; _fixed_w += _fixed_dwdx; u += du; v += dv; }
    }
 
 void DrawCachedSpan( int u, int v, int du, int dv, byte *dest, int count )
    {
    int i;
 
+
+
+
+
+
+
+
+
    for ( i = 0; i < count; i++ )
       {
       *dest++ = _texture[ ( ( _maxv & ( v >> _rightshift ) ) << _leftshift ) + ( ( u >> _rightshift ) & _maxu ) ];
-      u += du;
-      v += dv;
-      }
+      u += du; v += dv; }
    }
 
 
@@ -424,34 +439,38 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
    }
 
 
-void UVatXYZ( polygon_t *p, float *u, float *v, float x, float y, float z )
-   {
+
+
+
+
+
+
+
+
+
+
+
+void UVatXYZ( polygon_t *p, float *u, float *v, float x, float y, float z ) {
    vector3 *origin;
    vector3 *uvec;
-   vector3 *vvec;
-   vector3  d;
-
+   vector3 *vvec; vector3  d;
    origin = &p->origin;
    uvec = &p->uvec;
    vvec = &p->vvec;
 
    d.x = x - origin->x;
    d.y = y - origin->y;
-   d.z = z - origin->z;
-   *u = ( d.x * uvec->x + d.y * uvec->y + d.z * uvec->z ) * _texture_scale;
+   d.z = z - origin->z; *u = ( d.x * uvec->x + d.y * uvec->y + d.z * uvec->z ) * _texture_scale;
    *v = ( d.x * vvec->x + d.y * vvec->y + d.z * vvec->z ) * _texture_scale;
    }
 
-void XYZatUV( polygon_t *p, float *x, float *y, float *z, float u, float v )
-   {
+void XYZatUV( polygon_t *p, float *x, float *y, float *z, float u, float v ) {
    vector3 *origin;
    vector3 *uvec;
    vector3 *vvec;
-
    origin = &p->origin;
    uvec = &p->uvec;
    vvec = &p->vvec;
-
    *x = uvec->x * u + origin->x + vvec->x * v;
    *y = uvec->y * u + origin->y + vvec->y * v;
    *z = uvec->z * u + origin->z + vvec->z * v;
