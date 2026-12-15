@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 414 / 445. Modules fully matching (code + data): 18 / 30 (26.6% of code bytes).
+Functions matching: 420 / 445. Modules fully matching (code + data): 19 / 30 (29.3% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -17,20 +17,20 @@ Functions matching: 414 / 445. Modules fully matching (code + data): 18 / 30 (26
 | prey/cli_util | 45 | 43 | 0x1D10 | no | yes | started |
 | prey/actor | 30 | 28 | 0x17D0 | no | yes | started |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 8 | 0x8D7 | no | yes | started |
+| libmact/clrmap | 11 | 9 | 0x8D7 | no | no | started |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
 | libmact/wad | 26 | 26 | 0xCC2 | yes | yes | MATCH |
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
-| libmact/file_lib | 23 | 20 | 0x7B0 | no | yes | started |
+| libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
 | libmact/control | 39 | 38 | 0x1378 | no | yes | started |
-| libmact/lbmlib | 5 | 3 | 0x720 | no | yes | started |
+| libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 19 | 0x7D0 | no | yes | started |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
 | libmact/time_dos | 3 | 3 | 0xE4 | yes | yes | MATCH |
-| libmact/scriplib | 33 | 31 | 0xED9 | no | yes | started |
+| libmact/scriplib | 33 | 32 | 0xED9 | no | yes | started |
 | libmact/crc | 2 | 2 | 0x50 | yes | yes | MATCH |
 | asm/joystick | 1 | 1 | 0x5F | yes | yes | MATCH |
 | libmact/task_man | 12 | 12 | 0x493 | yes | yes | MATCH |
