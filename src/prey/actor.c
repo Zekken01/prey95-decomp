@@ -1068,6 +1068,7 @@ void InstantiateBlockActor
    )
 
    {
+   int        count;
    float      d;
    vector3    size;
    vertex_t  *v;
@@ -1096,7 +1097,8 @@ void InstantiateBlockActor
    actor->zaxis = *zaxis;
    actor->numverts = 112;
    actor->numpolys = 84;
-   actor->verts = ( vertex_t * )SafeMalloc( actor->numverts * sizeof( vertex_t ) );
+   count = actor->numverts * sizeof( vertex_t );
+   actor->verts = ( vertex_t * )SafeMalloc( count );
    actor->polys = ( polygon_t * )SafeMalloc( actor->numpolys * sizeof( polygon_t ) );
    v = actor->verts;
    p = actor->polys;
