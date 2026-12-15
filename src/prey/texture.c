@@ -291,45 +291,49 @@ void ZBufferSpan( short *zbuf, int count, int w )
 #pragma aux StartDivide = \
    "fld1" \
    "fdiv dword ptr [eax]" \
-   parm [eax] value [8087];
+   parm [eax];
 
 #pragma aux EndDivide = \
    "fstp dword ptr [eax]" \
-   parm [eax] [8087];
+   parm [eax];
 
-float StartDivide( float *w );
-void EndDivide( float *dest, float value );
+// StartDivide leaves 1/w in st0 behind the compiler's back while the span
+// is drawn; EndDivide pops it.  The exe has no store/reload of the quotient.
+void StartDivide( float *w );
+void EndDivide( float *dest );
 
 void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg of the span function type, unused
    {
-   int   u0;
-   int   count;
-   float div;
-   int   dv;
-   int   v0;
-   int   yy;
-   byte *dest;
-   float u;
-   int   x;
-   float winv;
-   int   v1;
-   int   u1;
-   float v;
-   float w;
    int   du;
+   int   u0;
+   int   dv;
+   float u;
+   int   v0;
+   byte *dest;
+   int   u1;
+   int   xe;
+   int   count;
+   float v;
+   int   x;
+   int   v1;
+   float w;
+   int   yy;
+   int   offset;
+   float winv;
 
-   x2 >>= 16;
    x = x1 >> 16;
    yy = y >> 16;
+   xe = x2 >> 16;
+
    x1 &= 0xffff0000;
    y &= 0xffff0000;
-
 
    u = dudx * x1 + dudy * y + dudc;
    v = dvdx * x1 + dvdy * y + dvdc;
    w = dwdx * x1 + dwdy * y + dwdc;
    FloatToInt( &_fixed_w, w );
    winv = 1.0f / w;
+
    FloatToInt( &u0, u * winv );
    FloatToInt( &v0, v * winv );
    if ( u0 < 0 )
@@ -344,9 +348,10 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
    w += wstep;
    winv = 1.0f / w;
    u += ustep;
-   FloatToInt( &u1, u * winv );
    v += vstep;
+   FloatToInt( &u1, u * winv );
    FloatToInt( &v1, v * winv );
+
    if ( u1 < 0 )
       u1 = 0;
    if ( v1 < 0 )
@@ -355,17 +360,18 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
       u1 = _unodes;
    if ( v1 > _vnodes )
       v1 = _vnodes;
-
-   dest = display_buffer + ylookup[ yy ] + x;
-   _zbuffptr = &zbuffer[ ylookup[ yy ] + x ];
    du = ( u1 - u0 ) >> 3;
    dv = ( v1 - v0 ) >> 3;
-   count = x2 - x;
 
+   offset = ylookup[ yy ] + x;
+   dest = display_buffer + offset;
+   _zbuffptr = &zbuffer[ offset ];
+
+   count = xe - x;
    while ( count >= 8 )
       {
       w += wstep;
-      div = StartDivide( &w );
+      StartDivide( &w );
       if ( _shading )
          {
          if ( blockshading )
@@ -375,14 +381,14 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
          }
       else
          DrawUnshadedSpan( u0, v0, du, dv, dest, 8 );
-      EndDivide( &winv, div );
+      EndDivide( &winv );
+      dest += 8;
+      u += ustep;
+      v += vstep;
       u0 = u1;
       v0 = v1;
-      u += ustep;
       FloatToInt( &u1, u * winv );
-      v += vstep;
       FloatToInt( &v1, v * winv );
-      dest += 8;
       if ( u1 < 0 )
          u1 = 0;
       if ( v1 < 0 )
