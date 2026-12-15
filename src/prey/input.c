@@ -119,9 +119,9 @@ void KeyboardControl( world_t *world, camera_t *cam ) {
       }
 
 
-   speed = ( KB_KeyDown[ 0x2a ] || KB_KeyDown[ 0x36 ] ) + 1;
+   speed = ( KB_KeyDown[ 0x2a ] || KB_KeyDown[ 0x36 ] );
 
-   movespeed = speed * 300.0;
+   movespeed = ++speed * 300.0;
    turnspeed = speed * 0.0401425739;
 
    if ( KB_KeyDown[ 0x5d ] )
@@ -159,9 +159,9 @@ void KeyboardControl( world_t *world, camera_t *cam ) {
 
    if ( KB_KeyDown[ 0x11 ] )
       {
-      if ( ++currdrawmode == (unsigned char)3 )
-         {
-         currdrawmode = 0; }
+      currdrawmode++;
+      if ( currdrawmode == (unsigned char)3 )
+         currdrawmode = 0;
       KB_KeyDown[ 0x11 ] = 0;
       }
 
