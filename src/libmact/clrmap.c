@@ -420,11 +420,16 @@ byte CMAP_GetIntensity
    {
    int    i;
    int    best;
-   int    r2, g2, b2;
-   int    r1, g1, b1;
-
+   int    r2;
+   int    g2;
+   int    b2;
+   int    r1;
+   int    g1;
+   int    b1;
    double dist;
-   double r, g, b;
+   double r;
+   double g;
+   double b;
    double bestdist;
 
    r1 = palette[ color * 3 + 0 ];
@@ -435,8 +440,8 @@ byte CMAP_GetIntensity
    g2 = palette[ target * 3 + 1 ];
    b2 = palette[ target * 3 + 2 ];
 
-   bestdist = 195075.0;
    best = 0;
+   bestdist = 195075.0;
    for ( i = 0; i < numshades; i++ )
       {
       r = ( double )r1 * ( numshades - i ) / ( numshades - 1 );

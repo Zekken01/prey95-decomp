@@ -234,7 +234,7 @@ void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
          su = _currpoly->lightwidth - 2;
       if ( sv > _currpoly->lightheight - 2 )
          sv = _currpoly->lightheight - 2;
-      lit = _shademap[ su + sv * ( _currpoly->lightwidth - 1 ) ];
+      lit = *( _shademap + sv * ( _currpoly->lightwidth - 1 ) + su );
       lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
       *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
       u += du;

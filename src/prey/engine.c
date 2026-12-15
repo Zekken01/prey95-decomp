@@ -675,22 +675,26 @@ void CheckTransformAngles( viewer_t *viewer )
    yaw = atan2( -forward->x, forward->z );
    cy = cos( yaw );
    sy = sin( yaw );
-   pitch = atan2( -forward->y, cy * forward->z - sy * forward->x );
+   pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
    cp = cos( pitch );
    sp = sin( pitch );
-   roll = -atan2( cy * right->z + sy * right->x, cp * right->y - sp * ( cy * right->x - sy * right->z ) );
+   roll = -atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
    cr = cos( roll );
    sr = sin( roll );
+   cy = cos( -yaw );
+   sy = sin( -yaw );
+   cp = cos( -pitch );
+   sp = sin( -pitch );
 
-   m[ 0 ].x = cos( -yaw ) * cr - sin( -yaw ) * sp * sr;
-   m[ 0 ].y = sin( -yaw ) * sp * cr + cos( -yaw ) * sr;
-   m[ 0 ].z = sin( -yaw ) * cp;
-   m[ 1 ].x = -cp * sr;
+   m[ 0 ].x = sy * sp * sr + cy * cr;
+   m[ 0 ].y = cy * sr - sy * sp * cr;
+   m[ 0 ].z = sy * cp;
+   m[ 1 ].x = sr * -cp;
    m[ 1 ].y = cp * cr;
-   m[ 1 ].z = -sp;
-   m[ 2 ].x = -sin( -yaw ) * cr - cos( -yaw ) * sp * sr;
-   m[ 2 ].y = cos( -yaw ) * sp * cr - sin( -yaw ) * sr;
-   m[ 2 ].z = cos( -yaw ) * cp;
+   m[ 1 ].z = sp;
+   m[ 2 ].x = cy * sp * sr + -sy * cr;
+   m[ 2 ].y = -sy * sr - cy * sp * cr;
+   m[ 2 ].z = cy * cp;
 
    t[ 0 ].x = m[ 0 ].x * _IVEC.x + m[ 0 ].y * _IVEC.y + m[ 0 ].z * _IVEC.z;
    t[ 0 ].y = m[ 1 ].x * _IVEC.x + m[ 1 ].y * _IVEC.y + m[ 1 ].z * _IVEC.z;
@@ -1079,13 +1083,13 @@ void BuildEdgeTable( pcvert_t *brep )
    int       y1, y2;
    int       slope;
 
-   _newedge = EmptyEdge;
-   _leftedgelist->next = _leftedgelist->prev = _leftedgelist;
-   _rightedgelist->next = _rightedgelist->prev = _rightedgelist;
    _numedges = 0;
+   _maxscanline = -32768;
+   _leftedgelist->next = _leftedgelist->prev = _leftedgelist;
+   _newedge = EmptyEdge;
+   _rightedgelist->next = _rightedgelist->prev = _rightedgelist;
    _leftedgelist->y = -1;
    _rightedgelist->y = -1;
-   _maxscanline = -32768;
 
    prev = brep->prev;
    for ( v = brep->next; v != brep; v = v->next )
@@ -1103,11 +1107,9 @@ void BuildEdgeTable( pcvert_t *brep )
             e->x = prev->x;
             e->y = prev->y;
             e->dxdy = slope;
-            for ( list = _leftedgelist->next; list != _leftedgelist; list = list->next )
-               {
-               if ( e->y <= list->y )
-                  break;
-               }
+            list = _leftedgelist->next;
+            while ( ( list != _leftedgelist ) && ( e->y > list->y ) )
+               list = list->next;
             e->next = list;
             e->prev = list->prev;
             list->prev->next = e;
@@ -1120,11 +1122,9 @@ void BuildEdgeTable( pcvert_t *brep )
             e->x = v->x;
             e->y = v->y;
             e->dxdy = slope;
-            for ( list = _rightedgelist->next; list != _rightedgelist; list = list->next )
-               {
-               if ( e->y <= list->y )
-                  break;
-               }
+            list = _rightedgelist->next;
+            while ( ( list != _rightedgelist ) && ( e->y > list->y ) )
+               list = list->next;
             e->next = list;
             e->prev = list->prev;
             list->prev->next = e;
