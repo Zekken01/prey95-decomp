@@ -56,7 +56,7 @@ void SafeFree( void *ptr );
    type *hoya;                                                        \
                                                                       \
    hoya = ( rootnode )->next;                                         \
-   while( ( hoya != ( rootnode ) ) && ( hoya->sortparm < ( insertnode )->sortparm ) ) \
+   while( ( hoya != ( rootnode ) ) && ( ( insertnode )->sortparm > hoya->sortparm ) ) \
       {                                                               \
       hoya = hoya->next;                                              \
       }                                                               \
@@ -384,20 +384,7 @@ static void TS_AddTask
    )
 
    {
-   task *ptr;
-   int priority;
-
-   priority = node->priority;
-   ptr = TaskList->next;
-   while( ( ptr != TaskList ) && ( priority > ptr->priority ) )
-      {
-      ptr = ptr->next;
-      }
-
-   node->next = ptr;
-   node->prev = ptr->prev;
-   ptr->prev->next = node;
-   ptr->prev = node;
+   LL_SortedInsertion( TaskList, node, next, prev, task, priority );
    }
 
 

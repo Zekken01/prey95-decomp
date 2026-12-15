@@ -131,8 +131,8 @@ typedef struct
 
 typedef struct
    {
-   unsigned int id     : 16;
-   int          intnum : 16;
+   word         id;
+   short        intnum;
    int32        command;
    ControlInfo  info;
    int32        buttonstate;
@@ -306,7 +306,7 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
       }
    else
       {
-      Joy_y = 0; Joy_x = 0; Joy_xb = 1; Joy_yb = 2; Joy_xs = 0; Joy_ys = 1;
+      Joy_x = 0; Joy_y = 0; Joy_yb = 2; Joy_ys = 1; Joy_xb = 1; Joy_xs = 0;
       }
    JoyStick_Vals();
    *x = Joy_x;
@@ -323,7 +323,8 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
 
 void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
    {
-   word x, y;
+   word x;
+   word y;
    JoystickDef *def;
 
    CONTROL_GetJoyAbs( joy, &x, &y );
@@ -333,7 +334,7 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
       {
       if (x < def->joyMinX)
          x = def->joyMinX;
-      x = def->threshMinX - x;
+      x = -(x - def->threshMinX);
       x *= def->joyMultXL;
       *dx = -x;
       }
@@ -354,7 +355,7 @@ void CONTROL_GetJoyDelta( word joy, int32 *dx, int32 *dy )
       {
       if (y < def->joyMinY)
          y = def->joyMinY;
-      y = def->threshMinY - y;
+      y = -(y - def->threshMinY);
       y *= def->joyMultYL;
       *dy = -y;
       }
@@ -470,7 +471,7 @@ void CONTROL_SetupJoy
    )
    {
    JoystickDef *def;
-   int32 threshold;
+   word threshold;
 
    def = &JoyDefs[joy];
 
@@ -515,7 +516,12 @@ void CONTROL_CenterJoystick
    )
    {
    UserInput info;
-   word minx, centery, centerx, maxy, maxx, miny;
+   word minx;
+   word centery;
+   word centerx;
+   word maxy;
+   word maxx;
+   word miny;
 
    CenterCenter();
    memset( &info, 0, sizeof( info ) );
@@ -990,9 +996,9 @@ boolean CONTROL_ButtonFunctionPressed( int32 whichbutton )
       {
       for (i=0;i<MAXBUTTONS;i++)
          {
-         if (CONTROL_DeviceButtonMapping[i].doubleclicked == whichbutton)
+         if (whichbutton == CONTROL_DeviceButtonMapping[i].doubleclicked)
             function |= CONTROL_ButtonClickedState[i];
-         if (CONTROL_DeviceButtonMapping[i].singleclicked == whichbutton)
+         if (whichbutton == CONTROL_DeviceButtonMapping[i].singleclicked)
             function |= CONTROL_DeviceButtonState[i];
          }
       }

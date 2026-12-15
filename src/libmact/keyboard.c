@@ -208,8 +208,8 @@ static void __interrupt __far KB_Isr
          }
       else
          {
-         key = scancode & 0x7f;
          keyup = scancode & 0x80;
+         key = scancode & 0x7f;
 
          if ( ExtendedKeyFlag )
             {

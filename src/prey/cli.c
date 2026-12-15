@@ -79,7 +79,7 @@ int  CLI_Active( void );
 void CLI_DisplayMessages( cliframe_t *frame, byte *buffer );
 void CLIUTIL_Startup( byte *palette, int timerrate );
 void CLIUTIL_ShutDown( void );
-cliframe_t *CLI_CreateFrame( int width, int height, byte backcolor, byte forecolor,
+cliframe_t *CLI_CreateFrame( int width, int height, int backcolor, int forecolor,
    int top, int bottom, int left, int right, font_t *font );
 void CLI_DeleteFrame( cliframe_t *frame );
 void CLI_Disable( void );

@@ -23,9 +23,13 @@ typedef struct
    int        color;                      // guess
    int        numverts;
    vertex_t **verts;
-   char       pad[ 0x84 - 0xC ];          // guess
-   float      scale;                      // guess
-   } polygon_t;                           // guess
+   } polygon_t;                           // guess: full layout in texture.c
+
+typedef struct
+   {
+   char       pad[ 0x84 ];                // guess: matrix at 0xC, origin at 0x60
+   float      dist;                       // guess
+   } view_t;                              // guess
 
 typedef struct
    {
@@ -38,8 +42,8 @@ typedef struct
 extern float _texture_unit_length;
 extern int   _miplevel;
 
-void MakeLinkedBrep( vertex_t **verts, int numverts, void *view );
-void RenderPolygon( polygon_t *p, void *view );
+void MakeLinkedBrep( vertex_t **verts, int numverts, view_t *view );
+void RenderPolygon( polygon_t *p, view_t *view );
 void BresenhamLine( int x1, int y1, int x2, int y2, int color );
 
 static vertex_t *Invertarray[ MAXSPLITVERTS ];
@@ -309,18 +313,18 @@ void Clip( polygon_t *p )
    }
 
 
-void SetMipdists( polygon_t *p )
+void SetMipdists( view_t *view )
    {
    int i;
 
    for ( i = 0; i < 6; i++ )
-      _Mipdist[ i ] = pow( 2.0, i + 1 ) * _texture_unit_length * p->scale;
+      _Mipdist[ i ] = pow( 2.0, i + 1 ) * _texture_unit_length * view->dist;
    }
 
 
 void ZSplit( float z, vertex_t **verts, int numverts );
 
-void MipmapSubdivide( polygon_t *p, void *view )
+void MipmapSubdivide( polygon_t *p, view_t *view )
    {
    vertex_t *v;
    vertex_t **verts;
@@ -410,16 +414,16 @@ void ZSplit( float z, vertex_t **verts, int numverts )
 
 int InView( line_t line, double x, double y )
    {
-   double a;
-   double b;
-   double c;
-   double d;
+   double ny;
+   double dx;
+   double nx;
+   double dy;
 
-   b = x - line.x1;
-   a = line.y1 - line.y2;
-   d = line.y1 - y;
-   c = line.x1 - line.x2;
-   if ( a * b + c * d > 0 )
+   dx = x - line.x1;
+   ny = line.y1 - line.y2;
+   dy = line.y1 - y;
+   nx = line.x1 - line.x2;
+   if ( ny * dx + nx * dy > 0 )
       return( 1 );
    else
       return( 0 );

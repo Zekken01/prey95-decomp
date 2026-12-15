@@ -107,7 +107,9 @@ typedef struct
 typedef struct
    {
    int               unk00[ 3 ];
-   vector3           matrix[ 3 ];      // 0x0C
+   vector3           right;            // 0x0C guess
+   vector3           up;               // 0x18 guess
+   vector3           forward;          // 0x24 guess
    vector3           invmatrix[ 3 ];   // 0x30
    int               unk54[ 3 ];
    vector3           origin;           // 0x60
@@ -371,9 +373,9 @@ void ENGINE_DrawScene( byte *buffer, level_t *level, viewer_t *viewer )
    if ( !float_precision )
       PRECISION_Low();
 
-   VECTOR3_ScaleVector( &viewer->matrix[ 1 ], &viewer->matrix[ 1 ], _aspect_ratio );
+   VECTOR3_ScaleVector( &viewer->up, &viewer->up, _aspect_ratio );
    TransformVertices( level, viewer );
-   VECTOR3_ScaleVector( &viewer->matrix[ 1 ], &viewer->matrix[ 1 ], _inv_aspect_ratio );
+   VECTOR3_ScaleVector( &viewer->up, &viewer->up, _inv_aspect_ratio );
 
    _newpcvertptr = EmptyTreeVertex;
    _currincell = ViewerIncell( viewer, level );
@@ -419,12 +421,12 @@ void RenderSky( viewer_t *viewer )
    int y;
 
    miptexture = WAD_CacheLumpName( "prey22", mainzone, 1 );
-   rowinc.x = viewer->matrix[ 0 ].x * 64;
-   rowinc.y = viewer->matrix[ 0 ].y * 64;
-   rowinc.z = viewer->matrix[ 0 ].z * 64;
-   colinc.x = viewer->matrix[ 1 ].x * 64;
-   colinc.y = viewer->matrix[ 1 ].y * 64;
-   colinc.z = viewer->matrix[ 1 ].z * 64;
+   rowinc.x = viewer->right.x * 64;
+   rowinc.y = viewer->right.y * 64;
+   rowinc.z = viewer->right.z * 64;
+   colinc.x = viewer->up.x * 64;
+   colinc.y = viewer->up.y * 64;
+   colinc.z = viewer->up.z * 64;
    skytexture = ( byte * )miptexture + miptexture->offset;
    _span_function = SkyTextureSpan;
    _viewer = viewer;
@@ -667,8 +669,8 @@ void CheckTransformAngles( viewer_t *viewer )
    vector3  m[ 3 ];
    vector3  t[ 3 ];
 
-   right = &viewer->matrix[ 0 ];
-   forward = &viewer->matrix[ 2 ];
+   right = &viewer->right;
+   forward = &viewer->forward;
 
    yaw = atan2( -forward->x, forward->z );
    cy = cos( yaw );
@@ -701,15 +703,15 @@ void CheckTransformAngles( viewer_t *viewer )
    t[ 2 ].z = m[ 2 ].x * _KVEC.x + m[ 2 ].y * _KVEC.y + m[ 2 ].z * _KVEC.z;
 
    if (
-      ( fabs( viewer->matrix[ 0 ].x - t[ 0 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 0 ].y - t[ 0 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 0 ].z - t[ 0 ].z ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 1 ].x - t[ 1 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 1 ].y - t[ 1 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 1 ].z - t[ 1 ].z ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 2 ].x - t[ 2 ].x ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 2 ].y - t[ 2 ].y ) >= 0.001 ) ||
-      ( fabs( viewer->matrix[ 2 ].z - t[ 2 ].z ) >= 0.001 )
+      ( fabs( viewer->right.x - t[ 0 ].x ) >= 0.001 ) ||
+      ( fabs( viewer->right.y - t[ 0 ].y ) >= 0.001 ) ||
+      ( fabs( viewer->right.z - t[ 0 ].z ) >= 0.001 ) ||
+      ( fabs( viewer->up.x - t[ 1 ].x ) >= 0.001 ) ||
+      ( fabs( viewer->up.y - t[ 1 ].y ) >= 0.001 ) ||
+      ( fabs( viewer->up.z - t[ 1 ].z ) >= 0.001 ) ||
+      ( fabs( viewer->forward.x - t[ 2 ].x ) >= 0.001 ) ||
+      ( fabs( viewer->forward.y - t[ 2 ].y ) >= 0.001 ) ||
+      ( fabs( viewer->forward.z - t[ 2 ].z ) >= 0.001 )
       )
       {
       printf( "\n goddamnit!" );
@@ -759,17 +761,17 @@ void TransformVertices( level_t *level, viewer_t *viewer )
    vertex_t  *vert;
    component_t *cx, *cy, *cz;
 
-   xx = viewer->matrix[ 0 ].x;
-   xy = viewer->matrix[ 0 ].y;
-   xz = viewer->matrix[ 0 ].z;
+   xx = viewer->right.x;
+   xy = viewer->right.y;
+   xz = viewer->right.z;
 
-   yx = viewer->matrix[ 1 ].x;
-   yy = viewer->matrix[ 1 ].y;
-   yz = viewer->matrix[ 1 ].z;
+   yx = viewer->up.x;
+   yy = viewer->up.y;
+   yz = viewer->up.z;
 
-   zx = viewer->matrix[ 2 ].x;
-   zy = viewer->matrix[ 2 ].y;
-   zz = viewer->matrix[ 2 ].z;
+   zx = viewer->forward.x;
+   zy = viewer->forward.y;
+   zz = viewer->forward.z;
 
    TransformComponentArray( level->comps[ 0 ], level->numcomps[ 0 ], xx, yx, zx, viewer->origin.x );
    TransformComponentArray( level->comps[ 1 ], level->numcomps[ 1 ], xy, yy, zy, viewer->origin.y );
@@ -1212,9 +1214,9 @@ void ZBufferFill( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
    byte     *dest, *end;
    short    *zp;
 
-   n.x = viewer->matrix[ 0 ].x * poly->normal.x + viewer->matrix[ 0 ].y * poly->normal.y + viewer->matrix[ 0 ].z * poly->normal.z;
-   n.y = viewer->matrix[ 1 ].x * poly->normal.x + viewer->matrix[ 1 ].y * poly->normal.y + viewer->matrix[ 1 ].z * poly->normal.z;
-   n.z = viewer->matrix[ 2 ].x * poly->normal.x + viewer->matrix[ 2 ].y * poly->normal.y + viewer->matrix[ 2 ].z * poly->normal.z;
+   n.x = viewer->right.x * poly->normal.x + viewer->right.y * poly->normal.y + viewer->right.z * poly->normal.z;
+   n.y = viewer->up.x * poly->normal.x + viewer->up.y * poly->normal.y + viewer->up.z * poly->normal.z;
+   n.z = viewer->forward.x * poly->normal.x + viewer->forward.y * poly->normal.y + viewer->forward.z * poly->normal.z;
    v = poly->verts[ 0 ];
    k = ( 1 << 24 ) / ( v->xformed.x * n.x + v->xformed.y * _inv_aspect_ratio * n.y + v->xformed.z * n.z );
    dzdx = n.x * k;
@@ -1273,10 +1275,7 @@ void TexturePolygon( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
 
    TexturePrep( poly, viewer );
 
-   if ( _ftob )
-      span = AddSpan;
-   else
-      span = TextureSpan;
+   span = _ftob ? AddSpan : TextureSpan;
 
    left = _leftedgelist->next;
    right = _rightedgelist->next;
@@ -1288,14 +1287,14 @@ void TexturePolygon( pcvert_t *brep, polygon_t *poly, viewer_t *viewer )
       else
          {
          left->x += left->dxdy;
-         ( ( short * )&left->y )[ 1 ]++;
+         left->y += 0x10000;
          }
       if ( ( right->y >> 16 ) == ( right->next->y >> 16 ) - 1 )
          right = right->next;
       else
          {
          right->x += right->dxdy;
-         ( ( short * )&right->y )[ 1 ]++;
+         right->y += 0x10000;
          }
       }
    }
@@ -1317,19 +1316,19 @@ void RenderIncell( cell_t *cell, viewer_t *viewer )
 
    p = cell->polys;
    v = cell->verts;
-   VECTOR3_ScaleVector( &viewer->matrix[ 1 ], &viewer->matrix[ 1 ], _aspect_ratio );
+   VECTOR3_ScaleVector( &viewer->up, &viewer->up, _aspect_ratio );
    for ( i = 0; i < cell->numverts; i++ )
       {
       d.x = v->pos.x - viewer->origin.x;
       d.y = v->pos.y - viewer->origin.y;
       d.z = v->pos.z - viewer->origin.z;
       v->pcvert = NULL;
-      v->xformed.x = viewer->matrix[ 0 ].x * d.x + viewer->matrix[ 0 ].y * d.y + viewer->matrix[ 0 ].z * d.z;
-      v->xformed.y = viewer->matrix[ 1 ].x * d.x + viewer->matrix[ 1 ].y * d.y + viewer->matrix[ 1 ].z * d.z;
-      v->xformed.z = viewer->matrix[ 2 ].x * d.x + viewer->matrix[ 2 ].y * d.y + viewer->matrix[ 2 ].z * d.z;
+      v->xformed.x = viewer->right.x * d.x + viewer->right.y * d.y + viewer->right.z * d.z;
+      v->xformed.y = viewer->up.x * d.x + viewer->up.y * d.y + viewer->up.z * d.z;
+      v->xformed.z = viewer->forward.x * d.x + viewer->forward.y * d.y + viewer->forward.z * d.z;
       v++;
       }
-   VECTOR3_ScaleVector( &viewer->matrix[ 1 ], &viewer->matrix[ 1 ], _inv_aspect_ratio );
+   VECTOR3_ScaleVector( &viewer->up, &viewer->up, _inv_aspect_ratio );
 
    for ( i = 0; i < cell->numpolys; i++ )
       {
@@ -1452,8 +1451,8 @@ void RenderBSPTreeBackToFront( node_t *node, viewer_t *viewer )
    if ( node == NULL )
       return;
 
-   side = SideOfPlane( node, viewer, &facing );
    _mulcount += 3;
+   side = SideOfPlane( node, viewer, &facing );
    node->side = side;
    if ( side > 0 )
       {
@@ -1483,8 +1482,11 @@ void RenderBSPTreeBackToFront( node_t *node, viewer_t *viewer )
 
 float SideOfPlane( node_t *node, viewer_t *viewer, float *facing )
    {
-   *facing = node->normal.x * viewer->matrix[ 2 ].x + node->normal.y * viewer->matrix[ 2 ].y + node->normal.z * viewer->matrix[ 2 ].z;
-   return( node->normal.x * viewer->origin.x + node->normal.y * viewer->origin.y + node->normal.z * viewer->origin.z + node->dist );
+   float side;
+
+   side = node->normal.x * viewer->origin.x + node->normal.y * viewer->origin.y + node->normal.z * viewer->origin.z + node->dist;
+   *facing = node->normal.x * viewer->forward.x + node->normal.y * viewer->forward.y + node->normal.z * viewer->forward.z;
+   return( side );
    }
 
 /*
@@ -1503,8 +1505,8 @@ void RenderBSPTreeFrontToBack( node_t *node, viewer_t *viewer )
    if ( node == NULL )
       return;
 
-   side = SideOfPlane( node, viewer, &facing );
    _mulcount += 3;
+   side = SideOfPlane( node, viewer, &facing );
    node->side = side;
    if ( side > 0 )
       {

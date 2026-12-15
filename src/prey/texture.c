@@ -48,7 +48,7 @@ typedef struct
    "fistp dword ptr [ebx]" \
    parm [ebx] [8087];
 
-void FloatToInt( int *dest, float value );
+void FloatToInt( int *dest, double value );
 
 void VECTOR3_CrossProduct( vector3 *c, vector3 *a, vector3 *b );
 void RASTER_DrawBlockPrep( void );
@@ -115,10 +115,10 @@ byte  *_texture;
 
 void TexturePrep( polygon_t *p, view_t *view )
    {
-   vector3 d;
    vector3 normal;
    vector3 v;
    vector3 u;
+   vector3 d;
    vector3 o;
    float   a;
    float   b;
@@ -144,7 +144,7 @@ void TexturePrep( polygon_t *p, view_t *view )
    RASTER_shadeshift = 4 - _miplevel;
    RASTER_fracshift = _rightshift;
    RASTER_vand = _maxv;
-   RASTER_uand = _maxu;
+   RASTER_uand = _maxv;
    RASTER_DrawBlockPrep();
    _vnodes = ( ( _currpoly->lightheight - 2 ) << 20 ) + 1;
    _unodes = ( ( _currpoly->lightwidth - 2 ) << 20 ) + 1;
@@ -233,8 +233,7 @@ void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
          su = _currpoly->lightwidth - 2;
       if ( sv > _currpoly->lightheight - 2 )
          sv = _currpoly->lightheight - 2;
-      sv *= _currpoly->lightwidth - 1;
-      lit = _shademap[ su + sv ];
+      lit = _shademap[ su + sv * ( _currpoly->lightwidth - 1 ) ];
       lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
       *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
       u += du;
@@ -261,10 +260,11 @@ void DrawAndZBufferSpan( int u, int v, int du, int dv, byte *dest, int count )
    for ( i = 0; i < count; i++ )
       {
       *dest++ = _texture[ ( ( ( v >> _rightshift ) & _maxv ) << _leftshift ) + ( ( u >> _rightshift ) & _maxu ) ];
-      *_zbuffptr++ = _fixed_w;
+      *_zbuffptr = _fixed_w;
+      _zbuffptr++;
+      _fixed_w += _fixed_dwdx;
       u += du;
       v += dv;
-      _fixed_w += _fixed_dwdx;
       }
    }
 
@@ -307,10 +307,7 @@ void TextureSpan( int x1, int y, int x2 )
    int   u1;
    int   v0;
    int   u0;
-   int   ex;
-   int   fx;
-   int   fy;
-   byte *blockdest;
+   int   yy;
    float v;
    float u;
    byte *dest;
@@ -320,15 +317,15 @@ void TextureSpan( int x1, int y, int x2 )
    int   dv;
    float div;
 
-   fx = x1 & 0xffff0000;
-   fy = y & 0xffff0000;
-   ex = x2 >> 16;
    x = x1 >> 16;
-   y >>= 16;
+   yy = y >> 16;
+   x2 >>= 16;
+   x1 &= 0xffff0000;
+   y &= 0xffff0000;
 
-   u = dudx * fx + dudy * fy + dudc;
-   v = dvdx * fx + dvdy * fy + dvdc;
-   w = dwdx * fx + dwdy * fy + dwdc;
+   u = dudx * x1 + dudy * y + dudc;
+   v = dvdx * x1 + dvdy * y + dvdc;
+   w = dwdx * x1 + dwdy * y + dwdc;
    FloatToInt( &_fixed_w, w );
    winv = 1.0f / w;
    FloatToInt( &u0, u * winv );
@@ -357,11 +354,11 @@ void TextureSpan( int x1, int y, int x2 )
    if ( v1 > _vnodes )
       v1 = _vnodes;
 
-   dest = display_buffer + ylookup[ y ] + x;
-   _zbuffptr = &zbuffer[ ylookup[ y ] + x ];
+   dest = display_buffer + ylookup[ yy ] + x;
+   _zbuffptr = &zbuffer[ ylookup[ yy ] + x ];
    du = ( u1 - u0 ) >> 3;
    dv = ( v1 - v0 ) >> 3;
-   count = ex - x;
+   count = x2 - x;
 
    while ( count >= 8 )
       {

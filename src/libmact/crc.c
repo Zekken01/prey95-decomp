@@ -49,10 +49,9 @@ int CalculateCRC( unsigned char *source, unsigned size )
    int checksum;
    int tmp;
 
-   i = 0;
    checksum = 0;
 
-   for ( ; i < size; i++ )
+   for ( i = 0; i < size; i++ )
       {
       tmp = ( checksum ^ *source++ ) & 0xff;
       checksum >>= 8;

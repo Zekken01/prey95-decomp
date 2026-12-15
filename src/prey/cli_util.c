@@ -907,12 +907,12 @@ void CLI_NextLine( cliframe_t *frame, font_t *font )
 int CLI_DrawString( font_t *font, cliframe_t *frame, char *string, int erase )
    {
    char  word[ 80 ];
-   int   lines;
-   int   color;
-   char  hex[ 2 ];
-   int   done;
    int   value;
    char *end;
+   int   lines;
+   int   done;
+   char  hex[ 2 ];
+   int   color;
    int   length;
    int   i;
    int   c;
@@ -941,56 +941,62 @@ int CLI_DrawString( font_t *font, cliframe_t *frame, char *string, int erase )
             CLI_NextLine( frame, font );
             lines++;
             }
-         for ( i = 0; word[ i ]; i++ )
+         i = 0;
+         if ( word[ 0 ] )
             {
+            do
+               {
             if ( word[ i ] == '\\' )
-               {
-               i++;
-               switch ( word[ i ] )
                   {
-                  case '0' :
-                  case '1' :
-                  case '2' :
-                  case '3' :
-                  case '4' :
-                  case '5' :
-                  case '6' :
-                  case '7' :
-                  case '8' :
-                  case '9' :
-                  case 'a' :
-                  case 'b' :
-                  case 'c' :
-                  case 'd' :
-                  case 'e' :
-                  case 'f' :
-                     hex[ 0 ] = word[ i ];
-                     hex[ 1 ] = 0;
-                     sscanf( hex, "%lx", &value );
-                     color = egacolor[ value ];
-                     break;
-                  default :
-                     i -= 2;
-                     break;
+                  i++;
+                  switch ( word[ i ] )
+                     {
+                     case '0' :
+                     case '1' :
+                     case '2' :
+                     case '3' :
+                     case '4' :
+                     case '5' :
+                     case '6' :
+                     case '7' :
+                     case '8' :
+                     case '9' :
+                     case 'a' :
+                     case 'b' :
+                     case 'c' :
+                     case 'd' :
+                     case 'e' :
+                     case 'f' :
+                        hex[ 0 ] = word[ i ];
+                        hex[ 1 ] = 0;
+                        sscanf( hex, "%lx", &value );
+                        color = egacolor[ value ];
+                        break;
+                     default :
+                        i -= 2;
+                        break;
+                     }
+                  i++;
                   }
-               i++;
+               if ( word[ i ] == '\n' )
+                  {
+                  CLI_NextLine( frame, font );
+                  lines++;
+                  }
+               else if ( word[ i ] == '\r' )
+                  {
+                  CLI_NextLine( frame, font );
+                  lines++;
+                  }
+               else
+                  {
+                  c = word[ i ] - 31;
+                  if ( c >= 0 )
+                     CLI_DrawFrameCharacter( font, c, color, frame, erase, 0 );
+                  }
+      i++;
                }
-            if ( word[ i ] == '\n' )
-               {
-               CLI_NextLine( frame, font );
-               lines++;
-               }
-            else if ( word[ i ] == '\r' )
-               {
-               CLI_NextLine( frame, font );
-               lines++;
-               }
-            else
-               {
-               c = word[ i ] - 31;
-               if ( c >= 0 )
-                  CLI_DrawFrameCharacter( font, c, color, frame, erase, 0 );
-               }
+            while ( word[ i ] );
             }
          }
       string = end;
@@ -1184,98 +1190,101 @@ void CLI_CheckForInput( cliframe_t *frame )
    while ( KB_KeyWaiting() )
       {
       ch = KB_Getch();
-      switch ( ch )
+      if ( ch )
          {
-         case 0 :
-            switch ( KB_Getch() )
-               {
-               case sc_UpArrow :
-                  if ( frame->currentinput != first )
+         switch ( ch )
+            {
+            case 13 :
+               memset( saved, 0, 80 );
+               if ( frame->inputpos != strlen( input ) )
+                  {
+                  strcpy( saved, &input[ frame->inputpos ] );
+                  }
+               frame->input[ frame->inputpos ] = 0;
+               CLI_DrawInput( frame, 0, 0 );
+               CLI_ProcessInput( frame );
+               if ( frame->x == frame->left )
+                  {
+                  CLI_DrawPrompt( frame, 0 );
+                  }
+               memset( input, 0, 80 );
+               if ( saved[ 0 ] )
+                  {
+                  strcpy( input, saved );
+                  }
+               frame->inputpos = strlen( input );
+               frame->inputx = frame->x;
+               frame->inputy = frame->y;
+               break;
+
+            case 8 :
+               if ( frame->inputpos > 0 )
+                  {
+                  strcpy( &input[ frame->inputpos - 1 ], &input[ frame->inputpos ] );
+                  frame->inputpos--;
+                  }
+               break;
+
+            default :
+               length = strlen( input );
+               if ( length < 79 )
+                  {
+                  for ( i = length + 1; i > frame->inputpos; i-- )
                      {
-                     frame->currentinput = frame->currentinput->prev;
+                     frame->input[ i ] = frame->input[ i - 1 ];
+                     }
+                  frame->input[ frame->inputpos ] = ch;
+                  frame->inputpos++;
+                  }
+               break;
+            }
+         }
+      else
+         {
+         switch ( KB_Getch() )
+            {
+            case sc_UpArrow :
+               if ( frame->currentinput != first )
+                  {
+                  frame->currentinput = frame->currentinput->prev;
+                  strcpy( input, frame->currentinput->text );
+                  frame->inputpos = strlen( frame->currentinput->text );
+                  }
+               break;
+            case sc_DownArrow :
+               if ( frame->currentinput != last )
+                  {
+                  frame->currentinput = frame->currentinput->next;
+                  if ( frame->currentinput == last )
+                     {
+                     memset( input, 0, 80 );
+                     frame->inputpos = 0;
+                     }
+                  else
+                     {
                      strcpy( input, frame->currentinput->text );
                      frame->inputpos = strlen( frame->currentinput->text );
                      }
-                  break;
-               case sc_DownArrow :
-                  if ( frame->currentinput != last )
-                     {
-                     frame->currentinput = frame->currentinput->next;
-                     if ( frame->currentinput == last )
-                        {
-                        memset( input, 0, 80 );
-                        frame->inputpos = 0;
-                        }
-                     else
-                        {
-                        strcpy( input, frame->currentinput->text );
-                        frame->inputpos = strlen( frame->currentinput->text );
-                        }
-                     }
-                  break;
-               case sc_LeftArrow :
-                  if ( frame->inputpos > 0 )
-                     frame->inputpos--;
-                  break;
-               case sc_RightArrow :
-                  if ( frame->inputpos < strlen( input ) )
-                     frame->inputpos++;
-                  break;
-               case sc_Delete :
-                  strcpy( &input[ frame->inputpos ], &input[ frame->inputpos + 1 ] );
-                  break;
-               case sc_Home :
-                  frame->inputpos = 0;
-                  break;
-               case sc_End :
-                  frame->inputpos = strlen( input );
-                  break;
-               }
-            break;
-
-         case 8 :
-            if ( frame->inputpos > 0 )
-               {
-               strcpy( &input[ frame->inputpos - 1 ], &input[ frame->inputpos ] );
-               frame->inputpos--;
-               }
-            break;
-
-         case 13 :
-            memset( saved, 0, 80 );
-            if ( frame->inputpos != strlen( input ) )
-               {
-               strcpy( saved, &input[ frame->inputpos ] );
-               }
-            frame->input[ frame->inputpos ] = 0;
-            CLI_DrawInput( frame, 0, 0 );
-            CLI_ProcessInput( frame );
-            if ( frame->x == frame->left )
-               {
-               CLI_DrawPrompt( frame, 0 );
-               }
-            memset( input, 0, 80 );
-            if ( saved[ 0 ] )
-               {
-               strcpy( input, saved );
-               }
-            frame->inputpos = strlen( input );
-            frame->inputx = frame->x;
-            frame->inputy = frame->y;
-            break;
-
-         default :
-            length = strlen( input );
-            if ( length < 79 )
-               {
-               for ( i = length + 1; i > frame->inputpos; i-- )
-                  {
-                  frame->input[ i ] = frame->input[ i - 1 ];
                   }
-               frame->input[ frame->inputpos ] = ch;
-               frame->inputpos++;
-               }
-            break;
+               break;
+            case sc_LeftArrow :
+               if ( frame->inputpos > 0 )
+                  frame->inputpos--;
+               break;
+            case sc_RightArrow :
+               if ( frame->inputpos < strlen( input ) )
+                  frame->inputpos++;
+               break;
+            case sc_Delete :
+               strcpy( &input[ frame->inputpos ], &input[ frame->inputpos + 1 ] );
+               break;
+            case sc_Home :
+               frame->inputpos = 0;
+               break;
+            case sc_End :
+               frame->inputpos = strlen( input );
+               break;
+            }
          }
       }
    }
@@ -1339,14 +1348,14 @@ void CLI_UpdateFrame( cliframe_t *frame, int time )
 ===================
 */
 
-cliframe_t *CLI_CreateFrame( int width, int height, byte backcolor, byte forecolor,
+cliframe_t *CLI_CreateFrame( int width, int height, int backcolor, int forecolor,
    int top, int bottom, int left, int right, font_t *font )
    {
    cliframe_t *frame;
    int         size;
 
-   size = width * height;
    frame = SafeMalloc( sizeof( cliframe_t ) );
+   size = width * height;
    frame->width = width;
    frame->height = height;
    frame->top = top;
@@ -1357,10 +1366,10 @@ cliframe_t *CLI_CreateFrame( int width, int height, byte backcolor, byte forecol
    frame->forecolor = forecolor;
    frame->buffer = SafeMalloc( size );
    frame->x = frame->left;
+   frame->y = frame->bottom - font->height;
    frame->cursorstate = 0;
    frame->cursortime = 0;
    frame->inputpos = 0;
-   frame->y = frame->bottom - font->height;
    frame->nummessages = 0;
    frame->font = font;
    frame->maxmessages = ( ( bottom - top ) / font->height ) - 1;
@@ -1455,8 +1464,8 @@ void CLI_UpdateDisplay( cliframe_t *frame, int time )
 
    if ( frame->nummessages )
       {
-      num = frame->nummessages;
       msg = frame->messages->next;
+      num = frame->nummessages;
       for ( i = 0; i < num; i++ )
          {
          msg->time -= time;

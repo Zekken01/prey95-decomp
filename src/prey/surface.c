@@ -202,20 +202,20 @@ void SURFACE_Create
    )
 
    {
-   byte *dest;
-   byte *d;
+   int  rowstep;
    byte *s;
    int  start;
-   int  mask;
-   int  w;
-   int  h;
-   int  mw;
-   int  mh;
    int  u;
+   int  h;
+   int  w;
    int  x;
-   int  y;
    int  xblocks;
-   int  rowstep;
+   byte *dest;
+   int  mh;
+   int  mw;
+   int  mask;
+   byte *d;
+   int  y;
 
 
    if ( mip > BLOCKSHIFT )
@@ -251,9 +251,9 @@ void SURFACE_Create
          SURFACE_CalculateShadeBlock( tex, d,
             start + ( u & ( ( tex->width >> mip ) - 1 ) ),
             *s, mip, mw, mask );
+         s++;
          u += BLOCKSIZE >> mip;
          d += BLOCKSIZE >> mip;
-         s++;
          }
       start += ( tex->width >> mip ) << ( BLOCKSHIFT - mip );
       shades += xblocks;

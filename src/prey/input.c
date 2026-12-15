@@ -63,7 +63,7 @@ typedef struct
 extern volatile unsigned char KB_KeyDown[];
 extern unsigned long CONTROL_ButtonState1;
 extern vector3 UnitGravityVector;
-extern char currdrawmode;
+extern unsigned char currdrawmode;
 extern unsigned char *display_buffer;
 extern unsigned char *Palette;
 
@@ -124,18 +124,18 @@ void CorrectCamera( camera_t *cam )
 void KeyboardControl( world_t *world, camera_t *cam )
    {
    vector3     move;
-   vector3     angles;
+   int         speed;
+   unsigned char *buffer;
+   int         j;
+   int         i;
+   long        size;
+   int         handle;
+   char        filename[ 128 ];
    vector3     jump;
+   vector3     angles;
    float       movespeed;
    float       turnspeed;
-   int         speed;
    ControlInfo info;
-   int         handle;
-   int         i;
-   char        filename[ 128 ];
-   char        num[ 16 ];
-   unsigned char *buffer;
-   long        size;
 
    memset( &move, 0, sizeof( move ) );
    memset( &angles, 0, sizeof( angles ) );
@@ -262,8 +262,7 @@ void KeyboardControl( world_t *world, camera_t *cam )
 
    if ( KB_KeyDown[ 0x11 ] )
       {
-      currdrawmode++;
-      if ( currdrawmode == 3 )
+      if ( ++currdrawmode == (unsigned char)3 )
          {
          currdrawmode = 0;
          }
@@ -302,7 +301,7 @@ void KeyboardControl( world_t *world, camera_t *cam )
       {
       if ( KB_KeyDown[ 0x33 ] )
          {
-         cam->fov += -0.5;
+         cam->fov = cam->fov + -0.5;
          }
       else if ( KB_KeyDown[ 0x34 ] )
          {
@@ -325,13 +324,14 @@ void KeyboardControl( world_t *world, camera_t *cam )
    if ( KB_KeyDown[ 0x0e ] )
       {
       char base[ 15 ] = "prey";
+      char number[ 15 ];
       char ext[ 15 ] = ".lbm";
 
-      for ( i = 0; i < 1000; i++ )
+      for ( j = 0; j < 1000; j++ )
          {
          strcpy( filename, base );
-         sprintf( num, "%ld", i );
-         strcat( filename, num );
+         sprintf( number, "%ld", j );
+         strcat( filename, number );
          strcat( filename, ext );
          if ( !SafeFileExists( filename ) )
             {
