@@ -604,11 +604,25 @@ void SkyTextureSpan(int x1, int y1, int x2, int y2)
 */
 void CheckTransformAngles( viewer_t *viewer )
    {
-   vector3 *right;
-   vector3 *forward;
-   float yaw, pitch, roll;
-   float sp, cp, sy, cy, sr, cr;
-   vector3 m0, m2, t1, m1, t2, t0;
+   vector3          *right;
+   register float    sr, sy;
+   vector3          *forward;
+   float             nsy;      // guess: copy of sy, only read negated
+   float             pitch;
+   float             roll;
+   vector3           t1;
+   float             b;
+   float             sp;
+   float             cp;
+   float             a;
+   float             cr;
+   vector3           m0;
+   vector3           m2;
+   float             yaw;
+   vector3           t2;
+   vector3           m1;
+   vector3           t0;
+   float             npitch, cy;
 
    right = &viewer->right;
    forward = &viewer->forward;
@@ -616,33 +630,37 @@ void CheckTransformAngles( viewer_t *viewer )
    cy = cos( yaw );
    sy = sin( yaw );
    pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
-   sp = sin( pitch );
    cp = cos( pitch );
-   roll = atan2( -sp * sy * right->x + cp * right->y + sp * cy * right->z, cy * right->x + sy * right->z );
-   sr = sin( -roll );
+   sp = sin( pitch );
+   a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
+   b = cy * right->x + sy * right->z;
+   roll = atan2( a, b );
    cr = cos( -roll );
-   sp = sin( -pitch );
+   sr = sin( -roll );
+   npitch = -pitch;
+   sp = sin( npitch );
    cp = cos( -pitch );
    cy = cos( -yaw );
    sy = sin( -yaw );
    m0.x = sy * sp * sr + cy * cr;
-   m0.y = cy * sr - sy * sp * cr;
-   m0.z = sy * cp;
+   m0.y = sr * cy - sy * sp * cr;
+   nsy = sy;
    m1.x = sr * -cp;
+   m0.z = sy * cp;
+   m2.x = cy * sp * sr + -nsy * cr;
    m1.y = cp * cr;
-   m1.z = sp;
-   m2.x = cy * sp * sr + -sy * cr;
    m2.y = -sy * sr - cy * sp * cr;
+   m1.z = sp;
    m2.z = cy * cp;
-   t0.x = ( m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z );
-   t0.y = ( m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z );
-   t0.z = ( m2.x * _IVEC.x + m2.y * _IVEC.y + m2.z * _IVEC.z );
-   t1.x = ( m0.x * _JVEC.x + m0.y * _JVEC.y + m0.z * _JVEC.z );
-   t1.y = ( m1.x * _JVEC.x + m1.y * _JVEC.y + m1.z * _JVEC.z );
-   t1.z = ( m2.x * _JVEC.x + m2.y * _JVEC.y + m2.z * _JVEC.z );
-   t2.x = ( m0.x * _KVEC.x + m0.y * _KVEC.y + m0.z * _KVEC.z );
-   t2.y = ( m1.x * _KVEC.x + m1.y * _KVEC.y + m1.z * _KVEC.z );
-   t2.z = ( m2.x * _KVEC.x + m2.y * _KVEC.y + m2.z * _KVEC.z );
+   t0.x = m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z;
+   t0.y = m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z;
+   t0.z = m2.x * _IVEC.x + m2.y * _IVEC.y + m2.z * _IVEC.z;
+   t1.x = m0.x * _JVEC.x + m0.y * _JVEC.y + m0.z * _JVEC.z;
+   t1.y = m1.x * _JVEC.x + m1.y * _JVEC.y + m1.z * _JVEC.z;
+   t1.z = m2.x * _JVEC.x + m2.y * _JVEC.y + m2.z * _JVEC.z;
+   t2.x = m0.x * _KVEC.x + m0.y * _KVEC.y + m0.z * _KVEC.z;
+   t2.y = m1.x * _KVEC.x + m1.y * _KVEC.y + m1.z * _KVEC.z;
+   t2.z = m2.x * _KVEC.x + m2.y * _KVEC.y + m2.z * _KVEC.z;
    if ( fabs( viewer->right.x - t0.x ) >= 0.001 || fabs( viewer->right.y - t0.y ) >= 0.001 ||
         fabs( viewer->right.z - t0.z ) >= 0.001 || fabs( viewer->up.x - t1.x ) >= 0.001 ||
         fabs( viewer->up.y - t1.y ) >= 0.001 || fabs( viewer->up.z - t1.z ) >= 0.001 ||
