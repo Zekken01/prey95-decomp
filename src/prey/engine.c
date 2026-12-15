@@ -207,20 +207,20 @@ extern vector3    _JVEC;
 extern vector3    _KVEC;
 
 // globals
-int         _cellvis = 1;
+int         _cellvis = 0;
 int         _volume_render = 0;
 int         _mipmap = 0;
 int         _texrot = 0;
 int         _textrans = 0;
 int         _ftob = 0;
 int         _shading = 0;
-int         Xdim;
-int         Ydim;
-int         Xmax;
-int         Ymax;
-float       fcenterx;
-float       fcentery;
-vector3     ZERO_VECTOR;
+int         Xdim = 320;
+int         Ydim = 200;
+int         Xmax = 320;
+int         Ymax = 200;
+float       fcenterx = 160.0;
+float       fcentery = 100.0;
+vector3     ZERO_VECTOR = { 0, 0, 0 };
 static edge_t EmptyEdge[ 32 ];
 short       _left[ 200 ];
 short       _right[ 200 ];
