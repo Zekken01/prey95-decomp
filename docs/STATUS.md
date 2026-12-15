@@ -17,7 +17,7 @@ Functions matching: 421 / 445. Modules fully matching (code + data): 20 / 30 (36
 | prey/cli_util | 45 | 43 | 0x1D10 | no | yes | started |
 | prey/actor | 30 | 28 | 0x17D0 | no | yes | started |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 9 | 0x8D7 | no | yes | started |
+| libmact/clrmap | 11 | 9 | 0x8D7 | no | no | started |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |

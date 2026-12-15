@@ -1078,8 +1078,8 @@ void InstantiateBlockActor
    float      maxdist;
    float      c;
    float      s;
-   float      cp;
-   float      sp;
+   double     cp;
+   double     sp;
    int        i;
 
    a = actor = ( actor_t * )SafeMalloc( sizeof( actor_t ) );
@@ -1179,7 +1179,7 @@ void InstantiateBlockActor
    a->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( a->pitch );
    sp = sin( a->pitch );
-   a->roll = atan2( -sp * s * x.x + ( cp * x.y + sp * c * x.z ), c * x.x + s * x.z );
+   a->roll = atan2( x.y * cp + -( sp * s * x.x ) + sp * c * x.z, c * x.x + s * x.z );
    }
 
 /*
