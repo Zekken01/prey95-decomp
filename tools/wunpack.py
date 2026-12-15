@@ -171,7 +171,7 @@ def wqsort_1994(arr, n, key):
         base, n = stack.pop()
 
 
-SORT = wqsort_1994
+SORT = wqsort if os.environ.get('WPACK_SORT') == 'ow' else wqsort_1994
 
 
 class Dec:

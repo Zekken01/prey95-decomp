@@ -96,6 +96,9 @@ Flags: game modules `-d1 -5r -fp5 -fpi87 -oneatx -s`; the MACT library was built
 
 The Watcom 10.0 "Limited Availability" beta (1994-03-16) was also tried (`$env:PREY_WATCOM='watcom10beta'`
 makes `wcc.ps1` use `..\toolchains\watcom10beta`): it is worse on every module, so the original is 10.0a.
+Also ruled out the same way (`tools\cmpdirs.py build\obj build\obj_<tc>` lists functions another build gets closer):
+9.5b (+ patches A/B), 10.0b (10.0a + `c_b.zip` via `tools\bpatch.py`; worse on `KB_Isr`/`TS_ServiceSchedule`), 10.5, 10.6.
+None matches any of the remaining functions.
 Its install packs are WPACK archives; `tools\wunpack.py OUTDIR PACK [PACK.2]` unpacks them (port of
 Open Watcom's decoder plus the 1994 `qsort` from `WPACK.EXE`, whose tie order the code tables depend on).
 
