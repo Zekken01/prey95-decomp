@@ -9,11 +9,11 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 422 / 445. Modules fully matching (code + data): 20 / 30 (36.2% of code bytes).
+Functions matching: 428 / 445. Modules fully matching (code + data): 21 / 30 (46.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 31 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 33 | 0x2860 | no | yes | started |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
@@ -23,10 +23,10 @@ Functions matching: 422 / 445. Modules fully matching (code + data): 20 / 30 (36
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
-| prey/cli_util | 45 | 43 | 0x1D10 | no | yes | started |
+| prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
 | prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 9 | 0x8D7 | no | no | started |
+| libmact/clrmap | 11 | 10 | 0x8D7 | no | no | started |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
@@ -36,7 +36,7 @@ Functions matching: 422 / 445. Modules fully matching (code + data): 20 / 30 (36
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
 | libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
-| libmact/zone | 21 | 19 | 0x7D0 | no | yes | started |
+| libmact/zone | 21 | 20 | 0x7D0 | no | yes | started |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
 | libmact/time_dos | 3 | 3 | 0xE4 | yes | yes | MATCH |
 | libmact/scriplib | 33 | 32 | 0xED9 | no | yes | started |
