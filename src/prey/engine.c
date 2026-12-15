@@ -564,13 +564,13 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-   float nextx, nexty, nextz;
    float posx, posy, posz;
    float incx, incy, incz;
    float len;
    float scale;
    int u, v;
    int u2, v2;
+   float nextx, nexty, nextz;
    int du, dv;
    int x, y;
    int xblock, xend;
@@ -578,6 +578,7 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    byte *dest;
    vector3 ray;
    vector3 screen;
+
 
 
 
