@@ -89,17 +89,30 @@ def squeeze_lines(out, first, t):
         a, b = out[k - 1].lstrip(), out[k].lstrip()
         return not a.startswith('#') and not b.startswith('#') and b != '' and \
             not (a.rstrip().endswith('\\') or '/*' in a and '*/' not in a)
-    prefs = (lambda k: depth(out[k - 1]) > 0,
-             lambda k: out[k].strip() == '{',
+    def join(k):
+        out[k - 1] = comment_free(out[k - 1]).rstrip() + ' ' + out[k].strip()
+        del out[k]
+
+    n = 0
+    # 1. a parameter list on its own lines goes onto the function name, 2. unfinished expressions
+    for pref in (lambda k: out[k].strip().startswith('(') and not out[k - 1][:1].isspace() and
+                 not out[k - 1].rstrip().endswith((';', '{', '}')),
+                 lambda k: depth(out[k - 1]) > 0):
+        k = max(first, 1)
+        while k < len(out) and (len(out) + 1 > t or depth(out[k - 1]) > 0):
+            if ok(k) and pref(k):
+                join(k)
+                n += 1
+            else:
+                k += 1
+    prefs = (lambda k: out[k].strip() == '{',
              lambda k: out[k].strip() in ('}', 'else', '{', '};'),
              lambda k: True)
-    n = 0
     for pref in prefs:
         k = len(out) - 1
         while len(out) + 1 > t and k >= first:
             if ok(k) and pref(k):
-                out[k - 1] = comment_free(out[k - 1]).rstrip() + ' ' + out[k].strip()
-                del out[k]
+                join(k)
                 n += 1
             k -= 1
     return n
