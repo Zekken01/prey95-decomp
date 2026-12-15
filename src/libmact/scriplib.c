@@ -343,6 +343,7 @@ void SafeWriteString (int32 handle, char * string)
 
 void SCRIPT_Save (int32 scripthandle, char * filename)
    {
+   ScriptLineType *head;
    ScriptLineType *line;
    int32 handle;
    char buf[160];
@@ -354,7 +355,8 @@ void SCRIPT_Save (int32 scripthandle, char * filename)
 
    handle = SafeOpenWrite( name, filetype_text );
 
-   line = SC(scripthandle)->scriptlines;
+   head = SC(scripthandle)->scriptlines;
+   line = head;
    while ((line = line->nextline) != SC(scripthandle)->scriptlines)
       {
       switch (line->type)
