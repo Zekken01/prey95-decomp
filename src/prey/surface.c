@@ -214,7 +214,9 @@ void SURFACE_Create
    int  u;
    int  x;
    int  y;
-   int  size;
+   int  xblocks;
+   int  rowstep;
+
 
    if ( mip > BLOCKSHIFT )
       {
@@ -227,6 +229,8 @@ void SURFACE_Create
    w = x2 - x1;
    h = y2 - y1;
 
+   xblocks = w >> BLOCKSHIFT;
+
    mw = w >> mip;
    mh = h >> mip;
    if ( mw < 1 )
@@ -236,7 +240,7 @@ void SURFACE_Create
 
    dest = Z_Malloc( mw * mh, 104, surfacezone, surface );
    *surface = dest;
-   size = BLOCKSIZE >> mip;
+   rowstep = mw << ( BLOCKSHIFT - mip );
    for( y = 0; y < h; y += BLOCKSIZE )
       {
       u = 0;
@@ -247,13 +251,13 @@ void SURFACE_Create
          SURFACE_CalculateShadeBlock( tex, d,
             start + ( u & ( ( tex->width >> mip ) - 1 ) ),
             *s, mip, mw, mask );
-         u += size;
-         d += size;
+         u += BLOCKSIZE >> mip;
+         d += BLOCKSIZE >> mip;
          s++;
          }
       start += ( tex->width >> mip ) << ( BLOCKSHIFT - mip );
-      shades += w >> BLOCKSHIFT;
-      dest += mw << ( BLOCKSHIFT - mip );
+      shades += xblocks;
+      dest += rowstep;
       }
    }
 
@@ -326,7 +330,7 @@ int SURFACE_InMapList
 =================
 */
 
-byte SURFACE_AddMapToList
+int SURFACE_AddMapToList
    (
    int id
    )
@@ -362,6 +366,8 @@ void SURFACE_MungeShadeMap
    )
 
    {
+   byte *p1;
+   byte *p2;
    int  i;
    int  j;
 
@@ -369,23 +375,20 @@ void SURFACE_MungeShadeMap
       {
       for( i = 0; i < width - 1; i++ )
          {
-         if ( blockshading )
-            {
-            *dest++ = ( ( unsigned )src[ j * width + i ] +
-                      src[ j * width + i + 1 ] +
-                      src[ ( j + 1 ) * width + i ] +
-                      src[ ( j + 1 ) * width + i + 1 ] ) >> 5;
-            }
-         else
-            {
-            *dest++ = SURFACE_AddMapToList(
-                      ( ( src[ j * width + i ] >> 4 ) << 12 ) +
-                      ( ( src[ j * width + i + 1 ] >> 4 ) << 8 ) +
-                      ( ( src[ ( j + 1 ) * width + i ] >> 4 ) << 4 ) +
-                      ( src[ ( j + 1 ) * width + i + 1 ] >> 4 ) );
-            }
-         }
+         *dest++ = blockshading ?
+            ( byte )( ( ( unsigned )src[ j * width + i ] +
+              src[ j * width + i + 1 ] +
+              src[ ( j + 1 ) * width + i ] +
+              src[ ( j + 1 ) * width + i + 1 ] ) >> 5 )
+            :
+            SURFACE_AddMapToList(
 
+              ( ( src[ j * width + i ] >> 4 ) << 12 ) +
+              ( ( src[ j * width + i + 1 ] >> 4 ) << 8 ) +
+              ( ( src[ ( j + 1 ) * width + i ] >> 4 ) << 4 ) +
+              ( src[ ( j + 1 ) * width + i + 1 ] >> 4 ) );
+
+         }
       }
    shademapsize += ( width - 1 ) * ( height - 1 );
    }

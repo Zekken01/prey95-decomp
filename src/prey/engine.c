@@ -1146,10 +1146,7 @@ void SolidFill( pcvert_t *brep )
    if ( _numedges < 2 )
       return;
 
-   if ( _ftob )
-      span = AddSpan;
-   else
-      span = SolidFillSpan;
+   span = _ftob ? AddSpan : SolidFillSpan;
 
    left = _leftedgelist->next;
    right = _rightedgelist->next;
@@ -1161,14 +1158,14 @@ void SolidFill( pcvert_t *brep )
       else
          {
          left->x += left->dxdy;
-         ( ( short * )&left->y )[ 1 ] = ( ( short * )&left->y )[ 1 ] + 1;
+         left->y += 0x10000;
          }
       if ( ( right->y >> 16 ) == ( right->next->y >> 16 ) - 1 )
          right = right->next;
       else
          {
          right->x += right->dxdy;
-         ( ( short * )&right->y )[ 1 ] = ( ( short * )&right->y )[ 1 ] + 1;
+         right->y += 0x10000;
          }
       }
    }
@@ -1586,21 +1583,22 @@ void RLE_Decompress( byte *src, byte *dest, int length, byte escape )
    byte          *end;
    byte           c;
    unsigned short count;
+   byte           value;
 
    end = dest + length;
    do
       {
       c = *src++;
-      if ( c == escape )
+      if ( c != escape )
          {
-         count = src[ 0 ];
-         memset( dest, src[ 1 ], src[ 0 ] );
-         src += 2;
-         dest += count;
+         *dest++ = c;
          }
       else
          {
-         *dest++ = c;
+         count = *src++;
+         value = *src++;
+         memset( dest, value, count );
+         dest += count;
          }
       }
    while ( dest < end );

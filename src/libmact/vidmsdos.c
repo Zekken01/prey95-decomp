@@ -42,7 +42,7 @@ void VidCopy( byte *dest, byte *src );    // guess
    "rep movsw"         \
    parm [ edi ] [ esi ] modify [ ecx ];
 
-void VidClear( byte *dest, byte color );  // guess
+void VidClear( byte *dest, int color );  // guess
 #pragma aux VidClear = \
    "cld",              \
    "mov ecx,eax",      \
@@ -173,7 +173,7 @@ void VID_NormalizePalette
 
    for ( i = 0; i < 768; i++ )
       {
-      pal[ i ] >>= 2;
+      pal[ i ] = pal[ i ] >> 2;
       }
    }
 
@@ -233,7 +233,7 @@ void VID_SetPalette
 
 void VID_ClearViewBuffer
    (
-   byte color
+   int color
    )
 
    {

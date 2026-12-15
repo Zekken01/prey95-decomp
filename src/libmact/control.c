@@ -140,12 +140,12 @@ typedef struct
    } ExternalControlInfo;
 
 // joystick.asm
-extern word Joy_x;
-extern word Joy_y;
-extern byte Joy_xb;
-extern byte Joy_yb;
-extern byte Joy_xs;
 extern byte Joy_ys;
+extern byte Joy_xs;
+extern byte Joy_yb;
+extern byte Joy_xb;
+extern word Joy_y;
+extern word Joy_x;
 void JoyStick_Vals( void );
 #pragma aux JoyStick_Vals modify [eax ebx ecx edx esi edi];
 
@@ -302,11 +302,11 @@ void CONTROL_GetJoyAbs( word joy, word *x, word *y )
    {
    if (joy)
       {
-      Joy_x = 0; Joy_y = 0; Joy_xs = 2; Joy_ys = 3; Joy_yb = 8; Joy_xb = 4;
+      Joy_y = 0; Joy_x = 0; Joy_xs = 2; Joy_ys = 3; Joy_xb = 4; Joy_yb = 8;
       }
    else
       {
-      Joy_x = 0; Joy_y = 0; Joy_ys = 1; Joy_xb = 1; Joy_yb = 2; Joy_xs = 0;
+      Joy_y = 0; Joy_x = 0; Joy_xb = 1; Joy_yb = 2; Joy_xs = 0; Joy_ys = 1;
       }
    JoyStick_Vals();
    *x = Joy_x;

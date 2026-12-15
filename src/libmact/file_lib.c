@@ -572,8 +572,8 @@ const char *GetPath
    boolean done;
    int     cnt;
 
-   done = false;
    cnt  = 0;
+   done = false;
 
    if ( *path == '\\' )
       {
@@ -590,8 +590,8 @@ const char *GetPath
             MAXDIRNAME );
          }
 
-      path++;
       dir++;
+      path++;
 
       if ( ( *path == ( char )'\\' ) || ( *path == ( char )0 ) )
          {
@@ -612,7 +612,6 @@ const char *GetPath
 ==============
 */
 
-boolean ChangeDrive( char *drive );
 
 boolean ChangeDirectory
    (
@@ -623,12 +622,13 @@ boolean ChangeDirectory
    char        dir[ MAXDIRNAME + 1 ];
    const char *ptr;
 
+   ptr = path;
    memset( dir, 0, MAXDIRNAME + 1 );
 
-   ptr = path;
    if ( path[ 1 ] == ':' )
       {
-      dir[ 0 ] = *ptr++;
+      dir[ 0 ] = path[ 0 ];
+      ptr = &path[ 1 ];
       dir[ 1 ] = *ptr++;
       if ( !ChangeDrive( dir ) )
          {
@@ -677,7 +677,14 @@ boolean ChangeDrive
    _dos_setdrive( drv, &total );
    _dos_getdrive( &newdrv );
 
-   return( drv == newdrv );
+   if ( drv == newdrv )
+      {
+      return( true );
+      }
+   else
+      {
+      return( false );
+      }
    }
 
 /*

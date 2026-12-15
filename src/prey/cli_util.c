@@ -80,6 +80,7 @@ typedef struct
 #define MAXINPUTLINES 32     // guess
 #define MESSAGETIME   500    // guess
 #define CURSORTIME    500    // guess
+#define DEBUGMESSAGES 0      // guess
 
 #define sc_UpArrow    0x5a // guess
 #define sc_DownArrow  0x5b // guess
@@ -1431,6 +1432,10 @@ void CLI_AddMessage( cliframe_t *frame )
       frame->messages->prev = msg;
       frame->nummessages++;
       }
+   // guess: some construct here kept Watcom from inlining CLI_AddMessage into
+   // CLI_MessageString; a compiled-out debug message reproduces that
+   if ( DEBUGMESSAGES )
+      printf( "CLI_AddMessage: %ld messages\n", frame->nummessages );
    }
 
 /*
@@ -1558,14 +1563,12 @@ void CLI_DisplayMessages( cliframe_t *frame, byte *dest )
    {
    byte *src;
    int   size;
-   int   height;
    int   i;
 
    if ( frame->nummessages )
       {
-      height = frame->font->height;
-      src = frame->buffer + ( frame->bottom - ( height << 1 ) ) * frame->width;
-      size = height * frame->width;
+      src = frame->buffer + ( frame->bottom - ( frame->font->height << 1 ) ) * frame->width;
+      size = frame->font->height * frame->width;
       for ( i = 0; i < frame->nummessages; i++ )
          {
          memcpy( dest, src, size );
