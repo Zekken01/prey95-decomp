@@ -408,6 +408,10 @@ void SURFACE_GenerateMaps
 
    {
    int i;
+   int a;
+   int b;
+   int c;
+   int d;
 
    if ( prelitmap )
       SafeFree( prelitmap );
@@ -421,12 +425,11 @@ void SURFACE_GenerateMaps
       prelitmap = SafeMalloc( numshademaps << 8 );
       for( i = 0; i < numshademaps; i++ )
          {
-         SURFACE_PreCalculateBlock( prelitmap + ( i << 8 ),
-            16 * ( ( shademapsused[ i ] >> 12 ) & 0xf ),
-            16 * ( ( shademapsused[ i ] >> 8 ) & 0xf ),
-            16 * ( ( shademapsused[ i ] >> 4 ) & 0xf ),
-            16 * ( shademapsused[ i ] & 0xf ),
-            16, 16 );
+         a = ( ( shademapsused[ i ] >> 12 ) & 0xf ) << 4;
+         b = ( ( shademapsused[ i ] >> 8 ) & 0xf ) << 4;
+         c = ( ( shademapsused[ i ] >> 4 ) & 0xf ) << 4;
+         d = ( shademapsused[ i ] & 0xf ) << 4;
+         SURFACE_PreCalculateBlock( prelitmap + ( i << 8 ), a, b, c, d, 16, 16 );
          }
       }
    }

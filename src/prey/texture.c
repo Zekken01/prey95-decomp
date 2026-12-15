@@ -117,17 +117,17 @@ byte  *_texture;
 void TexturePrep( polygon_t *p, view_t *view )
    {
    vector3 v;
-   vector3 u;
-   vector3 normal;
-   vector3 d;
-   float   c;
-   float   a;
-   float   b;
-   float   e;
+   float g;
    vector3 o;
-   float   f;
-   float   g;
-   float   h;
+   float a;
+   vector3 d;
+   float h;
+   vector3 u;
+   float f;
+   float b;
+   float c;
+   vector3 normal;
+   float e;
 
    if ( _miplevel < 0 )
       _miplevel = 0;
@@ -234,7 +234,7 @@ void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
          su = _currpoly->lightwidth - 2;
       if ( sv > _currpoly->lightheight - 2 )
          sv = _currpoly->lightheight - 2;
-      lit = *( _shademap + sv * ( _currpoly->lightwidth - 1 ) + su );
+      lit = *( _shademap + su + ( _currpoly->lightwidth - 1 ) * sv );
       lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
       *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
       u += du;

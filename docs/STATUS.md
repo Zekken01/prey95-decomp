@@ -1,14 +1,14 @@
 # Match status
 
-Functions matching: 399 / 445. Modules fully matching (code + data): 17 / 30 (22.1% of code bytes).
+Functions matching: 402 / 445. Modules fully matching (code + data): 17 / 30 (22.1% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 28 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 30 | 0x2860 | no | yes | started |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
-| prey/surface | 12 | 7 | 0x860 | no | yes | started |
+| prey/surface | 12 | 8 | 0x860 | no | yes | started |
 | prey/texture | 10 | 6 | 0xC10 | no | yes | started |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |

@@ -229,12 +229,13 @@ void RenderActor
    )
 
    {
-   vector3    diff;
    vector3    zaxis;
    vector3    xaxis;
    vector3    yaxis;
-   vector3    pos;
    vector3    delta;
+   vector3    pos;
+   vector3    diff;
+
 
    vertex_t  *vert;
    polygon_t *poly;
@@ -264,9 +265,9 @@ void RenderActor
       {
       VectorSubtract( vert->world, pos, diff );
 
-      vert->view.x = DotProduct( diff, xaxis );
-      vert->view.y = DotProduct( diff, yaxis );
-      vert->view.z = DotProduct( diff, zaxis );
+      vert->view.x = DotProduct( xaxis, diff );
+      vert->view.y = DotProduct( yaxis, diff );
+      vert->view.z = DotProduct( zaxis, diff );
 
       vert->clip = 0;
       vert->proj = NULL;
@@ -486,13 +487,13 @@ void UpdateCamera
    )
 
    {
-   double  sp;
+   float   sp;
    float   s;
    vector3 z;
    vector3 y;
    vector3 x;
    vector3 t;
-   double  cp;
+   float   cp;
    float   c;
 
    x = cam->xaxis;
@@ -523,7 +524,7 @@ void UpdateCamera
    cam->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( cam->pitch );
    sp = sin( cam->pitch );
-   cam->roll = atan2( -sp * s * x.x + cp * x.y + sp * c * x.z, c * x.x + s * x.z );
+   cam->roll = atan2( -sp * s * x.x + ( cp * x.y + sp * c * x.z ), c * x.x + s * x.z );
 
    cam->vzero.x = DotProduct( cam->xaxis, _ZEROVEC );
    cam->vzero.y = DotProduct( cam->yaxis, _ZEROVEC );

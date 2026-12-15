@@ -420,12 +420,12 @@ byte CMAP_GetIntensity
    {
    int    i;
    int    best;
+   int    b1;
+   int    b2;
+   int    g1;
+   int    r1;
    int    r2;
    int    g2;
-   int    b2;
-   int    r1;
-   int    g1;
-   int    b1;
    double dist;
    double r;
    double g;

@@ -156,7 +156,7 @@ long FixedDiv( long a, long b );
    value [eax]          \
    modify exact [eax edx];
 
-void FloatToFixed( long *dest, float value );
+void FloatToFixed( int *dest, float value );
 #pragma aux FloatToFixed = \
    "fistp dword ptr [ebx]" \
    parm [ebx] [8087]       \
@@ -447,14 +447,14 @@ void RenderSky( viewer_t *viewer )
 
 void BlockTextureSky( viewer_t *viewer )
    {
-   vector3 left;
-   vector3 bottomright;
    vector3 bottomleft;
-   vector3 screen;
-   vector3 right;
+   float scale;
+   vector3 bottomright;
+   vector3 left;
    vector3 topright;
    vector3 topleft;
-   float   scale;
+   vector3 right;
+   vector3 screen;
    int     u1, v1, u2, v2, u3, v3, u4, v4;
    int     dul, dvl, dur, dvr;
    int     col, row, end;
@@ -564,21 +564,27 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-   vector3 ray;
-   vector3 screen;
+    vector3 pos;
    vector3 inc;
+   int count;
+   int v;
+   float scale;
+   float len;
+   int i;
+   vector3 ray;
+   int du;
+   int u;
+   int v2;
+   int xend;
    vector3 next;
-   float   len;
-   float   scale;
-   int     x, y, xstart, xend, xblock;
-   int     u, v, du, dv;
-   int     u2, v2;
-   int     count;
-   int     i;
-   byte   *dest;
-   byte   *tex;
+   int x;
+   byte *dest;
+   vector3 screen;
+   int u2;
+   int xblock;
+   int y;
+   int dv;
 
-   tex = skytexture;
    x = x1 >> 16;
    xblock = x & ~63;
    y = y1 >> 16;
@@ -586,24 +592,29 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    screen.y = y - 100;
    screen.z = _viewer->viewdist;
    ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
-   ray.y = fabs( _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z ) + 130.0;
+   ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
-   inc = rowinc;
+   next.x = ray.x;
+   next.y = fabs( ray.y ) + 130.0;
+   next.z = ray.z;
+   inc.x = rowinc.x;
+   inc.y = rowinc.y;
+   inc.z = rowinc.z;
    xend = x2 >> 16;
 
-   scale = 400.0 * 65536 / sqrt( ray.x * ray.x + ray.y * ray.y + ray.z * ray.z );
-   u = ray.x * scale;
-   v = ray.z * scale;
-   next.x = ray.x + inc.x;
-   next.y = ray.y + inc.y;
-   next.z = ray.z + inc.z;
+   scale = 400.0 * 65536 / sqrt( next.x * next.x + next.y * next.y + next.z * next.z );
+   u = next.x * scale;
+   v = next.z * scale;
+   next.x += inc.x;
+   next.y += inc.y;
+   next.z += inc.z;
    scale = 400.0 * 65536 / sqrt( next.x * next.x + next.y * next.y + next.z * next.z );
    u2 = next.x * scale;
    v2 = next.z * scale;
    du = ( u2 - u ) >> 6;
    dv = ( v2 - v ) >> 6;
-   u += FixedMul( du, ( x - xblock ) << 16 );
-   v += FixedMul( dv, ( x - xblock ) << 16 );
+   u += FixedMul( ( x - xblock ) << 16, du );
+   v += FixedMul( ( x - xblock ) << 16, dv );
    dest = display_buffer + ylookup[ y ] + x;
 
    i = x;
@@ -611,7 +622,7 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
       {
       for ( ; i < xblock + 64; i++ )
          {
-         *dest++ = tex[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
+         *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
          u += du;
          v += dv;
          }
@@ -619,20 +630,23 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
       v = v2;
       for ( count = xend - i; ; count -= 64, i += 64 )
          {
-         next.z += inc.z;
-         next.x += inc.x;
-         next.y += inc.y;
-         len = next.x * next.x + next.y * next.y + next.z * next.z;
+         pos.x = next.x + inc.x;
+         pos.y = next.y + inc.y;
+         pos.z = next.z + inc.z;
+         len = pos.x * pos.x + pos.y * pos.y + pos.z * pos.z;
          if ( count < 64 )
             break;
+         next.x = pos.x;
+         next.y = pos.y;
+         next.z = pos.z;
          scale = 400.0 * 65536 / sqrt( len );
-         u2 = next.x * scale;
-         v2 = next.z * scale;
+         u2 = pos.x * scale;
+         v2 = pos.z * scale;
          du = ( u2 - u ) >> 6;
          dv = ( v2 - v ) >> 6;
          for ( x = 0; x < 64; x++ )
             {
-            *dest++ = tex[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
+            *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
             u += du;
             v += dv;
             }
@@ -640,16 +654,15 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          v = v2;
          }
       scale = 400.0 * 65536 / sqrt( len );
-      du = ( ( int )( next.x * scale ) - u ) >> 6;
-      dv = ( ( int )( next.z * scale ) - v ) >> 6;
+      du = ( ( int )( pos.x * scale ) - u ) >> 6;
+      dv = ( ( int )( pos.z * scale ) - v ) >> 6;
       }
    for ( ; i <= xend; i++ )
       {
-      *dest++ = tex[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
+      *dest++ = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ];
       u += du;
       v += dv;
       }
-   skytexture = tex;
    }
 
 /*
@@ -662,12 +675,19 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
 
 void CheckTransformAngles( viewer_t *viewer )
    {
-   vector3 *right;
+   vector3 t[ 3 ];
    vector3 *forward;
-   float    yaw, pitch, roll;
-   float    cy, sy, cp, sp, cr, sr;
-   vector3  m[ 3 ];
-   vector3  t[ 3 ];
+   float yaw;
+   float cr;
+   float cp;
+   float sr;
+   vector3 m[ 3 ];
+   vector3 *right;
+   float cy;
+   float sy;
+   float roll;
+   float sp;
+   float pitch;
 
    right = &viewer->right;
    forward = &viewer->forward;
@@ -756,9 +776,15 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
 
 void TransformVertices( level_t *level, viewer_t *viewer )
    {
-   float      xx, xy, xz;
-   float      yx, yy, yz;
-   float      zx, zy, zz;
+   float yx;
+   float xy;
+   float yy;
+   float xx;
+   float zy;
+   float xz;
+   float zx;
+   float yz;
+   float zz;
    float      x, y, z;
    int        i;
    vertref_t *ref;
@@ -1077,11 +1103,14 @@ void InitEdgeLists( void )
 
 void BuildEdgeTable( pcvert_t *brep )
    {
-   pcvert_t *v, *prev;
-   edge_t   *e, *list;
-   int       dx, dy;
-   int       y1, y2;
-   int       slope;
+   int y1;
+   int dy;
+   pcvert_t *v;
+   int y2;
+   int dx;
+   edge_t *list;
+   int slope;
+   pcvert_t *prev;
 
    _numedges = 0;
    _maxscanline = -32768;
@@ -1103,32 +1132,30 @@ void BuildEdgeTable( pcvert_t *brep )
          slope = FixedDiv( dx, dy );
          if ( v->y > prev->y )
             {
-            e = _newedge;
-            e->x = prev->x;
-            e->y = prev->y;
-            e->dxdy = slope;
+            _newedge->x = prev->x;
+            _newedge->y = prev->y;
+            _newedge->dxdy = slope;
             list = _leftedgelist->next;
-            while ( ( list != _leftedgelist ) && ( e->y > list->y ) )
+            while ( ( list != _leftedgelist ) && ( _newedge->y > list->y ) )
                list = list->next;
-            e->next = list;
-            e->prev = list->prev;
-            list->prev->next = e;
-            list->prev = e;
+            _newedge->next = list;
+            _newedge->prev = list->prev;
+            list->prev->next = _newedge;
+            list->prev = _newedge;
             _maxscanline = max( _maxscanline, y2 );
             }
          else
             {
-            e = _newedge;
-            e->x = v->x;
-            e->y = v->y;
-            e->dxdy = slope;
+            _newedge->x = v->x;
+            _newedge->y = v->y;
+            _newedge->dxdy = slope;
             list = _rightedgelist->next;
-            while ( ( list != _rightedgelist ) && ( e->y > list->y ) )
+            while ( ( list != _rightedgelist ) && ( _newedge->y > list->y ) )
                list = list->next;
-            e->next = list;
-            e->prev = list->prev;
-            list->prev->next = e;
-            list->prev = e;
+            _newedge->next = list;
+            _newedge->prev = list->prev;
+            list->prev->next = _newedge;
+            list->prev = _newedge;
             _maxscanline = max( _maxscanline, y1 );
             }
          _newedge++;
