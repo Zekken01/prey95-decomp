@@ -361,9 +361,11 @@ int SaveLBM
    {
    int    *cmaplength;
    byte   *lbmptr;
+   int    *chunk;
    int     length;
-   int    *formlength;
    int    *bodylength;
+   int     odd;
+   int    *formlength;
    bmhd_t  basebmhd;
    int    *bmhdlength;
 
@@ -393,10 +395,11 @@ int SaveLBM
    *lbmptr++ = 'H';
    *lbmptr++ = 'D';
 
-   bmhdlength = ( int * )lbmptr;
+   chunk = ( int * )lbmptr;
    lbmptr += 4;                       // leave space for length
 
    memset( &basebmhd, 0, sizeof( basebmhd ) );
+   bmhdlength = chunk;
    basebmhd.w = MotoShort( ( short )width );
    basebmhd.h = MotoShort( ( short )height );
    basebmhd.nPlanes = MotoShort( 8 );
@@ -410,7 +413,8 @@ int SaveLBM
 
    length = lbmptr - ( byte * )bmhdlength - 4;
    *bmhdlength = MotoLong( length );
-   if ( length & 1 )
+   odd = length & 1;
+   if ( odd )
       {
       *lbmptr++ = 0;                  // pad chunk to even offset
       }
