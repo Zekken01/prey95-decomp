@@ -346,11 +346,13 @@ void SCRIPT_Save (int32 scripthandle, char * filename)
    ScriptLineType *line;
    int32 handle;
    char buf[160];
+   char *name;
 
+   name = filename;
    if (SC(scripthandle) == NULL)
       Error( "SCRIPT_Save not a valid scripthandle\n" );
 
-   handle = SafeOpenWrite( filename, filetype_text );
+   handle = SafeOpenWrite( name, filetype_text );
 
    line = SC(scripthandle)->scriptlines;
    while ((line = line->nextline) != SC(scripthandle)->scriptlines)
