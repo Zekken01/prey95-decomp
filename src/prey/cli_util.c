@@ -274,6 +274,7 @@ void CLI_PlayCommand( cliframe_t *frame )
 void CLIUTIL_ReadVariables( int scripthandle, cliframe_t *frame )
    {
    cvar_t *var;
+   int     number;
    double  dbl;
 
    CLI_NextLine( frame, frame->font );
@@ -282,16 +283,15 @@ void CLIUTIL_ReadVariables( int scripthandle, cliframe_t *frame )
       switch ( var->type )
          {
          case CLI_LONG :
-         case CLI_BOOLEAN :
-            {
-            int number;
-
             SCRIPT_GetNumber( scripthandle, "CLISETUP", var->name, &number );
             *( int * )var->ptr = number;
-            }
             break;
          case CLI_STRING :
             SCRIPT_GetString( scripthandle, "CLISETUP", var->name, var->ptr );
+            break;
+         case CLI_BOOLEAN :
+            SCRIPT_GetNumber( scripthandle, "CLISETUP", var->name, &number );
+            *( int * )var->ptr = number;
             break;
          case CLI_DOUBLE :
             SCRIPT_GetDouble( scripthandle, "CLISETUP", var->name, &dbl );

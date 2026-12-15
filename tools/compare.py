@@ -52,6 +52,12 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
     ostart = {name: off for off, name in opub}
     ostarts = sorted(set(ostart.values()) | {len(got)})
 
+    # the linker pads each module to 16 bytes with zeros; the obj can't contain that tail
+    tail = want[len(got):] if len(got) < size else b''
+    padded = len(tail) < 16 and not tail.strip(b'\0')
+    if padded:
+        want, size = want[:len(got)], len(got)
+
     total_bad = 0
     nok = 0
     out('%s: exe %X bytes @ %X, obj %X bytes' % (modname, size, 0x10000 + start, len(got)))
@@ -60,6 +66,7 @@ def compare(objpath, modname=None, verbose=False, quiet=False):
         n = end - off
         oo = ostart.get(name, off)
         oend = next((s for s in ostarts if s > oo), len(got))
+        n = min(n, size - off)
         bad = [i for i in range(n)
                if (oo + i) not in mask and (oo + i >= oend or got[oo + i] != want[off + i])]
         if oend - oo > n:

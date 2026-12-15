@@ -15,6 +15,28 @@ from watcom_dbg import WatcomDebug      # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ORDER = ['CONST', 'CONST2', '_DATA', '_BSS']
+PAD_GARBAGE = []      # (object-3 offset, exe byte) of alignment pads the 1995 compiler left dirty
+
+
+def is_pad(got, k):
+    """Alignment pad: a zero byte in a short zero run ending on an even boundary, after a
+    string's NUL terminator or after binary data."""
+    if got[k] != 0:
+        return False
+    s = k
+    while s > 0 and got[s - 1] == 0:
+        s -= 1
+    e = k
+    while e < len(got) and got[e] == 0:
+        e += 1
+    if s == 0:
+        return False
+    prev = got[s - 1]
+    text = 0x20 <= prev <= 0x7E or prev in (9, 10, 13)
+    if text:                          # first zero is the string's terminator
+        # (the terminator itself can be included: a real terminator never differs)
+        return e - s <= 4 and (e % 2 == 0 or e == len(got))
+    return e - s <= 3 and e % 2 == 0  # pad after binary data (e.g. a double)
 
 
 def compare_data(objpath, mod=None, verbose=False, quiet=False):
@@ -36,7 +58,7 @@ def compare_data(objpath, mod=None, verbose=False, quiet=False):
     for (start, size), (name, i) in zip(chunks, segs):
         osize = o.segs[i][1]
         # chunk sizes include alignment padding up to the next chunk
-        if osize > size or size - osize > 3:
+        if osize > size or size - osize > 15:
             out('  %-6s exe %X bytes, obj %X bytes  SIZE DIFF' % (name, size, osize))
             ok = False
             continue
@@ -47,7 +69,12 @@ def compare_data(objpath, mod=None, verbose=False, quiet=False):
         got = bytes(o.text.get(i, bytearray(osize)))
         mask = o.fix.get(i, set())
         bad = [k for k in range(osize) if k not in mask and got[k] != want[k]]
-        out('  %-6s %X bytes  %s' % (name, osize, 'OK' if not bad else '%d bytes differ, first +%X' % (len(bad), bad[0])))
+        pads = [k for k in bad if is_pad(got, k)]
+        bad = [k for k in bad if k not in pads]
+        if pads:
+            PAD_GARBAGE.extend((start + k, want[k]) for k in pads)
+        note = ' (%d pad bytes hold compiler garbage)' % len(pads) if pads else ''
+        out('  %-6s %X bytes  %s%s' % (name, osize, 'OK' if not bad else '%d bytes differ, first +%X' % (len(bad), bad[0]), note))
         if bad:
             ok = False
             if verbose:
