@@ -84,11 +84,8 @@ static void ( __interrupt __far *OldInt8 )( void );
 
 static volatile long TaskServiceRate  = 0x10000L;
 static volatile long TaskServiceCount = 0;
-
 static char TS_Installed = FALSE;
-
 volatile int TS_InInterrupt = FALSE;
-
 static void TS_FreeTaskList( void );
 static void TS_SetClockSpeed( long speed );
 static long TS_SetTimer( long TickBase );
@@ -96,15 +93,11 @@ static void TS_SetTimerToMaxTaskRate( void );
 static void __interrupt __far TS_ServiceSchedule( void );
 static int  TS_Startup( void );
 static void TS_AddTask( task *ptr );
-
-
 /*---------------------------------------------------------------------
    Function: TS_FreeTaskList
-
    Terminates all tasks and releases any memory used for control
    structures.
 ---------------------------------------------------------------------*/
-
 static void TS_FreeTaskList
    (
    void
@@ -237,6 +230,7 @@ static void TS_SetTimerToMaxTaskRate
    Interrupt service routine
 ---------------------------------------------------------------------*/
 
+
 static void __interrupt __far TS_ServiceSchedule
    (
    void
@@ -245,6 +239,7 @@ static void __interrupt __far TS_ServiceSchedule
    {
    task *ptr;
    task *next;
+
 
    TS_InInterrupt = TRUE;
 
@@ -284,6 +279,68 @@ static void __interrupt __far TS_ServiceSchedule
    Sets up the task service routine.
 ---------------------------------------------------------------------*/
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 static int TS_Startup
    (
    void
@@ -298,8 +355,16 @@ static int TS_Startup
       TaskServiceRate  = 0x10000L;
       TaskServiceCount = 0;
 
+
+
+
+
       OldInt8 = _dos_getvect( 0x08 );
+
       _dos_setvect( 0x08, TS_ServiceSchedule );
+
+
+
 
       TS_Installed = TRUE;
       }
@@ -350,6 +415,9 @@ task *TS_ScheduleTask
    {
    task *ptr;
 
+
+
+
    ptr = SafeMalloc( sizeof( task ) );
    if ( ptr != NULL )
       {
@@ -357,6 +425,11 @@ task *TS_ScheduleTask
          {
          TS_Startup();
          }
+
+
+
+
+
 
       ptr->TaskService = Function;
       ptr->data = data;
