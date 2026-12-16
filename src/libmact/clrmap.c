@@ -387,7 +387,8 @@ void CMAP_BuildMonochromeMap
    double intensity;
    rgb_t  color;
    *colormap = SafeMalloc( 1 + end - start );
-   pal = &palette[ 3 * start ];
+   pal = palette;
+   pal += 3 * start;
    for ( i = start; i <= end; i++ )
       {
       map = &( *colormap )[ i - start ];
@@ -425,8 +426,7 @@ byte CMAP_GetIntensity ( byte  color, byte  target, byte *palette, int   numshad
    int    offset;
    int    r2;
    double dist;
-   double shade;
-   double gf; int    i; int    b1; int    g2;
+   double shade; double gf; int    i; int    b1; int    g2;
    r1 = palette[ color * 3 + 0 ];
    g1 = palette[ color * 3 + 1 ];
    b1 = palette[ color * 3 + 2 ];
