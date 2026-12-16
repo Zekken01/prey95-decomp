@@ -375,15 +375,15 @@ void CMAP_BuildMonochromeMap
    byte   palend
    )
    {
-   double b;       // guess: declared first so it takes the exe's top double slot
-   double gi;      // guess: per-channel temps; their stack slots fill the exe's frame
-   double bi;
-   byte  *pal;
    byte  *map;
-   int    i;
    double r;
    double g;
-   double ri;
+   byte  *pal;
+   double b;
+   int    i;
+   double gi;      // guess: gi/bi/ri are per-channel temps; with intensity their
+   double bi;      // guess: stack slots fill the exe's frame (declaration order sets
+   double ri;      // guess: the slot order)
    double intensity;
    rgb_t  color;
    *colormap = SafeMalloc( 1 + end - start );
