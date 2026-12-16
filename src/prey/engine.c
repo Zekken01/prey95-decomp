@@ -602,29 +602,7 @@ void SkyTextureSpan(int x1, int y1, int x2, int y2)
 = CheckTransformAngles
 ===================
 */
-void CheckTransformAngles( viewer_t *viewer )
-   {
-   vector3          *right;
-   float             sr, sy;
-
-   vector3          *forward;
-   float             nsy;      // guess: copy of sy, only read negated
-   float             pitch;
-   float             roll;
-   float             b;
-   float             sp;
-   float             cp;
-   float             a;
-   float             cr;
-   vector3           t2;
-   vector3           m2;
-   float             yaw;
-   vector3           m1;
-   vector3           t0;
-   vector3           m0;
-   vector3           t1;
-   float             cy;
-
+void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float             sr, sy; vector3          *forward; float             nsy; /* guess: copy of sy, only read negated */ float             pitch; float             roll; float             b; float             sp; float             cp; float             a; float             cr; vector3           t2; vector3           m2; float             yaw; vector3           m1; vector3           t0; vector3           m0; vector3           t1; float             cy;
    right = &viewer->right;
    forward = &viewer->forward;
    yaw = atan2( -forward->x, forward->z );
@@ -641,19 +619,10 @@ void CheckTransformAngles( viewer_t *viewer )
    cp = cos( -pitch );
    sp = sin( -pitch );
    cy = cos( -yaw );
-   sy = sin( -yaw );
-   m0.x = sy * sp * sr + cy * cr;
-   m0.y = cy * sr - sy * sp * cr;
-   nsy = sy;
+   sy = sin( -yaw ); m0.x = sy * sp * sr + cy * cr; m0.y = cy * sr - sy * sp * cr; nsy = sy;
    m1.x = sr * -cp;
-   m0.z = sy * cp;
-   m2.x = cy * sp * sr + -nsy * cr;
-   m1.y = cp * cr;
-   m2.y = -sy * sr - cy * sp * cr;
-   m1.z = sp;
-   m2.z = cy * cp;
-   t0.x = m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z;
-   t0.y = m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z;
+   m0.z = sy * cp; m2.x = cy * sp * sr + -nsy * cr; m1.y = cp * cr; m2.y = -sy * sr - cy * sp * cr;
+   m1.z = sp; m2.z = cy * cp; t0.x = m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z; t0.y = m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z;
    t0.z = m2.x * _IVEC.x + m2.y * _IVEC.y + m2.z * _IVEC.z;
    t1.x = m0.x * _JVEC.x + m0.y * _JVEC.y + m0.z * _JVEC.z;
    t1.y = m1.x * _JVEC.x + m1.y * _JVEC.y + m1.z * _JVEC.z;
@@ -661,11 +630,7 @@ void CheckTransformAngles( viewer_t *viewer )
    t2.x = m0.x * _KVEC.x + m0.y * _KVEC.y + m0.z * _KVEC.z;
    t2.y = m1.x * _KVEC.x + m1.y * _KVEC.y + m1.z * _KVEC.z;
    t2.z = m2.x * _KVEC.x + m2.y * _KVEC.y + m2.z * _KVEC.z;
-   if ( fabs( viewer->right.x - t0.x ) >= 0.001 || fabs( viewer->right.y - t0.y ) >= 0.001 ||
-        fabs( viewer->right.z - t0.z ) >= 0.001 || fabs( viewer->up.x - t1.x ) >= 0.001 ||
-        fabs( viewer->up.y - t1.y ) >= 0.001 || fabs( viewer->up.z - t1.z ) >= 0.001 ||
-        fabs( viewer->forward.x - t2.x ) >= 0.001 || fabs( viewer->forward.y - t2.y ) >= 0.001 ||
-        fabs( viewer->forward.z - t2.z ) >= 0.001 )
+   if ( fabs( viewer->right.x - t0.x ) >= 0.001 || fabs( viewer->right.y - t0.y ) >= 0.001 || fabs( viewer->right.z - t0.z ) >= 0.001 || fabs( viewer->up.x - t1.x ) >= 0.001 || fabs( viewer->up.y - t1.y ) >= 0.001 || fabs( viewer->up.z - t1.z ) >= 0.001 || fabs( viewer->forward.x - t2.x ) >= 0.001 || fabs( viewer->forward.y - t2.y ) >= 0.001 || fabs( viewer->forward.z - t2.z ) >= 0.001 )
       {
       printf( "\n goddamnit!" );
       fflush( stdout );
@@ -677,7 +642,10 @@ void CheckTransformAngles( viewer_t *viewer )
 ===================
 */
 void TransformComponentArray( component_t *comp, int num, float a, float b, float c, float origin ) { int   i; float d;
+
+
    for ( i = 0; i < num; i++ ) {
+
       d = comp->value - origin;
       comp->v.x = a * d;
       comp->v.y = b * d;
@@ -690,28 +658,47 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
 ===================
 */
 void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy; float        yx; float        zx; float        yy; float        zy, zz, x; float        xz; component_t **comp2; /* guess: the vertref's component list, read through two names */ component_t **comp; float        y; float        z, yz; int          i; vertex_t    *vert; component_t *cz; component_t *cy; component_t *cx; vertref_t   *ref;
+
+
+
+
+
+
+
    xx = viewer->right.x;
    xy = viewer->right.y;
    xz = viewer->right.z;
+
    yx = viewer->up.x;
    yy = viewer->up.y;
    yz = viewer->up.z;
+
    zx = viewer->forward.x;
    zy = viewer->forward.y;
    zz = viewer->forward.z;
+
    TransformComponentArray( level->comps[ 0 ], level->numcomps[ 0 ], xx, yx, zx, viewer->origin.x );
    TransformComponentArray( level->comps[ 1 ], level->numcomps[ 1 ], xy, yy, zy, viewer->origin.y );
    TransformComponentArray( level->comps[ 2 ], level->numcomps[ 2 ], xz, yz, zz, viewer->origin.z );
+
    vert = level->verts;
    ref = level->vertrefs;
    for ( i = 0; i < level->numverts; ) { comp = comp2 = ref->comp;
+
+
       cy = comp2[ 1 ];
       cz = ref->comp[ 2 ]; cx = comp[ 0 ];
+
       x = cx->v.x + cy->v.x + cz->v.x;
       y = cx->v.y + cy->v.y + cz->v.y;
       z = cx->v.z + cy->v.z + cz->v.z;
+
       vert->pcvert = NULL;
+
       vert->xformed.x = x;
+
+
+
       ref++; i++; vert->xformed.y = y; vert->xformed.z = z; vert++; }
    }
 /*
@@ -720,7 +707,12 @@ void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy
 ===================
 */
 void MouseFunction( viewer_t *viewer, node_t *root ) { vector3    start; vector3    screen; vector3    ray; int y; int buttons; int x; float fx; int i; vertex_t *vert; float fy;
+
+
+
+
    MOUSE_GetPosition( &x, &y );
+
    buttons = MOUSE_GetButtons();
    fx = x - 160;
    fy = y - 100;
@@ -729,9 +721,11 @@ void MouseFunction( viewer_t *viewer, node_t *root ) { vector3    start; vector3
    VECTOR3_NormalizeVector( &screen );
    start.x = viewer->origin.x; start.y = viewer->origin.y; start.z = viewer->origin.z;
    if ( buttons & 1 ) {
+
       CLI_printf( " rayx %f rayy %f rayz %f\n", ray.x, ray.y, ray.z );
       CLI_printf( "x %ld y %ld\n", x, y );
       }
+
    _blocker = NULL;
    _mint = 1e20;
    PolygonRayHit( root, &start, &ray );
