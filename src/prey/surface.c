@@ -351,39 +351,28 @@ int SURFACE_AddMapToList ( int id )
 =================
 */
 
-void SURFACE_MungeShadeMap(byte *src, int width, int height, byte *dest)
-{
-  boolean t5;
-  int t32;
-  int t13;
-  int t18, i;
-  int t1;
-  long j;
-  long t8;
-  int t2;
-  t32 = (int) ((long) 0);
-  t2 = (long) ((int) ((long) t32));
-  for (j = t2; j < (height - 1);)
-  {
-    i = 0;
-    for (; i < (width - 1);)
-    {
-      t5 = blockshading;
-      if (0 != t5)
-        *(dest++) = ((((unsigned) (src + (j * width))[i]) + ((*((src + ((1 + j) * width)) + i)) + (i + (src + ((j + 1) * width)))[1])) + (*(1 + (((j * width) + src) + i)))) >> 5;
-      else
-        *(dest++) = SURFACE_AddMapToList((((((*(1 + (((j * width) + src) + i))) >> 4) << 8) + ((((width * (j + 1)) + src) + i)[1] >> 4)) + (((((j + 1) * width) + src)[i] >> 4) << 4)) + (((src + (j * width))[i] >> 4) << 12));
-      t13 = ((long) i) + 1;
-      i += 1;
-    }
+void SURFACE_MungeShadeMap ( byte *src, int width, int height, byte *dest )
+   {
+   boolean shade;      // guess: blockshading is read into a local once per pixel
+   int  size, i;
+   int  j;
+   int  w;
 
-    j += (long) 1;
-  }
-
-  t8 = (long) (width - ((long) 1));
-  t18 = ((int) ((long) (height - 1))) * t8;
-  shademapsize += t18;
-}
+   for( j = 0; j < height - 1; j++ )
+      {
+      for( i = 0; i < width - 1; i++ )
+         {
+         shade = blockshading;
+         if ( shade )
+            *dest++ = ( ( unsigned )( src + j * width )[ i + 1 ] + ( src + ( j + 1 ) * width )[ i + 1 ] + ( src + ( j + 1 ) * width )[ i ] + ( src + j * width )[ i ] ) >> 5;
+         else
+            *dest++ = SURFACE_AddMapToList( ( ( ( src + j * width )[ i ] >> 4 ) << 12 ) + ( ( ( src + ( j + 1 ) * width )[ i ] >> 4 ) << 4 ) + ( ( src + ( j + 1 ) * width )[ i + 1 ] >> 4 ) + ( ( ( src + j * width )[ i + 1 ] >> 4 ) << 8 ) );
+         }
+      }
+   w = width - 1;
+   size = ( height - 1 ) * w;
+   shademapsize += size;
+   }
 
 /*
 =================
@@ -392,6 +381,17 @@ void SURFACE_MungeShadeMap(byte *src, int width, int height, byte *dest)
 =
 =================
 */
+
+
+
+
+
+
+
+
+
+
+
 
 
 
