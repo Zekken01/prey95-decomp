@@ -341,11 +341,11 @@ void BlockTextureSky( viewer_t *viewer )
    {
    register long     vr;
    int               v1;
-   int               ul, dvr;
-   register int      v3, vl;
+   int               ul, dv;
+   register int      u, vl;
    int               v4, u4, col;
-   long              u;
-   int               x, dv;
+   long              v3;
+   int               x, dvr;
    vector3           bottomright;
    int               du;
    register int      dur, dvl;
@@ -355,11 +355,11 @@ void BlockTextureSky( viewer_t *viewer )
    vector3           right;
    long              bx;
    int               row;
-   int               v2;
+   int               u2;
    int               u3;
    float             scale;
    vector3           topright;
-   int               u2;
+   int               v2;
    int               end;
    int               ur;
    int               v;
