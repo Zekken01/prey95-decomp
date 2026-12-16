@@ -496,7 +496,6 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    int      nextv, dv, v2, du;
    int      nextu, ustep, vstep;
    byte    *dest;
-
    x = x1 >> 16;
    y = y1 >> 16;
    xend = x2 >> 16;
@@ -563,7 +562,6 @@ test:
          posy = nexty + incy;
          }
       while ( count >= 64 );
-      // the length sum of both GetSkyUV calls is hoisted into the loop test
       GetSkyUV( posx, posy, posz, &u2, &v2 );
       du = ( u2 - u ) >> 6;
       dv = ( v2 - v ) >> 6;
@@ -592,24 +590,48 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
+
+
+
+
+
+
+
+
+
+
+
+
+
    cr = cos( -roll );
    sr = sin( -roll );
+
    cp = cos( -pitch );
    sp = sin( -pitch );
+
    cy = cos( -yaw );
    sy = sin( -yaw ); m0.x = sy * sp * sr + cy * cr; m0.y = cy * sr - sy * sp * cr; nsy = sy;
+
+
    m1.x = sr * -cp;
+
+
    m0.z = sy * cp; m2.x = cy * sp * sr + -nsy * cr; m1.y = cp * cr; m2.y = -sy * sr - cy * sp * cr;
    m1.z = sp; m2.z = cy * cp; t0.x = m0.x * _IVEC.x + m0.y * _IVEC.y + m0.z * _IVEC.z; t0.y = m1.x * _IVEC.x + m1.y * _IVEC.y + m1.z * _IVEC.z;
    t0.z = m2.x * _IVEC.x + m2.y * _IVEC.y + m2.z * _IVEC.z;
+
    t1.x = m0.x * _JVEC.x + m0.y * _JVEC.y + m0.z * _JVEC.z;
    t1.y = m1.x * _JVEC.x + m1.y * _JVEC.y + m1.z * _JVEC.z;
    t1.z = m2.x * _JVEC.x + m2.y * _JVEC.y + m2.z * _JVEC.z;
+
    t2.x = m0.x * _KVEC.x + m0.y * _KVEC.y + m0.z * _KVEC.z;
    t2.y = m1.x * _KVEC.x + m1.y * _KVEC.y + m1.z * _KVEC.z;
    t2.z = m2.x * _KVEC.x + m2.y * _KVEC.y + m2.z * _KVEC.z;
+
    if ( fabs( viewer->right.x - t0.x ) >= 0.001 || fabs( viewer->right.y - t0.y ) >= 0.001 || fabs( viewer->right.z - t0.z ) >= 0.001 || fabs( viewer->up.x - t1.x ) >= 0.001 || fabs( viewer->up.y - t1.y ) >= 0.001 || fabs( viewer->up.z - t1.z ) >= 0.001 || fabs( viewer->forward.x - t2.x ) >= 0.001 || fabs( viewer->forward.y - t2.y ) >= 0.001 || fabs( viewer->forward.z - t2.z ) >= 0.001 )
       {
+
+
       printf( "\n goddamnit!" );
       fflush( stdout );
       }
