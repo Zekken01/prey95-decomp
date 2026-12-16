@@ -480,123 +480,97 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 = SkyTextureSpan
 ===================
 */
-void SkyTextureSpan(int x1, int y1, int x2, int y2)
-{
-  float posy;
-  float posz;
-  float incx;
-  float incz;
-  float len;
-  viewer_t *t2;
-  float scale;
-  int u;
-  float posx, incy;
-  long x;
-  int v;
-  int t4, u2;
-  int v2;
-  float nextz;
-  vector3 screen;
-  float nextx;
-  register int du;
-  int dv;
-  int y;
-  float nexty;
-  int xblock;
-  int xend;
-  int i;
-  int count;
-  byte *dest;
-  vector3 ray;
-  x = x1 >> 16;
-  y = y1 >> 16;
-  xend = x2 >> 16;
-  xblock = x & (~63);
-  screen.x = xblock - 160;
-  screen.y = y - 100;
-  t2 = _viewer;
-  screen.z = t2->viewdist;
-  ray.x = ((_viewer->invmatrix[0].x * screen.x) + (_viewer->invmatrix[0].y * screen.y)) + (_viewer->invmatrix[0].z * screen.z);
-  ray.y = ((_viewer->invmatrix[1].x * screen.x) + (_viewer->invmatrix[1].y * screen.y)) + (_viewer->invmatrix[1].z * screen.z);
-  ray.z = ((_viewer->invmatrix[2].x * screen.x) + (_viewer->invmatrix[2].y * screen.y)) + (_viewer->invmatrix[2].z * screen.z);
-  incx = rowinc.x;
-  incy = rowinc.y;
-  incz = rowinc.z;
-  nextz = ray.z;
-  nexty = fabs(ray.y) + 130.0;
-  nextx = ray.x;
-  GetSkyUV(nextx, nexty, nextz, &u, &v);
-  nextz += incz;
-  nexty += incy;
-  nextx += incx;
-  GetSkyUV(nextx, nexty, nextz, &u2, &v2);
-  du = (u2 - u) >> 6;
-  t4 = v2 - v;
-  dv = t4 >> 6;
-  u += FixedMul((x - xblock) << 16, du);
-  v += FixedMul((x - xblock) << 16, dv);
-  dest = (display_buffer + ylookup[y]) + x;
-  if ((xblock + 64) > xend)
-  {
-    i = x;
-  }
-  else
-  {
-    i = (int) x;
-    for (; i < (xblock + 64); i++)
-    {
-      *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
+void SkyTextureSpan( int x1, int y1, int x2, int y2 )
+   {
+   vector3  ray;
+   vector3  screen;
+   float    incy, incx, incz;
+   float    nextz, nexty, nextx;
+   float    posx, posy, posz;
+   int      x, y, xend, xblock;
+   int      i, j, count;
+   int      v, u, v2, u2, dv, du;
+   int      nextu, nextv, ustep, vstep;
+   byte    *dest;
+
+   x = x1 >> 16;
+   y = y1 >> 16;
+   xend = x2 >> 16;
+   xblock = x & ~63;
+   screen.x = xblock - 160;
+   screen.y = y - 100;
+   screen.z = _viewer->viewdist;
+   ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
+   ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
+   ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
+   incx = rowinc.x;
+   incy = rowinc.y;
+   incz = rowinc.z;
+   nextz = ray.z;
+   nexty = fabs( ray.y ) + 130.0;
+   nextx = ray.x;
+   GetSkyUV( nextx, nexty, nextz, &u, &v );
+   nextz += incz;
+   nexty += incy;
+   nextx += incx;
+   GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
+   du = ( u2 - u ) >> 6;
+   dv = ( v2 - v ) >> 6;
+
+   u += FixedMul( ( x - xblock ) << 16, du );
+   v += FixedMul( ( x - xblock ) << 16, dv );
+   dest = display_buffer + ylookup[ y ] + x;
+   if ( xblock + 64 > xend )
+      i = x;
+   else
+      {
+      for ( i = x; i < xblock + 64; i++ )
+         {
+         *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+         u += du;
+         v += dv;
+         }
+      u = u2;
+      v = v2;
+      count = xend;
+      count -= i;
+      goto test;   // guess: the loop test is reached by a jump, so the source had one there
+      do
+         {
+         nextx = posx;
+         nexty = posy;
+         nextz = posz;
+         GetSkyUV( posx, posy, posz, &nextu, &nextv );
+         ustep = ( nextu - u ) >> 6;
+         vstep = ( nextv - v ) >> 6;
+         for ( j = 0; j < 64; j++ )
+            {
+            *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+            u += ustep;
+            v += vstep;
+            }
+         u = nextu;
+         v = nextv;
+         i += 64;
+         count -= 64;
+test:
+         posx = nextx + incx;
+         posy = nexty + incy;
+         posz = nextz + incz;
+         }
+      while ( count >= 64 );
+      // the length sum of both GetSkyUV calls is hoisted into the loop test
+      GetSkyUV( posx, posy, posz, &u2, &v2 );
+      dv = ( v2 - v ) >> 6;
+      du = ( u2 - u ) >> 6;
+      }
+   for ( ; i <= xend; i++ )
+      {
+      *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
       u += du;
       v += dv;
-    }
-    u = u2;
-    count = xend - i;
-    posx = nextx + incx;
-    v = v2;
-    posy = nexty + incy;
-    posz = nextz + incz;
-    len = ((posx * posx) + (posy * posy)) + (posz * posz);
-    while (count >= 64)
-    {
-      nextx = posx;
-      nexty = posy;
-      nextz = posz;
-      scale = (400.0 * 65536) / sqrt(len);
-      u2 = scale * posx;
-      v2 = scale * posz;
-      du = (u2 - u) >> 6;
-      dv = (v2 - v) >> 6;
-      x = 0;
-      if (x < 64)
-        do
-      {
-        *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
-        u += du;
-        ++x;
-        v += dv;
       }
-      while (64 > x);
-      u = (long) u2;
-      v = v2;
-      posx = nextx + incx;
-      posz = nextz + incz;
-      count -= 64;
-      i += 64;
-      posy = nexty + incy;
-      len = ((posx * posx) + (posy * posy)) + (posz * posz);
-    }
-    scale = (400.0 * 65536) / sqrt(len);
-    dv = (((int) (scale * posz)) - v) >> 6;
-    du = (((int) (scale * posx)) - u) >> 6;
-  }
-  while (i <= xend)
-  {
-    *(dest++) = skytexture[(((v >> 16) << 6) + (63 & (u >> 16))) & 4095];
-    u += du;
-    v += dv;
-    i++;
-  }
-}
+   }
 /*
 ===================
 = CheckTransformAngles
