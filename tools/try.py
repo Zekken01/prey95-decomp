@@ -17,7 +17,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def build(text, src, tag):
-    d = os.path.join(ROOT, 'build', 'try', tag)
+    # per-process folder so parallel try.py runs don't overwrite each other's objects
+    d = os.path.join(ROOT, 'build', 'try', '%d_%s' % (os.getpid(), tag))
     os.makedirs(d, exist_ok=True)
     name = os.path.basename(src)
     p = os.path.join(d, name)
