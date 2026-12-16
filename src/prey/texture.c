@@ -220,17 +220,17 @@ void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
 
    i = 0; if ( i <= count )
       {
-      do
-         {
 
 
 
 
 
 
-         x = u >> 16;
-         iv = v >> 16; iu = x;
-         if ( iv < 0 ) iv = 0;
+
+
+
+
+      do { x = u >> 16; iv = v >> 16; iu = x; if ( iv < 0 ) iv = 0;
          if ( iu < 0 ) iu = 0;
          su = iu >> 4;
          sv = iv >> 4;
@@ -327,25 +327,22 @@ void ZBufferSpan( short *zbuf, int count, int w )
 void StartDivide( float *w );
 void EndDivide( float *dest );
 
-void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg of the span function type, unused
-   {
+
+
+
+
+
+
+
+void TextureSpan( int x1, int y, int x2, int unused ) /* guess: 4th arg of the span function type, unused */ {
    int   xe;
+   int   i;
    byte *dest;
    int   x;
    int   u0;
    int   v0;
    int   u1;
-   int   v1;
-   float u;
-   int   count;
-   int   dv;
-   int   du;
-   float w;
-   int   yy;
-   int   offset;
-   float winv;
-   float v;
-
+   int   v1; float u; int   count; int   dv; int   du; float w; int   yy; int   offset; float winv; float v;
    x = x1 >> 16;
    yy = y >> 16;
    xe = x2 >> 16;
@@ -361,15 +358,21 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
 
    FloatToInt( &u0, u * winv );
    FloatToInt( &v0, v * winv );
-   if ( u0 < 0 )
-      u0 = 0;
-   if ( v0 < 0 )
-      v0 = 0;
-   if ( u0 > _unodes )
-      u0 = _unodes;
+
+
+
+
+
+
+
+
+
+
+   if ( u0 < 0 ) u0 = 0;
+   if ( v0 < 0 ) v0 = 0;
+   if ( u0 > _unodes ) u0 = _unodes;
    if ( v0 > _vnodes )
       v0 = _vnodes;
-
    w += wstep;
    winv = 1.0f / w;
    u += ustep;
@@ -377,14 +380,11 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
    FloatToInt( &u1, u * winv );
    FloatToInt( &v1, v * winv );
 
-   if ( u1 < 0 )
-      u1 = 0;
-   if ( v1 < 0 )
-      v1 = 0;
-   if ( u1 > _unodes )
-      u1 = _unodes;
-   if ( v1 > _vnodes )
-      v1 = _vnodes;
+
+   if ( u1 < 0 ) u1 = 0;
+   if ( v1 < 0 ) v1 = 0;
+   if ( u1 > _unodes ) u1 = _unodes;
+   if ( v1 > _vnodes ) v1 = _vnodes;
    du = ( u1 - u0 ) >> 3;
    dv = ( v1 - v0 ) >> 3;
 
@@ -392,11 +392,14 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
    dest = display_buffer + offset;
    _zbuffptr = &zbuffer[ offset ];
 
-   count = xe - x;
-   while ( count >= 8 )
+   // guess: the exe counts down xe - i with no copy of i, so i is an
+   // eliminated induction variable and count is only formed after the loop
+
+   for ( i = x; xe - i >= 8; i += 8 )
       {
       w += wstep;
       StartDivide( &w );
+
       if ( _shading )
          {
          if ( blockshading )
@@ -405,48 +408,45 @@ void TextureSpan( int x1, int y, int x2, int unused )        // guess: 4th arg o
             DrawShadeSpan( u0, v0, du, dv, dest, 8 );
          }
       else
+
          DrawUnshadedSpan( u0, v0, du, dv, dest, 8 );
+
+
       EndDivide( &winv );
       dest += 8;
       u += ustep;
       v += vstep;
+
       u0 = u1;
       v0 = v1;
+
       FloatToInt( &u1, u * winv );
       FloatToInt( &v1, v * winv );
-      if ( u1 < 0 )
-         u1 = 0;
-      if ( v1 < 0 )
-         v1 = 0;
-      if ( u1 > _unodes )
-         u1 = _unodes;
+
+
+      if ( u1 < 0 ) u1 = 0;
+      if ( v1 < 0 ) v1 = 0;
+      if ( u1 > _unodes ) u1 = _unodes;
       if ( v1 > _vnodes )
          v1 = _vnodes;
-      count -= 8;
       du = ( u1 - u0 ) >> 3;
       dv = ( v1 - v0 ) >> 3;
-      }
 
+      }
+   count = xe - i + 1;
    if ( _shading )
       {
       if ( blockshading )
-         DrawBlockShadeSpan( u0, v0, du, dv, dest, count + 1 );
+         DrawBlockShadeSpan( u0, v0, du, dv, dest, count );
       else
-         DrawShadeSpan( u0, v0, du, dv, dest, count + 1 );
+         DrawShadeSpan( u0, v0, du, dv, dest, count );
       }
    else
-      DrawUnshadedSpan( u0, v0, du, dv, dest, count + 1 );
+
+      DrawUnshadedSpan( u0, v0, du, dv, dest, count );
+
+
    }
-
-
-
-
-
-
-
-
-
-
 
 
 
