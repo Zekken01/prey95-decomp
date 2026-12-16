@@ -375,29 +375,29 @@ void CMAP_BuildMonochromeMap
    byte   palend
    )
    {
-   double b;
+   double ri;      // guess: per-channel temps; their stack slots fill the exe's frame
+   double gi;
+   double bi;
    byte  *pal;
-   long   palofs;
    byte  *map;
    int    i;
    double r;
-   rgb_t  base;
    double g;
+   double b;
    double intensity;
    rgb_t  color;
-   long   offset;
-   i = start;
    *colormap = SafeMalloc( end - start + 1 );
-   palofs = 3 * start;
-   pal = &palette[ palofs ];
-   for ( ; i <= end; i++ )
+   pal = &palette[ 3 * start ];
+   for ( i = start; i <= end; i++ )
       {
-      offset = i - start;
-      map = *colormap;
-      base.r = pal[ 0 ];
-      base.g = pal[ 1 ];
-      base.b = pal[ 2 ];
-      intensity = base.r / 256.0 * 0.299 + base.g / 256.0 * 0.587 + base.b / 256.0 * 0.114;
+      map = &( *colormap )[ i - start ];
+      r = pal[ 0 ];
+      g = pal[ 1 ];
+      b = pal[ 2 ];
+      ri = r / 256.0;
+      gi = g / 256.0;
+      bi = b / 256.0;
+      intensity = ri * 0.299 + gi * 0.587 + bi * 0.114;
       r = red * intensity;
       g = green * intensity;
       b = blue * intensity;
@@ -405,7 +405,7 @@ void CMAP_BuildMonochromeMap
       color.r = r;
       color.g = g;
       color.b = b;
-      map[ offset ] = CMAP_GetBestColor( &color, palette, palstart, palend );
+      *map = CMAP_GetBestColor( &color, palette, palstart, palend );
       }
    }
 /*
