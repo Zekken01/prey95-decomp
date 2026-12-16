@@ -467,14 +467,6 @@ void BlockTextureSky( viewer_t *viewer )
 
 
 
-
-
-
-
-
-
-
-
 void GetSkyUV( float x, float y, float z, int *u, int *v )
    {
    float scale;
