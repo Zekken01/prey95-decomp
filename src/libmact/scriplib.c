@@ -266,43 +266,54 @@ void SafeWriteString (int32 handle, char * string)
 =
 ==============
 */
-
-void SCRIPT_Save (int32 scripthandle, char * filename)
-   {
+void SCRIPT_Save (int32 scripthandle, char * filename) {
    ScriptLineType *head;
    ScriptLineType *line;
    int32 handle;
    char buf[160];
-   char *name;
-
-   name = filename;
+   char *name; name = filename;
    if (SC(scripthandle) == NULL)
+
       Error( "SCRIPT_Save not a valid scripthandle\n" );
+
 
    handle = SafeOpenWrite( name, filetype_text );
 
-   head = SC(scripthandle)->scriptlines;
-   line = head;
-   while ((line = line->nextline) != SC(scripthandle)->scriptlines)
+   head = SC(scripthandle)->scriptlines; line = head->nextline;
+   while (line != SC(scripthandle)->scriptlines)
       {
       switch (line->type)
          {
          case linetype_comment:
+
             sprintf( buf, "%c%s%c", SCRIPTCOMMENTSTART, (char *)line->ptr, SCRIPTEOL );
+
+
             break;
          case linetype_section:
+
+
+
+
             sprintf( buf, "%c%s%c%c", SCRIPTSECTIONSTART,
                ((ScriptSectionType *)line->ptr)->name, SCRIPTSECTIONEND, SCRIPTEOL );
+
+
+
             break;
+
+
+
+
          case linetype_entry:
-            sprintf( buf, "%s %c %s%c",
-               ((ScriptEntryType *)line->ptr)->name, SCRIPTENTRYSEPARATOR,
-               ((ScriptEntryType *)line->ptr)->value, SCRIPTEOL );
+            sprintf( buf, "%s %c %s%c", ((ScriptEntryType *)line->ptr)->name, SCRIPTENTRYSEPARATOR, ((ScriptEntryType *)line->ptr)->value, SCRIPTEOL );
             break;
-         default:
-            continue;
-         }
+         default: line = line->nextline; continue; }
       SafeWriteString( handle, buf );
+      line = line->nextline;
+      // guess: advancing in both paths makes the loop test load nextline before SC()
+
+
       }
    SafeClose( handle );
    }
@@ -314,17 +325,6 @@ void SCRIPT_Save (int32 scripthandle, char * filename)
 =
 ==============
 */
-
-
-
-
-
-
-
-
-
-
-
 
 
 ScriptLineType * SCRIPT_AddLine ( ScriptLineType * root, int32 type, void * ptr )
