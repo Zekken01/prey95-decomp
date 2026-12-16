@@ -217,36 +217,36 @@ void DrawShadeSpan( int u, int v, int du, int dv, byte *dest, int count )
    int  lit;
    int  iu;
 
-   i = 0;
-   if ( i <= count )
+
+   i = 0; if ( i <= count )
       {
       do
          {
+
+
+
+
+
+
          x = u >> 16;
-         iv = v >> 16;
-         iu = x;
-         if ( iv < 0 )
-            iv = 0;
-         if ( iu < 0 )
-            iu = 0;
+         iv = v >> 16; iu = x;
+         if ( iv < 0 ) iv = 0;
+         if ( iu < 0 ) iu = 0;
          su = iu >> 4;
          sv = iv >> 4;
+
          iu >>= _miplevel;
          iv >>= _miplevel;
-         if ( su > _currpoly->lightwidth - 2 )
-            su = _currpoly->lightwidth - 2;
-         if ( sv > _currpoly->lightheight - 2 )
-            sv = _currpoly->lightheight - 2;
-         shade = *( _shademap + su + ( _currpoly->lightwidth - 1 ) * sv );
-         lit = shade;
-         lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
+
+         if ( su > _currpoly->lightwidth - 2 ) su = _currpoly->lightwidth - 2;
+         if ( sv > _currpoly->lightheight - 2 ) sv = _currpoly->lightheight - 2;
+         shade = _shademap[ su + ( _currpoly->lightwidth - 1 ) * sv ];
+
+         lit = shade; lit = prelitmap[ lit ][ iv & 15 ][ iu & 15 ];
+
          *dest++ = colormap[ lit >> 3 ][ _texture[ ( ( iv & _maxv ) << _leftshift ) + ( iu & _maxu ) ] ];
-         u += du;
-         v += dv;
-         i++;
-         }
-      while ( i <= count );
-      }
+
+         u += du; v += dv; i++; } while ( i <= count ); }
    }
 
 void DrawUnshadedSpan( int u, int v, int du, int dv, byte *dest, int count )
