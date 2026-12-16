@@ -467,9 +467,6 @@ void BlockTextureSky( viewer_t *viewer )
 
 
 
-
-
-
 void GetSkyUV( float x, float y, float z, int *u, int *v )
    {
    float scale;
@@ -511,7 +508,6 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    int      nextv, ustep;
    byte    *dest;
    int      vstep;
-
    x = x1 >> 16;
    xend = x2 >> 16;
    y = y1 >> 16;
@@ -550,7 +546,6 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          }
       u = u2;
       v = v2;
-
       goto test;   // guess: the loop test is reached by a jump, so the source had one there
       do
          {
@@ -575,7 +570,6 @@ test:
          posz = nextz + incz;
          }
       while ( xend - i >= 64 );
-      // the length sum of both GetSkyUV calls is hoisted into the loop test
       GetSkyUV( posx, posy, posz, &u2, &v2 );
       du = ( u2 - u ) >> 6;
       dv = ( v2 - v ) >> 6;
@@ -604,14 +598,6 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
-
-
-
-
-
-
-
-
 
 
 
