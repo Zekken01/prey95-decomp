@@ -391,7 +391,6 @@ void CMAP_BuildMonochromeMap
    pal += 3 * start;
    for ( i = start; i <= end; i++ )
       {
-      map = &( *colormap )[ i - start ];
       r = pal[ 0 ];
       g = pal[ 1 ];
       b = pal[ 2 ];
@@ -399,6 +398,7 @@ void CMAP_BuildMonochromeMap
       gi = g / 256.0;
       bi = b / 256.0;
       intensity = ri * 0.299 + gi * 0.587 + bi * 0.114;
+      map = &( *colormap )[ i - start ];
       r = red * intensity;
       g = green * intensity;
       b = blue * intensity;
