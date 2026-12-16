@@ -11,6 +11,7 @@ and FiniStackMap. For each function it prints the N_TEMP list:
   post  -- order after SortList(TempAllocBefore) (unstable ShellSort on size), with the
            location given to each temp; the first temp allocated gets location -size,
            i.e. the HIGHEST esp offset. 'addr' temps get theirs later in FiniStackMap.
+  SetTempLocation calls -- every new stack slot in allocation order (first = highest offset).
 Columns: id (creation number), sym (front-end symbol handle, 0 = compiler temp),
 size, usage flags (N=NEEDS_MEMORY H=HAS_MEMORY A=USE_ADDRESS B=USE_IN_ANOTHER_BLOCK),
 alias flag, location (frame-relative; esp offset = location + frame size).
@@ -36,6 +37,7 @@ FILE_DELTA = 0xFDE00
 EA_ASSIGN = 0x155472      # AssignOtherLocals entry (push ebx)
 EA_ASSIGN_END = 0x155579  # its epilogue (pop edx)
 EA_FINI_LOOP = 0x155A80   # FiniStackMap after the USE_ADDRESS loop
+EA_SETLOC = 0x14E6BB     # SetTempLocation(temp, size): every new stack slot
 EA_RA_SORT = 0x15912B     # register allocator: SortList(Names[N_TEMP], weighted-refcount order)
 EA_SIG = {EA_ASSIGN: '535152833d', 0x155503: '53f6402b02740af6422b0275'}
 NAMES_TEMP = 0x17F8C4     # Names[N_TEMP]
@@ -140,16 +142,12 @@ def flags_for(src):
 
 
 def func_order(obj):
-    """Function names in code order, from WDISASM labels."""
-    w = short(WATCOM)
-    out = subprocess.run(['cmd', '/c', '%s\\BINNT\\WDISASM.EXE %s' % (w, short(obj))],
-                         capture_output=True, text=True).stdout
-    names = []
-    for l in out.splitlines():
-        m = re.match(r'^ [0-9a-f]{4}\s+(?:[0-9a-f]{2} )+\s*(\w+):?\s', l) or re.match(r'^ [0-9a-f]{4}\s+(\w+):\s*$', l)
-        if m and not m.group(1).startswith('L') and m.group(1) not in names and m.group(1).endswith('_'):
-            names.append(m.group(1))
-    return names
+    """Function names in code order, from the object's _TEXT publics."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from omf import Obj
+    o = Obj(obj)
+    ti = o.seg_index('_TEXT')
+    return [n for n, sg, off in sorted((p for p in o.publics if p[1] == ti), key=lambda p: p[2])]
 
 
 def sym_names(src):
@@ -215,7 +213,7 @@ def walk(dbg, delta):
 def fmt(t, names):
     nm = names.get(t['sym'], '') if t['sym'] else '<tmp>'
     loc = '' if t['loc'] == 0x7FFFFFFF else '%5d' % t['loc']
-    al = ' alias' if t['flags'] & 0x200 else ''
+    al = ' fd' if t['flags'] & 0x200 else ''
     r = ('  ' + t['raw']) if os.environ.get('TEMPDUMP_RAW') else ''
     cf = '' if t.get('cf') is None else ' conflict.key %d' % t['cf']
     return '  id%-4d %-12s size%-3d %-4s loc %-6s%s%s%s%s' % (
@@ -253,6 +251,7 @@ def main():
     dumps = []          # per function: dict(pre, post, fini)
     stage = None
     pending_ra = []
+    events = []
     while True:
         if not k32.WaitForDebugEvent(C.byref(ev), 60000):
             break
@@ -264,18 +263,27 @@ def main():
                     dbg.read(addr, 1) == b'\xcc' and dbg.read(addr + 1, 4).hex() == '5152833d':
                 delta = addr - EA_ASSIGN
                 bps[addr] = 0x53
-                for ea in (EA_ASSIGN_END, EA_FINI_LOOP, EA_RA_SORT):
+                for ea in (EA_ASSIGN_END, EA_FINI_LOOP, EA_RA_SORT, EA_SETLOC):
                     a = ea + delta
                     bps[a] = dbg.read(a, 1)[0]
                     dbg.write(a, b'\xcc')
             if code in EXC_BP and delta is not None and addr in bps:
                 th, ctx = dbg.ctx(ev.tid)
                 ea = addr - delta
-                if ea == EA_RA_SORT:
+                if ea == EA_SETLOC:
+                    tp = struct.unpack_from('<I', ctx, OFF_EAX)[0]
+                    sz = struct.unpack_from('<I', ctx, OFF_EDX)[0]
+                    esp = struct.unpack_from('<I', ctx, 0xC4)[0]
+                    ret = dbg.u32(esp) - delta
+                    tb = dbg.read(tp, 0x30)
+                    events.append(dict(id=struct.unpack_from('<I', tb, 0x24)[0], size=struct.unpack_from('<I', tb, 8)[0],
+                                       sym=struct.unpack_from('<I', tb, 0x14)[0], slot=sz, ret=ret, phase=stage or 'other'))
+                elif ea == EA_RA_SORT:
                     pending_ra.append(walk(dbg, delta))
                 elif ea == EA_ASSIGN:
                     fn += 1
-                    dumps.append({'pre': walk(dbg, delta), 'ra': pending_ra[0] if pending_ra else [], 'ra_calls': len(pending_ra)})
+                    cp = dbg.u32(0x17F8B0 + delta)
+                    dumps.append({'proc': cp, 'procraw': dbg.read(cp, 0x40).hex(), 'bbb': dbg.read(0x17F914 + delta, 1)[0], 'pre': walk(dbg, delta), 'ra': pending_ra[0] if pending_ra else [], 'ra_calls': len(pending_ra)})
                     pending_ra = []
                     stage = 'assign'
                 elif ea == EA_ASSIGN_END:
@@ -284,6 +292,8 @@ def main():
                 elif ea == EA_FINI_LOOP and stage == 'fini' and dumps:
                     dumps[-1]['fini'] = walk(dbg, delta)
                     stage = None
+                    dumps[-1]['events'] = events
+                    events = []
                 dbg.write(addr, bytes([bps[addr]]))
                 struct.pack_into('<I', ctx, OFF_EIP, addr)
                 fl = struct.unpack_from('<I', ctx, OFF_EFL)[0]
@@ -331,6 +341,11 @@ def main():
         for t in d['pre']:
             if show_all or t['usage'] & 0xC8 or t['sym']:
                 print(fmt(t, hn))
+        if d.get('events'):
+            print(' SetTempLocation calls in order (first = highest esp offset; phase: other = outside AssignOtherLocals/FiniStackMap, e.g. x87 spills):')
+            for e in d['events']:
+                print('  id%-4d %-12s size%-3d slot%-3d phase %s caller %x' % (e['id'], hn.get(e['sym'], '<tmp>') if e['sym'] else '<tmp>',
+                                                                     e['size'], e['slot'], e['phase'], e['ret'] + 0))
         final = {t['addr']: t for t in d.get('fini') or d.get('post') or []}
         print(' sorted + final locations (allocation order = sorted order):')
         for t in d.get('post', []):
