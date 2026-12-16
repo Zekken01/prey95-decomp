@@ -133,3 +133,11 @@ original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from 
 - `tools\splicefn.py SRC FUNC NEW.c`: replace one function definition (keeps CRLF).
 - Watcom stack slots (OW `bld/cg/c/temps.c`): sorted by size, FPU temps after others when esp is
   aligned, ties in reverse creation order; single-block temps can share slots.
+- `python -I tools\tempdump.py SRC [FUNC ...] [--all] [--json F]`: runs a patched copy of the 10.0a
+  compiler under a small ctypes debugger and prints, per function, the code generator's temp list:
+  the register allocator's order (weighted use count per temp), the list before the stack-slot
+  sort, and the sorted order with each temp's location. The first temp allocated gets the highest
+  esp offset. Both sorts are Watcom's unstable ShellSort, so every temp in the list, including
+  register-only and 1/2-byte ones, can change the final order. The slot sort is by size; the
+  register-allocator sort is by weighted use count descending (loop depth scales the weight), then
+  id descending. Declaration order only matters through ids.
