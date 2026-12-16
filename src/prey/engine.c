@@ -403,15 +403,15 @@ void BlockTextureSky( viewer_t *viewer )
    by = 0;
    dul = ( u3 - u1 ) >> 6;
    dvl = ( v3 - v1 ) >> 6;
+   bottomleft = left;
    dur = ( u4 - u2 ) >> 6;
+   bottomright = right;
    dvr = ( v4 - v2 ) >> 6;
    // guess: single-pass block loops; col and the row limit only fold to constants after
    // the loop optimiser has run, so both stay in memory
    for ( ; by < 1; by++ )
       {
       bx = 0;
-      bottomleft = left;
-      bottomright = right;
       do
          {
          vl = v1;
