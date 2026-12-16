@@ -3,8 +3,10 @@
 usage: python -I tools/tempdump.py src/prey/surface.c [FUNC ...] [--flags "..."] [--all]
 
 Runs a patched copy of the compiler under a tiny Win32 debugger (ctypes) and stops in the
-code generator's AssignOtherLocals (temps.c in Open Watcom) and FiniStackMap. For each
-function it prints the N_TEMP list:
+code generator's register-allocator name sort, AssignOtherLocals (temps.c in Open Watcom)
+and FiniStackMap. For each function it prints the N_TEMP list:
+  ra    -- input of the register allocator's SortList: key = loop-weighted reference count
+           (conflict.key), sorted descending, ties/no-conflict by id descending (unstable)
   pre   -- list order before the sort (head first; newest compiler temps come first)
   post  -- order after SortList(TempAllocBefore) (unstable ShellSort on size), with the
            location given to each temp; the first temp allocated gets location -size,
@@ -13,7 +15,8 @@ Columns: id (creation number), sym (front-end symbol handle, 0 = compiler temp),
 size, usage flags (N=NEEDS_MEMORY H=HAS_MEMORY A=USE_ADDRESS B=USE_IN_ANOTHER_BLOCK),
 alias flag, location (frame-relative; esp offset = location + frame size).
 User symbols are named by matching handles in declaration order (params, then autos);
-names are best-effort.
+names are best-effort (a wrong guess shifts them). x87 float temps that FPRegAlloc spills,
+and some param spills, get their slots elsewhere and are not shown with a location.
 
 Addresses are for watcom10a BINB\\WCC386.EXE (image base 0x100000, file offset = ea - 0xFDE00);
 the script checks the bytes before patching.
@@ -269,10 +272,11 @@ def main():
                 th, ctx = dbg.ctx(ev.tid)
                 ea = addr - delta
                 if ea == EA_RA_SORT:
-                    pending_ra = walk(dbg, delta)
+                    pending_ra.append(walk(dbg, delta))
                 elif ea == EA_ASSIGN:
                     fn += 1
-                    dumps.append({'pre': walk(dbg, delta), 'ra': pending_ra})
+                    dumps.append({'pre': walk(dbg, delta), 'ra': pending_ra[0] if pending_ra else [], 'ra_calls': len(pending_ra)})
+                    pending_ra = []
                     stage = 'assign'
                 elif ea == EA_ASSIGN_END:
                     dumps[-1]['post'] = walk(dbg, delta)
@@ -319,7 +323,7 @@ def main():
             hn[h] = n
         print('=== %s  (%d temps)' % (fname, len(d['pre'])))
         if d.get('ra'):
-            print(' register-allocator order input (sorted by conflict weight desc, then id desc; unstable):')
+            print(' register-allocator sort input, first of %d calls (sorted by weight desc, then id desc; unstable):' % d['ra_calls'])
             for t in d['ra']:
                 if show_all or t.get('cf') is not None:
                     print(fmt(t, hn))
