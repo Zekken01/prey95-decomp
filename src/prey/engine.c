@@ -339,105 +339,134 @@ void RenderSky( viewer_t *viewer )
 
 void BlockTextureSky(viewer_t *viewer)
 {
-  int vr;
+  register long vr;
   int v1;
-  long ul;
-  int dvr;
-  int v3;
-  int v4;
-  int u4;
-  long x;
-  int vl;
-  int row;
-  int col;
-  register int u;
+  vector3 *t0;
+  int ul;
+  register int dvr;
+  register int v3;
+  register int vl;
+  float t8;
+  int t5;
+  int t1, v4;
+  int u4, col;
+  int t3;
+  register int by;
+  float t7;
+  long u;
+  int x;
+  register long row;
   int dv;
+  register long bx;
+  long t2;
   vector3 bottomright;
-  int end;
   int du;
-  int dur;
-  int dvl;
-  vector3 left;
-  vector3 topleft;
+  register int dur;
+  register int dvl;
+  vector3 topleft, left;
+  int end;
   vector3 screen;
-  byte *dest;
   vector3 right;
-  int v2;
+  long v2;
   int u3;
-  float scale;
+  register float scale;
   vector3 topright;
-  int u2, ur;
-  int v;
-  int dul;
+  register long u2;
+  register int ur;
+  vector3 *t6;
+  long v;
   int u1;
+  long dul;
+  register byte *dest;
   vector3 bottomleft;
   screen.x = -160;
   screen.y = -100;
   screen.z = viewer->viewdist;
-  topleft.x = ((viewer->invmatrix[0].x * screen.x) + (viewer->invmatrix[0].y * screen.y)) + (viewer->invmatrix[0].z * screen.z);
-  topleft.y = ((screen.x * viewer->invmatrix[1].x) + (viewer->invmatrix[1].y * screen.y)) + (viewer->invmatrix[1].z * screen.z);
-  topleft.z = ((viewer->invmatrix[2].x * screen.x) + (viewer->invmatrix[2].y * screen.y)) + (viewer->invmatrix[2].z * screen.z);
+  topleft.x = (((viewer_t *) viewer)->invmatrix[0].z * screen.z) + ((screen.x * viewer->invmatrix[0].x) + (screen.y * viewer->invmatrix[0].y));
+  topleft.y = ((screen.x * viewer->invmatrix[1].x) + (screen.y * viewer->invmatrix[1].y)) + (viewer->invmatrix[1].z * screen.z);
+  topleft.z = (viewer->invmatrix[2].z * screen.z) + ((viewer->invmatrix[2].y * screen.y) + (viewer->invmatrix[2].x * screen.x));
   VECTOR3_VectorAdd(&topright, &topleft, &rowinc);
   VECTOR3_VectorAdd(&bottomleft, &topleft, &colinc);
-  VECTOR3_VectorAdd(&bottomright, &bottomleft, &rowinc);
+  t6 = &bottomleft;
+  VECTOR3_VectorAdd(&bottomright, t6, &rowinc);
   scale = 26214400.0 / sqrt(((topleft.x * topleft.x) + (topleft.y * topleft.y)) + (topleft.z * topleft.z));
   u1 = scale * topleft.x;
   v1 = scale * topleft.z;
-  scale = 26214400.0 / sqrt(((topright.x * topright.x) + (topright.y * topright.y)) + (topright.z * topright.z));
-  u2 = scale * topright.x;
+  scale = 26214400.0 / sqrt((topright.z * topright.z) + ((topright.y * topright.y) + (topright.x * topright.x)));
+  t8 = scale;
+  u2 = t8 * topright.x;
   v2 = scale * topright.z;
-  scale = 26214400.0 / sqrt(((bottomleft.x * bottomleft.x) + (bottomleft.y * bottomleft.y)) + (bottomleft.z * bottomleft.z));
+  scale = 26214400.0 / sqrt(((bottomleft.y * bottomleft.y) + (bottomleft.x * bottomleft.x)) + (bottomleft.z * bottomleft.z));
   u3 = scale * bottomleft.x;
-  v3 = scale * bottomleft.z;
-  scale = 26214400.0 / sqrt(((bottomright.x * bottomright.x) + (bottomright.y * bottomright.y)) + (bottomright.z * bottomright.z));
-  u4 = scale * bottomright.x;
+  t7 = scale;
+  v3 = t7 * bottomleft.z;
+  scale = 26214400.0 / sqrt((bottomright.z * bottomright.z) + ((bottomright.x * bottomright.x) + (bottomright.y * bottomright.y)));
   v4 = scale * bottomright.z;
+  u4 = scale * bottomright.x;
   left = bottomleft;
   right = bottomright;
   printf("\n u1 %ld v1 %ld u2 %ld v2 %ld", u1 >> 16, v1 >> 16, u2 >> 16, v2 >> 16);
   printf("\n u3 %ld v3 %ld u4 %ld v4 %ld", u3 >> 16, v3 >> 16, u4 >> 16, v4 >> 16);
-  dul = (u3 - u1) >> 6;
-  dvl = (v3 - ((long) v1)) >> 6;
-  dvr = (v4 - v2) >> 6;
-  end = 256;
+  dul = (u3 - ((int) u1)) >> 6;
+  dvl = (v3 - v1) >> 6;
+  t1 = (int) v2;
+  dvr = (v4 - t1) >> 6;
+  by = (int) 0;
   dur = (u4 - u2) >> 6;
-  bottomleft = left;
-  bottomright = right;
-  col = 0;
-  ur = (long) u2;
-  dest = (byte *) (&col);
-  ul = u1;
-  vl = (long) v1;
-  vr = v2;
-  row = 0;
-  do
+  if (by < 1)
+    do
   {
-    du = (ur - ul) >> 6;
-    dv = (vr - vl) >> 6;
-    u = ul;
-    v = vl;
-    x = 0;
-    dest = (display_buffer + (*((int *) (((byte *) ylookup) + row)))) + col;
-    if ((long) (x < 64))
-      do
+    bottomleft = left;
+    t5 = 0;
+    bottomright = right;
+    bx = t5;
+    for (; bx < 1;)
     {
-      *(dest++) = skytexture[(((v >> 16) << 6) + ((u >> 16) & 63)) & 4095];
-      v += dv;
-      u += du;
-      x += 1;
+      col = (int) (bx << 6);
+      end = col + 64;
+      vl = v1;
+      t2 = v2;
+      row = 0;
+      vr = t2;
+      ul = u1;
+      ur = u2;
+      if (row != end)
+        do
+      {
+        du = (ur - ul) >> 6;
+        dv = (vr - vl) >> 6;
+        v = vl;
+        u = ul;
+        dest = col + (display_buffer + (*(row + ylookup)));
+        x = 0;
+        while (64 > x)
+        {
+          *dest = *(skytexture + (4095 & (((v >> 16) << 6) + ((u >> 16) & 63))));
+          u += du;
+          x++;
+          t3 = dv;
+          v += t3;
+          dest++;
+        }
+
+        ul += dul;
+        vl += dvl;
+        ur += (long) dur;
+        vr += dvr;
+        row += (int) 1;
+      }
+      while (row != end);
+      t0 = &rowinc;
+      bx += 1;
+      VECTOR3_VectorAdd(&topright, &topright, t0);
+      VECTOR3_VectorAdd(&bottomright, &bottomright, &rowinc);
     }
-    while (64 > x);
-    vl += dvl;
-    ul += dul;
-    vr += (long) dvr;
-    row += 4;
-    ur += dur;
+
+    VECTOR3_VectorAdd(&left, &left, &colinc);
+    VECTOR3_VectorAdd(&right, &right, &colinc);
+    by += 1;
   }
-  while (row != end);
-  VECTOR3_VectorAdd(&topright, &topright, &rowinc);
-  VECTOR3_VectorAdd(&bottomright, &bottomright, &rowinc);
-  VECTOR3_VectorAdd(&left, &left, &colinc);
-  VECTOR3_VectorAdd(&right, &right, &colinc);
+  while (by < 1);
 }
 
 /*
