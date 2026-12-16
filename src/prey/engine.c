@@ -523,8 +523,8 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = _viewer->invmatrix[ 2 ].z * screen.z + ( _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y );
    incx = rowinc.x;
-   incy = rowinc.y;
    incz = rowinc.z;
+   incy = rowinc.y;
    nextz = ray.z;
    nextx = ray.x;
    nexty = fabs( ray.y ) + 130.0;
@@ -568,7 +568,6 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
             }
          u = nextu;
          v = nextv;
-
          i += 64;
 test:
          posx = nextx + incx;
