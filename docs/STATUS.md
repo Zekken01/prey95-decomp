@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 431 / 445. Modules fully matching (code + data): 21 / 30 (46.5% of code bytes).
+Functions matching: 433 / 445. Modules fully matching (code + data): 23 / 30 (54.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -27,10 +27,10 @@ Functions matching: 431 / 445. Modules fully matching (code + data): 21 / 30 (46
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
 | libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
-| libmact/zone | 21 | 20 | 0x7D0 | no | yes | started |
+| libmact/zone | 21 | 21 | 0x7D0 | yes | yes | MATCH |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
 | libmact/time_dos | 3 | 3 | 0xE4 | yes | yes | MATCH |
-| libmact/scriplib | 33 | 32 | 0xED9 | no | yes | started |
+| libmact/scriplib | 33 | 33 | 0xED9 | yes | yes | MATCH |
 | libmact/crc | 2 | 2 | 0x50 | yes | yes | MATCH |
 | asm/joystick | 1 | 1 | 0x5F | yes | yes | MATCH |
 | libmact/task_man | 12 | 12 | 0x493 | yes | yes | MATCH |
