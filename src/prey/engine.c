@@ -341,32 +341,38 @@ void BlockTextureSky( viewer_t *viewer )
    {
    register long     vr;
    int               v1;
-   int               ul, dv;
-   register int      u, vl;
-   int               v4, u4, col;
+   int               ul;
+   int               dv;
+   register int      u;
+   register int      vl;
+   int               v4;
+   int               u4;
+   int               col;
    long              v3;
-   int               x, dvr;
+   int               x;
+   register int      dvr;
    vector3           bottomright;
    int               du;
-   register int      dur, dvl;
+   register int      dur;
+   register int      dvl;
    vector3           topleft;
    vector3           left;
    vector3           screen;
    vector3           right;
    long              bx;
-   int               row;
+   int               end;
    int               u2;
    int               u3;
    float             scale;
    vector3           topright;
    int               v2;
-   int               end;
    int               ur;
    int               v;
    int               by;
    int               u1;
    long              dul;
    byte             *dest;
+   int               row;
    vector3           bottomleft;
 
    screen.x = -160;
@@ -388,24 +394,25 @@ void BlockTextureSky( viewer_t *viewer )
    u3 = scale * bottomleft.x;
    v3 = scale * bottomleft.z;
    scale = 26214400.0 / sqrt( bottomright.x * bottomright.x + bottomright.y * bottomright.y + bottomright.z * bottomright.z );
-   v4 = scale * bottomright.z;
    u4 = scale * bottomright.x;
+   v4 = scale * bottomright.z;
    left = bottomleft;
    right = bottomright;
    printf( "\n u1 %ld v1 %ld u2 %ld v2 %ld", u1 >> 16, v1 >> 16, u2 >> 16, v2 >> 16 );
    printf( "\n u3 %ld v3 %ld u4 %ld v4 %ld", u3 >> 16, v3 >> 16, u4 >> 16, v4 >> 16 );
+   by = 0;
    dul = ( u3 - u1 ) >> 6;
    dvl = ( v3 - v1 ) >> 6;
-   by = 0;
-   dvr = ( v4 - v2 ) >> 6;
    dur = ( u4 - u2 ) >> 6;
+   dvr = ( v4 - v2 ) >> 6;
    // guess: single-pass block loops; col and the row limit only fold to constants after
    // the loop optimiser has run, so both stay in memory
    for ( ; by < 1; by++ )
       {
+      bx = 0;
       bottomleft = left;
       bottomright = right;
-      for ( bx = 0; bx < 1; )
+      do
          {
          vl = v1;
          col = bx << 6;
@@ -422,15 +429,15 @@ void BlockTextureSky( viewer_t *viewer )
             u = ul;
             v = vl;
             dest = display_buffer + ylookup[ row ] + col;
-            for ( x = 0; x < 64; dest++ )
+            for ( x = 0; x < 64; x++ )
                {
                *dest = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
                u += du;
-               x++;
+               dest++;
                v += dv;
                }
-            ul += dul;
             vl += dvl;
+            ul += dul;
             vr += dvr;
             ++row;
             ur += dur;
@@ -438,6 +445,7 @@ void BlockTextureSky( viewer_t *viewer )
          VECTOR3_VectorAdd( &topright, &topright, &rowinc );
          VECTOR3_VectorAdd( &bottomright, &bottomright, &rowinc );
          }
+      while ( bx < 1 );
       VECTOR3_VectorAdd( &left, &left, &colinc );
       VECTOR3_VectorAdd( &right, &right, &colinc );
       }
