@@ -439,6 +439,7 @@ void Z_FreeTags
 =================
 */
 
+
 void Z_FreeZone
    (
    int zonenum
@@ -455,19 +456,23 @@ void Z_FreeZone
       Error( "Z_FreeZone: Tried to free inactive Zone %d.", zonenum );
       }
 
-   for( block = zone->blocklist.next; block != &zone->blocklist;
-      block = next )
+   block = zone->blocklist.next;
+   while ( block != &zone->blocklist )
       {
       // get link before freeing
-      next = block->next;
 
-      // free block?
+
+      next = block->next;
       if ( !block->user )
          {
+         // guess: advancing in both paths (not in a for step) makes the loop test read block, not next
+         block = next;
          continue;
          }
 
       Z_Free( ( byte * )block + sizeof( memblock_t ) );
+
+      block = next;
       }
 
    Z_ClearZone( zonenum, zone );
@@ -480,11 +485,6 @@ void Z_FreeZone
 =
 =================
 */
-
-
-
-
-
 
 
 
