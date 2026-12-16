@@ -485,12 +485,16 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    vector3  ray;
    vector3  screen;
    float    incy, incx, incz;
-   float    nextz, nexty, nextx;
-   float    posx, posy, posz;
+   float    nextz, nexty;
+   float    posx;
+   float    nextx;
+   float    posy, posz;
    int      x, y, xend, xblock;
    int      i, j, count;
-   int      v, u, v2, u2, dv, du;
-   int      nextu, nextv, ustep, vstep;
+   int      v;
+   int      u, u2;
+   int      nextv, dv, v2, du;
+   int      nextu, ustep, vstep;
    byte    *dest;
 
    x = x1 >> 16;
@@ -516,19 +520,19 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
    du = ( u2 - u ) >> 6;
    dv = ( v2 - v ) >> 6;
-
    u += FixedMul( ( x - xblock ) << 16, du );
    v += FixedMul( ( x - xblock ) << 16, dv );
-   dest = display_buffer + ylookup[ y ] + x;
-   if ( xblock + 64 > xend )
+   dest = ylookup[ y ] + display_buffer + x;
+   if ( xend < xblock + 64 )
       i = x;
    else
       {
-      for ( i = x; i < xblock + 64; i++ )
+      for ( i = x; i < xblock + 64; )
          {
          *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
          u += du;
          v += dv;
+         i++;
          }
       u = u2;
       v = v2;
@@ -541,11 +545,11 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          nexty = posy;
          nextz = posz;
          GetSkyUV( posx, posy, posz, &nextu, &nextv );
-         ustep = ( nextu - u ) >> 6;
          vstep = ( nextv - v ) >> 6;
+         ustep = ( nextu - u ) >> 6;
          for ( j = 0; j < 64; j++ )
             {
-            *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+            *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( 63 & ( u >> 16 ) ) & 4095 ];
             u += ustep;
             v += vstep;
             }
@@ -555,14 +559,14 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          count -= 64;
 test:
          posx = nextx + incx;
-         posy = nexty + incy;
          posz = nextz + incz;
+         posy = nexty + incy;
          }
       while ( count >= 64 );
       // the length sum of both GetSkyUV calls is hoisted into the loop test
       GetSkyUV( posx, posy, posz, &u2, &v2 );
-      dv = ( v2 - v ) >> 6;
       du = ( u2 - u ) >> 6;
+      dv = ( v2 - v ) >> 6;
       }
    for ( ; i <= xend; i++ )
       {
