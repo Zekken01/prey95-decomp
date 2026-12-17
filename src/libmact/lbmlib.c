@@ -260,14 +260,14 @@ int SaveLBM
 
    {
    int    *cmaplength;
-   byte   *lbmptr;
-   int    *chunk;
-   int     length;
-   int    *bodylength;
-   int     odd;
-   int    *formlength;
-   bmhd_t  basebmhd;
+   byte   *t1;
    int    *bmhdlength;
+   byte   *lbmptr;
+   bmhd_t  basebmhd;
+   int     length;
+   int    *formlength;
+   int     odd;
+   int    *bodylength;
 
    lbmptr = lbm;
 
@@ -295,14 +295,12 @@ int SaveLBM
    *lbmptr++ = 'H';
    *lbmptr++ = 'D';
 
-   chunk = ( int * )lbmptr;
-   lbmptr += 4;                       // leave space for length
-
+   bmhdlength = ( int * )lbmptr;
    memset( &basebmhd, 0, sizeof( basebmhd ) );
-   bmhdlength = chunk;
    basebmhd.w = MotoShort( ( short )width );
    basebmhd.h = MotoShort( ( short )height );
    basebmhd.nPlanes = MotoShort( 8 );
+   lbmptr += 4;                       // leave space for length
    basebmhd.xAspect = MotoShort( 5 );
    basebmhd.yAspect = MotoShort( 6 );
    basebmhd.pageWidth = MotoShort( ( short )width );
@@ -324,7 +322,9 @@ int SaveLBM
    //
    *lbmptr++ = 'C';
    *lbmptr++ = 'M';
-   *lbmptr++ = 'A';
+   *lbmptr = 'A';
+   t1 = lbmptr + 1;                  // guess: stepped through a temp; this temp sets the frame layout
+   lbmptr = t1;
    *lbmptr++ = 'P';
 
    cmaplength = ( int * )lbmptr;
