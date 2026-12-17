@@ -102,18 +102,41 @@ None matches any of the remaining functions.
 Its install packs are WPACK archives; `tools\wunpack.py OUTDIR PACK [PACK.2]` unpacks them (port of
 Open Watcom's decoder plus the 1994 `qsort` from `WPACK.EXE`, whose tie order the code tables depend on).
 
-Findings so far:
-- `vector3.c` reads `errno` right after `sqrt()` (only module that does); VectorLength also has a
-  frame that `if (...)` around it produces, not solved yet.
+Findings:
+- `vector3.c` reads `errno` right after `sqrt()` (the only module that does).
 - Hard floats are passed on the stack, callee pops.
+- `raster.asm`, `precise.asm` and `joystick.asm` assemble with WASM to the original bytes.
+- 121 of the 122 C runtime modules in PREY.EXE are identical to the 10.0a library; `cstrt386` is
+  split across two code segments and only partly checked.
 
 ## Status
 
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
-- [ ] `vector3.c`: 6/10 functions match (VectorLength, Normalize, Decompose, RotateVAV left)
-- [ ] Data structures (BSP/WAD formats from `loader.c` + `DEMO4.BSP`)
-- [ ] Module-by-module source reconstruction
+- [x] Every module reconstructed as C (or asm); every module's data matches
+- [x] 435 of 445 functions byte-identical
+- [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
+- [ ] The 10 functions below
+- [ ] Line numbers: 4967 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] Build from the original source paths, then a byte-identical PREY.EXE
+
+### Not matching yet
+
+| Function | Module | Bytes off | What differs |
+|---|---|---|---|
+| `SkyTextureSpan` | prey/engine | 6 | u/v registers swapped in the middle loop's texel index |
+| `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
+| `SaveLBM` | libmact/lbmlib | 8 | parameter store order; `and edx,1` where the exe has `test dl,1` |
+| `SURFACE_CalculateBlock` | prey/surface | 11 | stack slot order of six spilled locals |
+| `InstantiateBlockActor` | prey/actor | 19 | `v` and a 4-byte hole swap stack slots (0x3C/0x4C) |
+| `SURFACE_CalculateShadeBlock` | prey/surface | 43 | `j` and the hoisted `stride - size` temp swap slots |
+| `SURFACE_MungeShadeMap` | prey/surface | 99 | register allocation in the inner loop (i, row pointers, shade) |
+| `CMAP_BuildMonochromeMap` | libmact/clrmap | 123 | prologue: `start` loaded once into a temp; map pointer timing |
+| `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
+| `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
+
+Each has had tens of thousands of permuter iterations and targeted rewrites; notes on what was
+tried are in the commit history.
 
 ## Finishing: identical PREY.EXE
 
@@ -131,8 +154,10 @@ original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from 
   back towards the committed source. Most late matches came from it (local order + one temp).
 - `tools\permute.py`: exhaustive/random local declaration orders.
 - `tools\splicefn.py SRC FUNC NEW.c`: replace one function definition (keeps CRLF).
-- Watcom stack slots (OW `bld/cg/c/temps.c`): sorted by size, FPU temps after others when esp is
-  aligned, ties in reverse creation order; single-block temps can share slots.
+- `tools\try.py SRC FUNC VARIANTS.txt`: compile source variants (`old` / `@@` / `new`, blocks split
+  by `%%`, pairs chained with `&&`) and print each one's byte diff. Each run builds in its own folder.
+- Watcom stack slots (OW `bld/cg/c/temps.c`, matches 10.0a): single-block temps can share slots;
+  the order is set by the two sorts described under `tempdump.py` below.
 - `python -I tools\tempdump.py SRC [FUNC ...] [--all] [--json F]`: runs a patched copy of the 10.0a
   compiler under a small ctypes debugger and prints, per function, the code generator's temp list:
   the register allocator's order (weighted use count per temp), the list before the stack-slot
