@@ -482,12 +482,12 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 */
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-   int      x;
    vector3  ray;
-   float    incy;
+   int      x;
+   long     xend;
    vector3  screen;
    float    incx;
-   int      xend;
+   float    incy;
    float    nexty;
    int      u;
    float    posz;
@@ -503,11 +503,12 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    int      v;
    int      u2;
    int      nextu;
-   int      dv, v2;
+   int      dv;
+   int      v2;
    int      du;
-   int      nextv, ustep;
+   int      nextv;
    byte    *dest;
-   int      vstep;
+   int      ustep, vstep;
    x = x1 >> 16;
    xend = x2 >> 16;
    y = y1 >> 16;
@@ -519,15 +520,15 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = _viewer->invmatrix[ 2 ].z * screen.z + ( _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y );
    incx = rowinc.x;
-   incz = rowinc.z;
    incy = rowinc.y;
-   nextz = ray.z;
+   incz = rowinc.z;
    nextx = ray.x;
    nexty = fabs( ray.y ) + 130.0;
+   nextz = ray.z;
    GetSkyUV( nextx, nexty, nextz, &u, &v );
-   nextx += incx;
-   nexty += incy;
    nextz += incz;
+   nexty += incy;
+   nextx += incx;
    GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
    du = ( u2 - u ) >> 6;
    dv = ( v2 - v ) >> 6;
@@ -598,7 +599,6 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
-
 
 
 
