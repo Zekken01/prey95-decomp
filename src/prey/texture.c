@@ -110,22 +110,22 @@ void TexturePrep(polygon_t *p, view_t *view)
   e = (view->dist * ((o.y * v.x) - (o.x * v.y))) * 65536;
   f = (o.y * u.z) - (o.z * u.y);
   g = (o.z * u.x) - (o.x * u.z);
-  h = (((o.x * u.y) - (o.y * u.x)) * view->dist) * 65536;
   dwdx = normal.x;
-  dwdy = normal.y;
+  h = (((o.x * u.y) - (o.y * u.x)) * view->dist) * 65536;
   _fixed_dwdx = dwdx * 16777216;
   dudx = a * 65536;
   dudy = b * 65536;
   dudc = e * 65536;
+  dwdy = normal.y;
   dvdx = f * 65536;
   dvdy = 65536 * g;
   dvdc = h * 65536;
   dwdc = c - ((dwdx * _xoff) + (dwdy * _yoff));
-  dudc -= (dudy * _yoff) + (_xoff * dudx);
-  dvdc -= (dvdx * _xoff) + (_yoff * dvdy);
+  dudc -= (dudx * _xoff) + (dudy * _yoff);
+  dvdc -= (dvdx * _xoff) + (dvdy * _yoff);
   ustep = dudx * 524288;
-  vstep = dvdx * 524288;
   wstep = dwdx * 524288;
+  vstep = dvdx * 524288;
 }
 
 
