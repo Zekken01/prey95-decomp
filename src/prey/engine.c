@@ -488,15 +488,15 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    vector3  screen;
    float    incx;
    float    incy;
-   float    nexty;
    int      u;
    float    posz;
    float    nextz;
-   float    posx;
+   float    posx, nexty;
    float    nextx;
    float    posy;
    int      xblock;
    float    incz;
+   byte     texel;
    int      j;
    int      y;
    int      i;
@@ -504,11 +504,12 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    int      u2;
    int      nextu;
    int      dv;
-   int      v2;
    int      du;
+   int      v2;
    int      nextv;
+   int      ustep;
    byte    *dest;
-   int      ustep, vstep;
+   int      vstep;
    x = x1 >> 16;
    xend = x2 >> 16;
    y = y1 >> 16;
@@ -519,10 +520,10 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
    ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
    ray.z = _viewer->invmatrix[ 2 ].z * screen.z + ( _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y );
+   nextx = ray.x;
    incx = rowinc.x;
    incy = rowinc.y;
    incz = rowinc.z;
-   nextx = ray.x;
    nexty = fabs( ray.y ) + 130.0;
    nextz = ray.z;
    GetSkyUV( nextx, nexty, nextz, &u, &v );
@@ -539,11 +540,13 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
       i = x;
    else
       {
-      for ( i = x; i < xblock + 64; i++ )
+      i = x;
+      while ( i < xblock + 64 )
          {
-         *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+         *dest++ = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];   // guess: texel temp
          u += du;
          v += dv;
+         i++;
          }
       u = u2;
       v = v2;
@@ -599,9 +602,6 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
-
-
-
 
    cr = cos( -roll );
    sr = sin( -roll );
