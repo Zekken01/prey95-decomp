@@ -55,7 +55,6 @@ void TexturePrep(polygon_t *p, view_t *view)
   vector3 u;
   float f;
   vector3 normal;
-  polygon_t *t0, *t1;
   float e;
   vector3 d;
   float b;
@@ -63,10 +62,9 @@ void TexturePrep(polygon_t *p, view_t *view)
   vector3 v;
   float h;
   float a;
-  view_t *t2, *t5;
   float c;
   vector3 o;
-  view_t *t6;
+  view_t *t0;
   if (_miplevel < 0)
     _miplevel = 0;
   _texture = ((byte *) p->texture) + p->texture->mipoffsets[_miplevel];
@@ -87,21 +85,17 @@ void TexturePrep(polygon_t *p, view_t *view)
   _vnodes = ((_currpoly->lightheight - 2) << 20) + 1;
   _unodes = 1 + ((_currpoly->lightwidth - 2) << 20);
   d.x = p->origin.x - view->origin.x;
-  t2 = view;
-  d.y = p->origin.y - t2->origin.y;
+  d.y = p->origin.y - view->origin.y;
   d.z = p->origin.z - view->origin.z;
-  t6 = view;
-  o.x = ((view->matrix[0][0] * d.x) + (t6->matrix[0][1] * d.y)) + (d.z * view->matrix[0][2]);
-  o.y = ((d.x * view->matrix[1][0]) + (view->matrix[1][1] * d.y)) + (view->matrix[1][2] * d.z);
-  o.z = ((view->matrix[2][0] * d.x) + (view->matrix[2][1] * d.y)) + (d.z * view->matrix[2][2]);
+  t0 = view;
+  o.x = ((view->matrix[0][0] * d.x) + (view->matrix[0][1] * d.y)) + (d.z * t0->matrix[0][2]);
+  o.y = ((d.x * view->matrix[1][0]) + (view->matrix[1][1] * d.y)) + (d.z * view->matrix[1][2]);
+  o.z = ((view->matrix[2][0] * d.x) + (view->matrix[2][1] * d.y)) + (view->matrix[2][2] * d.z);
   u.x = ((view->matrix[0][0] * p->uvec.x) + (view->matrix[0][1] * p->uvec.y)) + (view->matrix[0][2] * p->uvec.z);
-  t0 = p;
   u.y = ((view->matrix[1][0] * p->uvec.x) + (view->matrix[1][1] * p->uvec.y)) + (view->matrix[1][2] * p->uvec.z);
   u.z = (view->matrix[2][2] * p->uvec.z) + ((view->matrix[2][0] * p->uvec.x) + (view->matrix[2][1] * p->uvec.y));
-  t5 = view;
-  t1 = p;
-  v.x = ((t5->matrix[0][0] * t0->vvec.x) + (view->matrix[0][1] * p->vvec.y)) + (view->matrix[0][2] * p->vvec.z);
-  v.y = ((view->matrix[1][0] * p->vvec.x) + (view->matrix[1][1] * p->vvec.y)) + (view->matrix[1][2] * t1->vvec.z);
+  v.x = ((view->matrix[0][0] * p->vvec.x) + (view->matrix[0][1] * p->vvec.y)) + (view->matrix[0][2] * p->vvec.z);
+  v.y = ((view->matrix[1][0] * p->vvec.x) + (view->matrix[1][1] * p->vvec.y)) + (view->matrix[1][2] * p->vvec.z);
   v.z = ((view->matrix[2][0] * p->vvec.x) + (view->matrix[2][1] * p->vvec.y)) + (view->matrix[2][2] * p->vvec.z);
   VECTOR3_CrossProduct(&normal, &u, &v);
   c = (normal.z * view->dist) * 65536;
@@ -112,14 +106,14 @@ void TexturePrep(polygon_t *p, view_t *view)
   g = (o.z * u.x) - (o.x * u.z);
   dwdx = normal.x;
   h = (((o.x * u.y) - (o.y * u.x)) * view->dist) * 65536;
-  _fixed_dwdx = dwdx * 16777216;
+  _fixed_dwdx = 16777216 * dwdx;
   dudx = a * 65536;
   dudy = b * 65536;
   dudc = e * 65536;
   dwdy = normal.y;
   dvdx = f * 65536;
   dvdy = 65536 * g;
-  dvdc = h * 65536;
+  dvdc = 65536 * h;
   dwdc = c - ((dwdx * _xoff) + (dwdy * _yoff));
   dudc -= (dudx * _xoff) + (dudy * _yoff);
   dvdc -= (dvdx * _xoff) + (dvdy * _yoff);
@@ -127,6 +121,12 @@ void TexturePrep(polygon_t *p, view_t *view)
   wstep = dwdx * 524288;
   vstep = dvdx * 524288;
 }
+
+
+
+
+
+
 
 
 
