@@ -393,8 +393,8 @@ void CMAP_BuildMonochromeMap
       {
       r = pal[ 0 ];
       g = pal[ 1 ];
-      b = pal[ 2 ];
       ri = r / 256.0;
+      b = pal[ 2 ];
       gi = g / 256.0;
       bi = b / 256.0;
       intensity = ri * 0.299 + gi * 0.587 + bi * 0.114;
