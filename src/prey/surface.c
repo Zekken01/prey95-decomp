@@ -469,7 +469,11 @@ void SURFACE_Startup ( void )
    length = WAD_LumpLength( WAD_GetNumForName( "COLORMAP" ) );
    data = WAD_CacheLumpName( "COLORMAP", surfacezone, 1 );
    colormap = SafeMalloc( length + 0x1fff );
+#ifdef PREY_PORT
+   colormap = ( byte * )( ( ( uintptr_t )colormap + 0x1fff ) & ~( uintptr_t )0x1fff );
+#else
    colormap = ( byte * )( ( ( unsigned )colormap + 0x1fff ) & 0xffffe000 );
+#endif
    memcpy( colormap, data + 6, length );
    }
 

@@ -54,9 +54,20 @@ typedef struct
    int               numverts;
    vertex_t        **verts;
    vector3           normal;
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   int               unk18[ 17 ];
+   byte             *texture_;         // 0x5C
+   int               unk60[ 6 ];
+#else
    int               unk18[ 24 ];      // guess
+#endif
    byte             *shademap;         // 0x78
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   int              *shaderows_;       // 0x7C
+   int               unk80[ 12 ];
+#else
    int               unk7c[ 13 ];      // guess
+#endif
    } polygon_t;
 
 typedef struct node_s
@@ -65,7 +76,12 @@ typedef struct node_s
    short             numbackpolys;
    int               num;
    int               cell;
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   void             *unk0c;            // outcell / block
+   int               unk10[ 2 ];
+#else
    int               unk0c[ 3 ];
+#endif
    vector3           normal;
    float             dist;
    float             side;

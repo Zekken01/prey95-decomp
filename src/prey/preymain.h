@@ -10,9 +10,18 @@ typedef struct
 
 typedef struct
    {
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   int   data[ 8 ];
+   void *components_[ 3 ];
+#else
    int   data[ 11 ];
+#endif
    void *bsptree;   // guess
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   void *data2[ 5 ];      // polys, vertexrefs, vertices, cells, portals
+#else
    int   data2[ 5 ];
+#endif
    } world_t; // guess, 0x44 bytes
 
 extern byte *vid;

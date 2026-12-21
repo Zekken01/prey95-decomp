@@ -63,12 +63,20 @@ static LONG WINAPI CrashFilter( EXCEPTION_POINTERS *ep )
    SymSetOptions( SYMOPT_LOAD_LINES | SYMOPT_UNDNAME );
    SymInitialize( proc, NULL, TRUE );
    memset( &sf, 0, sizeof( sf ) );
+#ifdef _M_X64
+   sf.AddrPC.Offset = ctx.Rip;    sf.AddrPC.Mode = AddrModeFlat;
+   sf.AddrFrame.Offset = ctx.Rbp; sf.AddrFrame.Mode = AddrModeFlat;
+   sf.AddrStack.Offset = ctx.Rsp; sf.AddrStack.Mode = AddrModeFlat;
+#define WALK_MACHINE IMAGE_FILE_MACHINE_AMD64
+#else
    sf.AddrPC.Offset = ctx.Eip;    sf.AddrPC.Mode = AddrModeFlat;
    sf.AddrFrame.Offset = ctx.Ebp; sf.AddrFrame.Mode = AddrModeFlat;
    sf.AddrStack.Offset = ctx.Esp; sf.AddrStack.Mode = AddrModeFlat;
+#define WALK_MACHINE IMAGE_FILE_MACHINE_I386
+#endif
    for ( i = 0; i < 24; i++ )
       {
-      if ( !StackWalk64( IMAGE_FILE_MACHINE_I386, proc, GetCurrentThread(), &sf, &ctx, NULL,
+      if ( !StackWalk64( WALK_MACHINE, proc, GetCurrentThread(), &sf, &ctx, NULL,
                          SymFunctionTableAccess64, SymGetModuleBase64, NULL ) || !sf.AddrPC.Offset )
          break;
       PrintFrame( proc, sf.AddrPC.Offset );
@@ -91,6 +99,10 @@ __declspec( allocate( ".CRT$XCU" ) ) static int ( __cdecl *SetArgvInit )( void )
 /* ------------------------------------------------------------------------ */
 /* Software interrupts */
 
+/* FP_OFF() (i86.h) parks the full pointer here: EDI is only 32 bits wide,
+   which on x64 cannot hold the DPMI buffer's address. */
+void *prey_fp_pointer;
+
 int int386x( int intno, union REGS *in, union REGS *out, struct SREGS *seg )
    {
    (void)seg;
@@ -100,7 +112,7 @@ int int386x( int intno, union REGS *in, union REGS *out, struct SREGS *seg )
       {
       // DPMI "get free memory information": the first dword of the buffer at
       // ES:EDI is the largest free block. Report 64 MB; the rest stays unknown.
-      unsigned int *info = ( unsigned int * )( size_t )in->x.edi;
+      unsigned int *info = ( unsigned int * )prey_fp_pointer;
       memset( info, 0xff, 0x30 );
       info[ 0 ] = 64 * 1024 * 1024;
       out->x.cflag = 0;

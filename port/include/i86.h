@@ -19,7 +19,10 @@ struct SREGS { unsigned short es, cs, ss, ds, fs, gs; };
 int int386( int intno, union REGS *in, union REGS *out );
 int int386x( int intno, union REGS *in, union REGS *out, struct SREGS *seg );
 
+/* There are no segments. FP_OFF keeps the whole pointer for int386x, since
+   the 32-bit register fields cannot hold it in a 64-bit build. */
+extern void *prey_fp_pointer;
 #define FP_SEG( p ) ( 0 )
-#define FP_OFF( p ) ( ( unsigned int )( p ) )
+#define FP_OFF( p ) ( prey_fp_pointer = ( void * )( p ), 0u )
 
 #endif

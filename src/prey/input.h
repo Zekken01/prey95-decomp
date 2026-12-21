@@ -33,7 +33,16 @@ typedef struct
    int            numverts;     // 0x04
    void         **verts;        // 0x08
    vector3        normal;       // 0x0C
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   char           rest[ 0x5C - 0x18 ];
+   unsigned char *texture_;     // 0x5C
+   char           rest60[ 0x18 ];
+   unsigned char *shademap_;    // 0x78
+   int           *shaderows_;   // 0x7C
+   char           rest80[ 0xB0 - 0x80 ];
+#else
    char           rest[ 0xB0 - 0x18 ];
+#endif
    } polygon_t;                 // 0xB0
 
 typedef struct
@@ -41,7 +50,13 @@ typedef struct
    int         numpolys;        // 0x00
    int         numverts;        // 0x04
    int         numnodes;        // 0x08
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   int         pad[ 5 ];
+   void       *components_[ 3 ]; // 0x20
+   void       *nodes_;     // 0x2C
+#else
    int         pad[ 9 ];
+#endif
    polygon_t  *polys;           // 0x30
    } world_t;
 

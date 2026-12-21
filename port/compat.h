@@ -11,6 +11,8 @@
 #define _CRT_SECURE_NO_WARNINGS 1
 #define _CRT_NONSTDC_NO_WARNINGS 1
 
+#include <stdint.h>   /* uintptr_t for the few PREY_PORT pointer fixes */
+
 /* Watcom calling-convention / segment keywords: meaningless in a flat Win32 build */
 #define __interrupt
 #define __far

@@ -44,7 +44,7 @@ void RASTER_DrawBlockLine( void )
    uint32_t fs = ( uint32_t )RASTER_fracshift & 31;
    uint32_t ss = ( uint32_t )RASTER_shadeshift & 31;
    uint32_t vs = ( uint32_t )RASTER_vshift & 31;
-   uint32_t cmap = ( uint32_t )( uintptr_t )RASTER_colormap;
+   uintptr_t cmap = ( uintptr_t )RASTER_colormap;
    byte    *dest = RASTER_destptr;
    int      count = RASTER_count;
 
@@ -54,8 +54,8 @@ void RASTER_DrawBlockLine( void )
       uint32_t ui = u >> fs;
       uint32_t texofs = ( ( vi & ( uint32_t )RASTER_vand ) << vs ) + ( ui & ( uint32_t )RASTER_uand );
       uint32_t shadeofs = ( uint32_t )RASTER_vlookup[ vi >> ss ] + ( ui >> ss );
-      uint32_t hi = ( ( cmap >> 8 ) + RASTER_shademap[ shadeofs ] ) & 0xff;
-      byte    *row = ( byte * )( uintptr_t )( ( cmap & ~0xff00u ) | ( hi << 8 ) );
+      uintptr_t hi = ( ( cmap >> 8 ) + RASTER_shademap[ shadeofs ] ) & 0xff;
+      byte    *row = ( byte * )( ( cmap & ~( uintptr_t )0xff00 ) | ( hi << 8 ) );
 
       u += ( uint32_t )RASTER_ustep;
       v += ( uint32_t )RASTER_vstep;

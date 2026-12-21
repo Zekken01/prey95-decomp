@@ -116,8 +116,13 @@ typedef struct
    {
    vector3 p;
    vector3 tp;                  // guess
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   void   *proj_;               // projected vertex (actor.h, engine.h)
+   int     pad1c;
+#else
    float   sx;                  // guess
    float   sy;                  // guess
+#endif
    } vertex_t;
 
 typedef struct

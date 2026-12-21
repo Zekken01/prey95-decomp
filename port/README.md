@@ -1,19 +1,23 @@
 # Windows port (branch `port/windows`)
 
-A native 32-bit Windows build of the decompiled Prey 1995-11-09 prototype, running fullscreen
-(or in a window) through SDL2. The decompiled sources in `src/` are compiled **unchanged**; everything
-DOS-specific is replaced by the files in this folder. The matching Watcom build on `main` is
+A native Windows build (32-bit or 64-bit) of the decompiled Prey 1995-11-09 prototype, running fullscreen
+(or in a window) through SDL2. The decompiled sources in `src/` are compiled unchanged apart from a few
+`#ifdef PREY_PORT` blocks for 64-bit (below); everything DOS-specific is replaced by the files
+in this folder. The matching Watcom build on `main` is
 not affected.
 
 ## Build
 
-Needs Visual Studio 2022 (MSVC x86), CMake and the SDL2 VC development package
+Needs Visual Studio 2022 (MSVC x86 and/or x64), CMake and the SDL2 VC development package
 (`SDL2-devel-2.32.10-VC.zip` from github.com/libsdl-org/SDL), unpacked somewhere.
 
 ```
 cmake -S port -B build-port\vs -G "Visual Studio 17 2022" -A Win32 -DSDL2_DIR=<SDL2-2.32.10>\cmake
 cmake --build build-port\vs --config RelWithDebInfo
 ```
+
+For 64-bit, configure another folder with `-A x64` (e.g. `build-port\vs64`). `run.ps1 -Arch x64`
+builds and runs that one.
 
 The exe and `SDL2.dll` land in `build-port\vs\RelWithDebInfo\`.
 
@@ -48,6 +52,16 @@ commands), **Esc** or closing the window quits.
 call before defining them. Build flags mirror Watcom: unsigned `char` (`/J`), 1-byte packing
 (`/Zp1`, `control.c` `/Zp4`), x87 floating point (`/arch:IA32`).
 
+## 64-bit
+
+The headers describe the same game objects (polygons, BSP nodes, the world) several times, each
+naming only what its module uses and padding the rest with ints. On x64 a pointer grows to 8
+bytes, so padding that stood in for a pointer is given as a pointer under `#ifdef PREY_PORT`
+(`actor.h`, `engine.h`, `input.h`, `loader.h`, `preymain.h`); the colormap alignment in
+`surface.c` uses `uintptr_t`. `python -I port\layout.py` dumps every struct with clang for x86
+and x64 and reports any slot where two definitions disagree; it should print `0 mismatched slots`.
+x86 code uses x87 (`/arch:IA32`) so the precision switches work; x64 uses SSE, where they do nothing.
+
 ## Debugging
 
 - Crashes print the exception and a symbolised stack walk to stderr (needs the `.pdb`).
@@ -56,7 +70,6 @@ call before defining them. Build flags mirror Watcom: unsigned `char` (`/J`), 1-
 
 ## Not done yet
 
-- 64-bit build (pointer / `int` casts in the game code).
 - Joystick; mouse sensitivity is the DOS driver's 1 mickey per raw mouse count.
 - Pixel comparison against the original under DOSBox.
 - The original prints `goddamnit!` on stdout when its matrix round-trip check fails; that is the

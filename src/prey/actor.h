@@ -48,7 +48,15 @@ typedef struct           // 176 bytes
    vector3    normal;    // 3C
    float      pad1[ 4 ]; // 48
    float      d;         // 58
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   byte      *texture_;  // 5C
+   byte       pad60[ 0x18 ];
+   byte      *shademap_; // 78
+   int       *shaderows_; // 7C
+   byte       pad80[ 0xb0 - 0x80 ];
+#else
    byte       pad2[ 0xb0 - 0x5c ];
+#endif
    } polygon_t;   // guess
 
 typedef struct actor_s   // 88 bytes
@@ -102,7 +110,12 @@ typedef struct node_s    // 68 bytes
    float      walldist;  // 28
    float      dist;      // 2C
    polygon_t **polys;    // 30
+#ifdef PREY_PORT   /* pointer-sized members, so this agrees with the other headers on x64 */
+   polygon_t **backpolys_; // 34
+   int        positive_;   // 38
+#else
    int        pad3[ 2 ];
+#endif
    struct node_s *front; // 3C
    struct node_s *back;  // 40
    } node_t;   // guess
