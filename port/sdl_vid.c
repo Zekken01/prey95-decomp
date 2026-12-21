@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <SDL.h>
 
 typedef unsigned char byte;
@@ -209,9 +210,130 @@ void VID_Update( int x, int y )
    SDL_RenderPresent( renderer );
    }
 
+/*
+ * Demo pacing. A .DMO is one camera per rendered frame and playback copies
+ * one per frame drawn, with no timing, so it runs as fast as the machine
+ * draws. The original recorded at whatever rate its PC managed (~27-29 fps
+ * for MARK/TEST, ~71 for MARK2). That rate is measured from the demo itself:
+ * keyboard turning is exactly DEMO_TURN radians per 100 Hz tic (doubled when
+ * running), so in turning runs that contain an odd multiple (walking), turn
+ * angle / DEMO_TURN is the frame's tic count. Same method as port/demofps.py.
+ */
+extern int   demoplayback;
+extern byte *demobuffer;
+extern byte *demoend;
+
+#define DEMO_CAMERA  0x98
+#define DEMO_TURN    0.0401425739
+#define DEMO_DEFAULT 28.0
+
+static double DemoAngle( const byte *a, const byte *b )
+   {
+   const float *ra = ( const float * )( a + 0x0c ), *rb = ( const float * )( b + 0x0c );
+   double d = ra[ 0 ] * rb[ 0 ] + ra[ 1 ] * rb[ 1 ] + ra[ 2 ] * rb[ 2 ];
+
+   return acos( d > 1.0 ? 1.0 : d < -1.0 ? -1.0 : d );
+   }
+
+static double MeasureDemoFPS( const byte *buf, const byte *end )
+   {
+   long   frames = 0, tics = 0, runframes = 0, runtics = 0;
+   int    runodd = 0;
+   const byte *p;
+
+   for ( p = buf; p + 2 * DEMO_CAMERA <= end; p += DEMO_CAMERA )
+      {
+      double t = DemoAngle( p, p + DEMO_CAMERA ) / DEMO_TURN;
+      long   n = ( long )( t + 0.5 );
+
+      if ( n >= 1 && fabs( t - n ) < 0.02 )
+         {
+         runframes++;
+         runtics += n;
+         runodd |= ( int )( n & 1 );
+         continue;
+         }
+      if ( runodd )
+         {
+         frames += runframes;
+         tics += runtics;
+         }
+      runframes = runtics = 0;
+      runodd = 0;
+      }
+   if ( runodd )
+      {
+      frames += runframes;
+      tics += runtics;
+      }
+   if ( frames < 10 || !tics )
+      return DEMO_DEFAULT;
+   return 100.0 * frames / tics;
+   }
+
+static void PaceDemo( void )
+   {
+   static const byte *measured;
+   static double      period;
+   static Uint64      next;
+   Uint64             now, freq = SDL_GetPerformanceFrequency();
+
+   if ( !demoplayback || !demobuffer )
+      {
+      measured = NULL;
+      return;
+      }
+   if ( measured != demobuffer )                 // a new demo was loaded
+      {
+      double fps = MeasureDemoFPS( demobuffer, demoend );
+
+      measured = demobuffer;
+      period = freq / fps;
+      next = SDL_GetPerformanceCounter();
+      printf( "VID: demo recorded at about %.0f fps, playing at that rate\n", fps );
+      fflush( stdout );
+      }
+   next += ( Uint64 )period;
+   now = SDL_GetPerformanceCounter();
+   if ( next > now )
+      {
+      Uint64 ms = ( next - now ) * 1000 / freq;
+      if ( ms > 1 )
+         SDL_Delay( ( Uint32 )( ms - 1 ) );
+      while ( SDL_GetPerformanceCounter() < next )
+         ;
+      }
+   else if ( now - next > freq / 4 )             // fell far behind: do not race to catch up
+      next = now;
+   }
+
+/* Debug aid: PREY_FPS=1 prints the frame rate once a second. */
+static void CountFPS( void )
+   {
+   static int    on = -1, count;
+   static Uint32 start;
+   Uint32        now;
+
+   if ( on < 0 )
+      on = SDL_getenv( "PREY_FPS" ) != NULL;
+   if ( !on )
+      return;
+   now = SDL_GetTicks();
+   count++;
+   if ( now - start >= 1000 )
+      {
+      printf( "VID: %d fps%s\n", count, demoplayback ? " (demo)" : "" );
+      fflush( stdout );
+      count = 0;
+      start = now;
+      }
+   }
+
 void VID_UpdateScreen( void )
    {
    VID_Update( 0, 0 );
+   PaceDemo();
+   CountFPS();
    }
 
 void VID_NormalizePalette( byte *pal )

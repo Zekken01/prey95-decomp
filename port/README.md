@@ -62,11 +62,21 @@ bytes, so padding that stood in for a pointer is given as a pointer under `#ifde
 and x64 and reports any slot where two definitions disagree; it should print `0 mismatched slots`.
 x86 code uses x87 (`/arch:IA32`) so the precision switches work; x64 uses SSE, where they do nothing.
 
+## Demo speed
+
+A `.DMO` is one camera per rendered frame, and playback copies one per frame drawn with no
+timing, so it runs as fast as the machine draws. `sdl_vid.c` measures each demo's recording
+rate when it starts and paces playback to it. Keyboard turning is exactly 0.0401425739 rad per
+100 Hz tic (twice that running), so turn angle per frame gives the tics per frame.
+`python -I port\demofps.py orig\*.DMO` prints the same measurement: about 29 fps for `MARK`,
+27 for `TEST` and 71 for `MARK2`.
+
 ## Debugging
 
 - Crashes print the exception and a symbolised stack walk to stderr (needs the `.pdb`).
 - `PREY_SHOT=n` writes frame *n* to `shot.bmp`; with `PREY_SHOT_EXIT=1` the game then quits.
   `port\shot.ps1 -Frame n -Keys W,W` runs it, sends key presses and saves a 3x PNG.
+- `PREY_FPS=1` prints the frame rate once a second.
 
 ## Not done yet
 
