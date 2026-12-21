@@ -1,7 +1,7 @@
 # Windows port (branch `port/windows`)
 
-A native 32-bit Windows build of the decompiled Prey 1995-11-09 prototype, running in a window
-through SDL2. The decompiled sources in `src/` are compiled **unchanged**; everything
+A native 32-bit Windows build of the decompiled Prey 1995-11-09 prototype, running fullscreen
+(or in a window) through SDL2. The decompiled sources in `src/` are compiled **unchanged**; everything
 DOS-specific is replaced by the files in this folder. The matching Watcom build on `main` is
 not affected.
 
@@ -24,6 +24,10 @@ Put `prey95.exe` and `SDL2.dll` in a folder with the original game data (`MACT.W
 (the game adds `.bsp`). `port\run.ps1` does the build, copies everything into `build-port\run`
 next to the data from `orig\`, and starts it.
 
+It starts fullscreen at desktop resolution (the 320x200 picture kept at 4:3) with the mouse
+captured; `-window` starts it in a 960x720 window, and **Alt+Enter** switches between the two.
+The mouse turns the view; it is released when the window loses focus (Alt+Tab).
+
 Controls are the prototype's own: arrow keys move/turn, **W** cycles wireframe / solid / textured,
 **Tab** opens the console (`play mark`, `play mark2`, `play test` play the demos; `help` lists
 commands), **Esc** or closing the window quits.
@@ -32,7 +36,7 @@ commands), **Esc** or closing the window quits.
 
 | Original | Port |
 |---|---|
-| `vidmsdos.c` (VGA mode 13h, int 33h mouse) | `sdl_vid.c`: 320x200 8-bit buffer shown at 4:3 in a resizable 960x720 window; SDL mouse |
+| `vidmsdos.c` (VGA mode 13h, int 33h mouse) | `sdl_vid.c`: 320x200 8-bit buffer shown at 4:3, fullscreen or windowed; relative (captured) SDL mouse |
 | `keyboard.c` (int 9 handler) | `sdl_kb.c`: the original key queue and ASCII tables, fed from SDL key events mapped to PC set-1 scan codes |
 | `task_man.c` (PIT interrupt scheduler) | `sdl_timer.c`: one thread servicing tasks from the performance counter; `time_dos.c` runs unchanged on top |
 | `raster.asm` (self-modifying span loops) | `raster_c.c` |
@@ -53,7 +57,7 @@ call before defining them. Build flags mirror Watcom: unsigned `char` (`/J`), 1-
 ## Not done yet
 
 - 64-bit build (pointer / `int` casts in the game code).
-- Fullscreen, mouse capture, joystick.
+- Joystick; mouse sensitivity is the DOS driver's 1 mickey per raw mouse count.
 - Pixel comparison against the original under DOSBox.
 - The original prints `goddamnit!` on stdout when its matrix round-trip check fails; that is the
   game's own debug output, not a port error.

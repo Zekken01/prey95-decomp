@@ -34,6 +34,7 @@ typedef struct
    } vidinfo_t;
 
 void KB_PortKeyEvent( SDL_Scancode sc, boolean down );   // sdl_kb.c
+void KB_ClearKeysDown( void );
 extern volatile byte KB_KeyDown[];
 
 static byte display_buffer[ SCREENWIDTH * SCREENHEIGHT ];
@@ -61,16 +62,48 @@ static void Fatal( const char *what )
    exit( 1 );
    }
 
+/* Fullscreen (at desktop resolution) unless -window is on the command line;
+   Alt+Enter toggles. The mouse is captured (relative mode) while the window
+   has focus, so it turns the view like the DOS mouse driver did. */
+static boolean StartWindowed( void )
+   {
+   int i;
+
+   for ( i = 1; i < __argc; i++ )
+      {
+      if ( !SDL_strcasecmp( __argv[ i ], "-window" ) || !SDL_strcasecmp( __argv[ i ], "-windowed" ) )
+         return true;
+      }
+   return false;
+   }
+
+static void CaptureMouse( boolean on )
+   {
+   SDL_SetRelativeMouseMode( on ? SDL_TRUE : SDL_FALSE );
+   SDL_SetWindowGrab( window, on ? SDL_TRUE : SDL_FALSE );
+   }
+
+static void ToggleFullscreen( void )
+   {
+   Uint32 flags = SDL_GetWindowFlags( window );
+
+   SDL_SetWindowFullscreen( window, ( flags & SDL_WINDOW_FULLSCREEN_DESKTOP ) ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP );
+   }
+
 static void OpenWindow( void )
    {
+   Uint32 flags = SDL_WINDOW_RESIZABLE;
+
    if ( window )
       return;
    if ( SDL_InitSubSystem( SDL_INIT_VIDEO | SDL_INIT_EVENTS ) )
       Fatal( "SDL_Init" );
+   if ( !StartWindowed() )
+      flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
    window = SDL_CreateWindow( "Prey (1995-11-09 prototype)",
                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                               SCREENWIDTH * WINDOWSCALE, 240 * WINDOWSCALE,
-                              SDL_WINDOW_RESIZABLE );
+                              flags );
    if ( !window )
       Fatal( "SDL_CreateWindow" );
    renderer = SDL_CreateRenderer( window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC );
@@ -85,6 +118,8 @@ static void OpenWindow( void )
                                 SCREENWIDTH, SCREENHEIGHT );
    if ( !texture )
       Fatal( "SDL_CreateTexture" );
+   SDL_ShowCursor( SDL_DISABLE );
+   CaptureMouse( true );
    }
 
 void VID_Init( byte *palette, int videotype, int videosize )
@@ -230,8 +265,23 @@ void ServiceEvents( void )
             KB_KeyDown[ 1 ] = 1;
             break;
          case SDL_KEYDOWN:
+            if ( ev.key.keysym.scancode == SDL_SCANCODE_RETURN && ( ev.key.keysym.mod & KMOD_ALT ) )
+               {
+               if ( !ev.key.repeat )
+                  ToggleFullscreen();
+               break;
+               }
             if ( !ev.key.repeat )
                KB_PortKeyEvent( ev.key.keysym.scancode, true );
+            break;
+         case SDL_WINDOWEVENT:
+            if ( ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED )
+               CaptureMouse( true );
+            else if ( ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST )
+               {
+               CaptureMouse( false );
+               KB_ClearKeysDown();      // no stuck keys after Alt+Tab
+               }
             break;
          case SDL_KEYUP:
             KB_PortKeyEvent( ev.key.keysym.scancode, false );
