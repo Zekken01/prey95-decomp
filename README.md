@@ -128,7 +128,7 @@ Findings:
 | `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
 | `InstantiateBlockActor` | prey/actor | 19 | `v` and a 4-byte hole swap stack slots (0x3C/0x4C) |
 | `SURFACE_MungeShadeMap` | prey/surface | 99 | register allocation in the inner loop (i, row pointers, shade) |
-| `CMAP_BuildMonochromeMap` | libmact/clrmap | 123 | prologue: `start` loaded once into a temp; map pointer timing |
+| `CMAP_BuildMonochromeMap` | libmact/clrmap | 4 | two stack slots swapped (the int temps for `red` and `green`) |
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 

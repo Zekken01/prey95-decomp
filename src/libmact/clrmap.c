@@ -375,34 +375,31 @@ void CMAP_BuildMonochromeMap
    byte   palend
    )
    {
-   byte  *map;
-   double r;
-   double g;
-   byte  *pal;
    double b;
    int    i;
-   double gi;      // guess: gi/bi/ri are per-channel temps; with intensity their
-   double bi;      // guess: stack slots fill the exe's frame (declaration order sets
-   double ri;      // guess: the slot order)
-   double intensity;
+   byte  *map;
    rgb_t  color;
-   *colormap = SafeMalloc( 1 + end - start );
-   pal = palette;
-   pal += 3 * start;
+   double intensity;
+   double bi;
+   double ri;
+   double gi;
+   double r;
+   double g;
+
+   *colormap = SafeMalloc( end - start + 1 );
    for ( i = start; i <= end; i++ )
       {
-      r = pal[ 0 ];
-      g = pal[ 1 ];
+      map = &( *colormap )[ i - start ];
+      r = palette[ i * 3 ];
+      g = palette[ i * 3 + 1 ];
+      b = palette[ i * 3 + 2 ];
       ri = r / 256.0;
-      b = pal[ 2 ];
       gi = g / 256.0;
       bi = b / 256.0;
       intensity = ri * 0.299 + gi * 0.587 + bi * 0.114;
-      map = &( *colormap )[ i - start ];
       r = red * intensity;
       g = green * intensity;
       b = blue * intensity;
-      pal += 3;
       color.r = r;
       color.g = g;
       color.b = b;
@@ -414,6 +411,8 @@ void CMAP_BuildMonochromeMap
 = CMAP_GetIntensity
 =================
 */
+
+
 byte CMAP_GetIntensity ( byte  color, byte  target, byte *palette, int   numshades ) {
    int    g1;
    int    best;
@@ -427,6 +426,7 @@ byte CMAP_GetIntensity ( byte  color, byte  target, byte *palette, int   numshad
    int    r2;
    double dist;
    double shade; double gf; int    i; int    b1; int    g2;
+
    r1 = palette[ color * 3 + 0 ];
    g1 = palette[ color * 3 + 1 ];
    b1 = palette[ color * 3 + 2 ];
