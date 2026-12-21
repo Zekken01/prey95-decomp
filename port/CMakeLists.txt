@@ -48,6 +48,9 @@ if(MSVC)
   )
   # control.c was built with -zp4 in the original
   set_source_files_properties(${ROOT}/src/libmact/control.c PROPERTIES COMPILE_OPTIONS "/Zp4")
+  # port files include windows.h / SDL.h, which need the normal packing
+  set_source_files_properties(compat.c watcom_aux.c raster_c.c sdl_vid.c sdl_kb.c sdl_timer.c
+    PROPERTIES COMPILE_OPTIONS "/Zp8")
   set_target_properties(prey95 PROPERTIES LINK_FLAGS "/SUBSYSTEM:CONSOLE")
 endif()
 
