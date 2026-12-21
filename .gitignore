@@ -10,3 +10,4 @@ ida/batch.log
 __pycache__/
 build/
 build-port/
+*.err
