@@ -9,14 +9,14 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 441 / 445. Modules fully matching (code + data): 27 / 30 (71.5% of code bytes).
+Functions matching: 442 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
 | prey/engine | 37 | 35 | 0x2860 | no | yes | started |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
-| prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
+| prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
 | prey/surface | 12 | 12 | 0x860 | yes | yes | MATCH |
 | prey/texture | 10 | 9 | 0xC10 | no | yes | started |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
@@ -114,9 +114,9 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 441 of 445 functions byte-identical
+- [x] 442 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 4 functions below
+- [ ] The 3 functions below
 - [ ] Line numbers: 5224 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
@@ -125,7 +125,6 @@ Findings:
 | Function | Module | Bytes off | What differs |
 |---|---|---|---|
 | `SkyTextureSpan` | prey/engine | 4 | two scratch stack slots; every instruction matches |
-| `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 
