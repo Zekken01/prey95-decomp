@@ -1,0 +1,59 @@
+# Windows port (branch `port/windows`)
+
+A native 32-bit Windows build of the decompiled Prey 1995-11-09 prototype, running in a window
+through SDL2. The decompiled sources in `src/` are compiled **unchanged**; everything
+DOS-specific is replaced by the files in this folder. The matching Watcom build on `main` is
+not affected.
+
+## Build
+
+Needs Visual Studio 2022 (MSVC x86), CMake and the SDL2 VC development package
+(`SDL2-devel-2.32.10-VC.zip` from github.com/libsdl-org/SDL), unpacked somewhere.
+
+```
+cmake -S port -B build-port\vs -G "Visual Studio 17 2022" -A Win32 -DSDL2_DIR=<SDL2-2.32.10>\cmake
+cmake --build build-port\vs --config RelWithDebInfo
+```
+
+The exe and `SDL2.dll` land in `build-port\vs\RelWithDebInfo\`.
+
+## Run
+
+Put `prey95.exe` and `SDL2.dll` in a folder with the original game data (`MACT.WAD`,
+`DEMO4.BSP`, `DEMO4.BIN`, `*.DMO`, `PREY.CFG`, `CLIP.DAT`) and run `prey95 DEMO4`
+(the game adds `.bsp`). `port\run.ps1` does the build, copies everything into `build-port\run`
+next to the data from `orig\`, and starts it.
+
+Controls are the prototype's own: arrow keys move/turn, **W** cycles wireframe / solid / textured,
+**Tab** opens the console (`play mark`, `play mark2`, `play test` play the demos; `help` lists
+commands), **Esc** or closing the window quits.
+
+## What replaces what
+
+| Original | Port |
+|---|---|
+| `vidmsdos.c` (VGA mode 13h, int 33h mouse) | `sdl_vid.c`: 320x200 8-bit buffer shown at 4:3 in a resizable 960x720 window; SDL mouse |
+| `keyboard.c` (int 9 handler) | `sdl_kb.c`: the original key queue and ASCII tables, fed from SDL key events mapped to PC set-1 scan codes |
+| `task_man.c` (PIT interrupt scheduler) | `sdl_timer.c`: one thread servicing tasks from the performance counter; `time_dos.c` runs unchanged on top |
+| `raster.asm` (self-modifying span loops) | `raster_c.c` |
+| `precise.asm`, `joystick.asm`, `#pragma aux` helpers | `watcom_aux.c` (`_controlfp` precision, no joystick, exact `FixedMul`/`FixedDiv` rounding) |
+| `dos.h`, `i86.h`, `conio.h`, `int386`, DPMI | `include/` stand-ins + `compat.c` |
+
+`compat.h` is force-included into every file: it renames MSVC's intrinsic `inp`/`outp`
+(engine.c's `FILE *outp` keeps working), adds `F_OK`, and declares the two functions the sources
+call before defining them. Build flags mirror Watcom: unsigned `char` (`/J`), 1-byte packing
+(`/Zp1`, `control.c` `/Zp4`), x87 floating point (`/arch:IA32`).
+
+## Debugging
+
+- Crashes print the exception and a symbolised stack walk to stderr (needs the `.pdb`).
+- `PREY_SHOT=n` writes frame *n* to `shot.bmp`; with `PREY_SHOT_EXIT=1` the game then quits.
+  `port\shot.ps1 -Frame n -Keys W,W` runs it, sends key presses and saves a 3x PNG.
+
+## Not done yet
+
+- 64-bit build (pointer / `int` casts in the game code).
+- Fullscreen, mouse capture, joystick.
+- Pixel comparison against the original under DOSBox.
+- The original prints `goddamnit!` on stdout when its matrix round-trip check fails; that is the
+  game's own debug output, not a port error.

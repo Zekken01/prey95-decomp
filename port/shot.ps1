@@ -22,7 +22,7 @@ if ( $Keys.Count ) {
   $p.Refresh(); $h = $p.MainWindowHandle
   foreach ( $k in $Keys ) {
     $vk = [uint32][char]$k.ToUpper()[0]
-    if ( $k.Length -gt 1 ) { $vk = @{ UP = 0x26; DOWN = 0x28; LEFT = 0x25; RIGHT = 0x27; SPACE = 0x20; ENTER = 0x0d; ESC = 0x1b }[ $k.ToUpper() ] }
+    if ( $k.Length -gt 1 ) { $vk = @{ UP = 0x26; DOWN = 0x28; LEFT = 0x25; RIGHT = 0x27; SPACE = 0x20; ENTER = 0x0d; ESC = 0x1b; TAB = 0x09 }[ $k.ToUpper() ] }
     $sc = [PW]::MapVirtualKey( $vk, 0 )
     [PW]::PostMessage( $h, 0x100, [IntPtr]$vk, [IntPtr]( 1 -bor ( $sc -shl 16 ) ) ) | Out-Null
     Start-Sleep -Milliseconds 150
