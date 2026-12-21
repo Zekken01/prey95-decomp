@@ -6,8 +6,8 @@ typedef int boolean;
 typedef struct
    {
    byte  width;
-   byte  height;
-   short offsets[ 1 ];
+   byte  height; short unused;
+   short offsets[ 4 ];
    } texture_t;    // guess
 
 extern void   Error( char *error, ... );
@@ -115,20 +115,18 @@ void SURFACE_CalculateBlock
    byte mip,
    int stride
    )
-
    {
-   int  mask;
-   byte *cmap;
-   int  i;
    byte *src;
-   byte *texdata;
-   byte *d;
    int  idx;
+   byte *cmap;
+   int  mask;
    byte texel;
+   byte *d;
+   byte *texdata;
    int  j;
+   int  i;
+   src = &prelitmap[ shadeid << 8 ]; texdata = ( byte * )tex + tex->offsets[ mip ];
 
-   src = prelitmap + ( shadeid << 8 );
-   texdata = ( byte * )tex + ( *( int * )&tex->offsets[ mip ] >> 16 );
    mask = ( ( tex->height >> mip ) * ( tex->width >> mip ) ) - 1;
 
    for( j = 0; j < height; j++ )
@@ -137,11 +135,14 @@ void SURFACE_CalculateBlock
       d = dest;
       for( i = 0; i < width; i++ )
          {
-         texel = texdata[ idx & mask ];
-         cmap = colormap + ( ( *src >> 3 ) << 8 );
-         src++;
+
+
+         texel = texdata[ idx++ & mask ];
+
+         cmap = colormap + ( ( *src++ >> 3 ) << 8 );
          *d++ = cmap[ texel ];
-         idx++;
+
+
          }
       index += tex->width >> mip;
       dest += stride;
@@ -168,13 +169,13 @@ void SURFACE_CalculateShadeBlock
    )
 
    {
+   byte texel;
    byte *texdata;
    byte *cmap;
    int  size;
    int  j;
    int  i;
-
-   texdata = ( byte * )tex + ( *( int * )&tex->offsets[ mip ] >> 16 );
+   texdata = ( byte * )tex + tex->offsets[ mip ];
    cmap = colormap + ( shade << 8 );
    size = BLOCKSIZE >> mip;
 
@@ -182,7 +183,8 @@ void SURFACE_CalculateShadeBlock
       {
       for( i = 0; i < size; i++ )
          {
-         *dest++ = cmap[ texdata[ index++ & mask ] ];
+         texel = texdata[ index++ & mask ];
+         *dest++ = cmap[ texel ];
          }
       index += ( tex->width >> mip ) - size;
       dest += stride - size;
@@ -196,8 +198,6 @@ void SURFACE_CalculateShadeBlock
 =
 =================
 */
-
-
 void SURFACE_Create( byte *shades, byte **surface, texture_t *tex, float x1, float y1, float x2, float y2, int mip )
    {
    int   mh, xblocks;
