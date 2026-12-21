@@ -494,18 +494,18 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    float    posx, nexty;
    float    nextx;
    float    posy;
+   byte     texel;
    int      xblock;
    float    incz;
-   byte     texel;
    int      j;
    int      y;
+   int      v2;
    int      i;
    int      v;
    int      u2;
    int      nextu;
    int      dv;
    int      du;
-   int      v2;
    int      nextv;
    int      ustep;
    byte    *dest;
@@ -561,7 +561,7 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
          vstep = ( nextv - v ) >> 6;
          for ( j = 0; j < 64; j++, dest++ )
             {
-            *dest = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+            *dest = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
             u += ustep;
             v += vstep;
             }
@@ -580,7 +580,7 @@ test:
       }
    for ( ; i <= xend; i++ )
       {
-      *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
+      *dest++ = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
       u += du;
       v += dv;
       }

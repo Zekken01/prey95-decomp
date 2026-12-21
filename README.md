@@ -124,7 +124,7 @@ Findings:
 
 | Function | Module | Bytes off | What differs |
 |---|---|---|---|
-| `SkyTextureSpan` | prey/engine | 6 | u/v registers swapped in the middle loop's texel index |
+| `SkyTextureSpan` | prey/engine | 3 | direction of one add in the middle loop's texel index |
 | `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
 | `SaveLBM` | libmact/lbmlib | 8 | parameter store order; `and edx,1` where the exe has `test dl,1` |
 | `SURFACE_CalculateBlock` | prey/surface | 11 | stack slot order of six spilled locals |
