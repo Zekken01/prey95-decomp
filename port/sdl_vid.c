@@ -122,6 +122,40 @@ void VID_GetBuffer( void )
    {
    }
 
+/* Debug aid: PREY_SHOT=n writes frame n to shot.bmp (PREY_SHOT_EXIT=1 then quits). */
+static void DumpFrame( void )
+   {
+   static int frame, target = -2;
+   SDL_Surface *s;
+   int i;
+
+   if ( target == -2 )
+      {
+      const char *e = SDL_getenv( "PREY_SHOT" );
+      target = e ? SDL_atoi( e ) : -1;
+      }
+   if ( target < 0 || frame++ != target )
+      return;
+   s = SDL_CreateRGBSurfaceWithFormat( 0, SCREENWIDTH, SCREENHEIGHT, 8, SDL_PIXELFORMAT_INDEX8 );
+   for ( i = 0; i < 256; i++ )
+      {
+      SDL_Color c;
+      c.r = ( rgbpal[ i ] >> 16 ) & 0xff;
+      c.g = ( rgbpal[ i ] >> 8 ) & 0xff;
+      c.b = rgbpal[ i ] & 0xff;
+      c.a = 0xff;
+      SDL_SetPaletteColors( s->format->palette, &c, i, 1 );
+      }
+   for ( i = 0; i < SCREENHEIGHT; i++ )
+      memcpy( ( byte * )s->pixels + i * s->pitch, vid.buffer + i * SCREENWIDTH, SCREENWIDTH );
+   SDL_SaveBMP( s, "shot.bmp" );
+   SDL_FreeSurface( s );
+   printf( "VID: frame %d written to shot.bmp\n", target );
+   fflush( stdout );
+   if ( SDL_getenv( "PREY_SHOT_EXIT" ) )
+      KB_KeyDown[ 1 ] = 1;
+   }
+
 void VID_Update( int x, int y )
    {
    int i;
@@ -131,6 +165,7 @@ void VID_Update( int x, int y )
    vid_flushall = false;
    if ( !texture )
       return;
+   DumpFrame();
    for ( i = 0; i < SCREENWIDTH * SCREENHEIGHT; i++ )
       pixels[ i ] = rgbpal[ vid.buffer[ i ] ];
    SDL_UpdateTexture( texture, NULL, pixels, SCREENWIDTH * sizeof( Uint32 ) );

@@ -2,7 +2,7 @@
 #ifndef PREY_PORT_CONIO_H
 #define PREY_PORT_CONIO_H
 
+/* compat.h renames inp to prey_inp (outp is never called by the compiled files) */
 unsigned inp( unsigned port );
-unsigned outp( unsigned port, unsigned value );
 
 #endif

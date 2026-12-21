@@ -24,9 +24,10 @@
 /* Watcom's global argv; set from the CRT's __argv before main runs (compat.c) */
 extern char **_argv;
 
-/* MSVC treats inp/outp as intrinsics, and engine.c has a FILE *outp */
+/* MSVC treats inp/outp as intrinsics. Only control.c calls inp(); outp is
+   engine.c's FILE * for clip.dat, so it just gets a name of its own. */
 #define inp  prey_inp
-#define outp prey_outp
+#define outp prey_clipfile
 
 /* Watcom's io.h has access() modes; MSVC's has the function only */
 #define F_OK 0
