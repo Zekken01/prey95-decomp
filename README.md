@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 440 / 445. Modules fully matching (code + data): 26 / 30 (63.1% of code bytes).
+Functions matching: 441 / 445. Modules fully matching (code + data): 27 / 30 (71.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -24,7 +24,7 @@ Functions matching: 440 / 445. Modules fully matching (code + data): 26 / 30 (63
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
 | prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
-| prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
+| prey/actor | 30 | 30 | 0x17D0 | yes | yes | MATCH |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
 | libmact/clrmap | 11 | 11 | 0x8D7 | yes | yes | MATCH |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
@@ -114,10 +114,10 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 440 of 445 functions byte-identical
+- [x] 441 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 7 functions below
-- [ ] Line numbers: 5093 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] The 4 functions below
+- [ ] Line numbers: 5224 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
 ### Not matching yet
@@ -126,7 +126,6 @@ Findings:
 |---|---|---|---|
 | `SkyTextureSpan` | prey/engine | 3 | direction of one add in the middle loop's texel index |
 | `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
-| `InstantiateBlockActor` | prey/actor | 19 | `v` and a 4-byte hole swap stack slots (0x3C/0x4C) |
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 

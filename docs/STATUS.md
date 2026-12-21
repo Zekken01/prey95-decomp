@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 440 / 445. Modules fully matching (code + data): 26 / 30 (63.1% of code bytes).
+Functions matching: 441 / 445. Modules fully matching (code + data): 27 / 30 (71.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Functions matching: 440 / 445. Modules fully matching (code + data): 26 / 30 (63
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
 | prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
-| prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
+| prey/actor | 30 | 30 | 0x17D0 | yes | yes | MATCH |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
 | libmact/clrmap | 11 | 11 | 0x8D7 | yes | yes | MATCH |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
