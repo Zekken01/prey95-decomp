@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54.5% of code bytes).
+Functions matching: 436 / 445. Modules fully matching (code + data): 24 / 30 (57.0% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -34,7 +34,7 @@ Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
-| libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
+| libmact/lbmlib | 5 | 5 | 0x720 | yes | yes | MATCH |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 21 | 0x7D0 | yes | yes | MATCH |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
@@ -114,10 +114,10 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 435 of 445 functions byte-identical
+- [x] 436 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 10 functions below
-- [ ] Line numbers: 4967 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] The 9 functions below
+- [ ] Line numbers: 5027 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
 ### Not matching yet
@@ -126,7 +126,6 @@ Findings:
 |---|---|---|---|
 | `SkyTextureSpan` | prey/engine | 3 | direction of one add in the middle loop's texel index |
 | `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
-| `SaveLBM` | libmact/lbmlib | 8 | parameter store order; `and edx,1` where the exe has `test dl,1` |
 | `SURFACE_CalculateBlock` | prey/surface | 11 | stack slot order of six spilled locals |
 | `InstantiateBlockActor` | prey/actor | 19 | `v` and a 4-byte hole swap stack slots (0x3C/0x4C) |
 | `SURFACE_CalculateShadeBlock` | prey/surface | 43 | `j` and the hoisted `stride - size` temp swap slots |

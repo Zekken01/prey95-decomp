@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54.5% of code bytes).
+Functions matching: 436 / 445. Modules fully matching (code + data): 24 / 30 (57.0% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
-| libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
+| libmact/lbmlib | 5 | 5 | 0x720 | yes | yes | MATCH |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 21 | 0x7D0 | yes | yes | MATCH |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
