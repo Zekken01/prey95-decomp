@@ -1620,7 +1620,7 @@ def scores(obj, mod, func):
     bad = sum(1 for i in range(n) if i not in mask and (i >= len(got) or got[i] != want[i]))
     bad += max(0, len(got) - n)
     if INSN:
-        g = bytes(want[k] if k in mask and k < n else got[k] for k in range(len(got)))
+        g = bytes(0x11 if k in mask else got[k] for k in range(len(got)))
         a, b = insns(want), insns(g)
         same = sum(x.size for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
         return 8 * (max(len(a), len(b)) - same) + min(bad, 7 + T.score(obj, mod, func) // 4), bad
@@ -1631,9 +1631,10 @@ INSN = False
 
 
 def insns(code):
-    """Instruction list with stack displacements and branch targets masked (--insn)."""
+    """Instruction list with stack displacements, branch targets and linked addresses masked (--insn)."""
     return [i.mnemonic if i.mnemonic[0] == 'j' or i.mnemonic == 'call' else
-            i.mnemonic + ' ' + re.sub(r'\[esp[^\]]*\]', '[S]', i.op_str) for i in CS.disasm(code, 0)]
+            i.mnemonic + ' ' + re.sub(r'(?<![\w])0x[0-9a-f]{5,8}\b|(?<=\[)0x[0-9a-f]+(?=\])', 'G',
+                                      re.sub(r'\[esp[^\]]*\]', '[S]', i.op_str)) for i in CS.disasm(code, 0)]
 
 
 def compare_counts(obj, mod):

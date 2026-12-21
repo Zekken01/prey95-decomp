@@ -482,37 +482,36 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
 */
 void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    {
-   vector3  ray;
-   int      x;
+   int      vstep;
+   float    nexty;
    long     xend;
+   int      y;
+   int      x;
+   float    nextz;
+   unsigned index;
    vector3  screen;
    float    incx;
-   float    incy;
-   int      u;
-   float    posz;
-   float    nextz;
-   float    posx, nexty;
-   float    nextx;
-   float    posy;
-   byte     texel;
-   int      xblock;
-   float    incz;
+   int      u2;
    int      j;
-   int      y;
    int      v2;
+   int      ustep;
+   float    incz;
+   byte    *dest;
+   int      du;
    int      i;
    int      v;
-   int      u2;
+   byte     texel;
+   float    nextx;
+   float    incy;
+   vector3  ray;
+   int      xblock;
    int      nextu;
+   int      u;
    int      dv;
-   int      du;
    int      nextv;
-   int      ustep;
-   byte    *dest;
-   int      vstep;
    x = x1 >> 16;
-   xend = x2 >> 16;
    y = y1 >> 16;
+   xend = x2 >> 16;
    xblock = x & ~63;
    screen.x = xblock - 160;
    screen.y = y - 100;
@@ -536,54 +535,38 @@ void SkyTextureSpan( int x1, int y1, int x2, int y2 )
    u += FixedMul( ( x - xblock ) << 16, du );
    v += FixedMul( ( x - xblock ) << 16, dv );
    dest = display_buffer + ylookup[ y ] + x;
-   if ( xend < xblock + 64 )
-      i = x;
-   else
+   if ( xblock + 64 > xend )
       {
       i = x;
-      while ( i < xblock + 64 )
-         {
-         *dest++ = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];   // guess: texel temp
-         u += du;
-         v += dv;
-         i++;
-         }
+      }
+   else
+      {
+      for ( i = x; i < xblock + 64; i++ )
+         { index = ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095; *dest++ = texel = skytexture[ index ]; u += du; v += dv; }
       u = u2;
       v = v2;
-      goto test;   // guess: the loop test is reached by a jump, so the source had one there
-      do
+      for ( ; xend - i >= 64; i += 64 )
          {
-         nextx = posx;
-         nexty = posy;
-         nextz = posz;
-         GetSkyUV( posx, posy, posz, &nextu, &nextv );
+         nextx += incx;
+         nexty += incy;
+         nextz += incz;
+         GetSkyUV( nextx, nexty, nextz, &nextu, &nextv );
          ustep = ( nextu - u ) >> 6;
          vstep = ( nextv - v ) >> 6;
          for ( j = 0; j < 64; j++, dest++ )
-            {
-            *dest = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
-            u += ustep;
-            v += vstep;
-            }
+            { *dest = skytexture[ index = ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ]; u += ustep; v += vstep; }
          u = nextu;
          v = nextv;
-         i += 64;
-test:
-         posx = nextx + incx;
-         posy = nexty + incy;
-         posz = nextz + incz;
          }
-      while ( xend - i >= 64 );
-      GetSkyUV( posx, posy, posz, &u2, &v2 );
+         nextx += incx;
+         nexty += incy;
+         nextz += incz;
+      GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
       du = ( u2 - u ) >> 6;
       dv = ( v2 - v ) >> 6;
       }
    for ( ; i <= xend; i++ )
-      {
-      *dest++ = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
-      u += du;
-      v += dv;
-      }
+      { index = ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ); index &= 4095; *dest++ = texel = skytexture[ index ]; u += du; v += dv; }
    }
 /*
 ===================
@@ -602,6 +585,23 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
    cr = cos( -roll );
    sr = sin( -roll );

@@ -124,7 +124,7 @@ Findings:
 
 | Function | Module | Bytes off | What differs |
 |---|---|---|---|
-| `SkyTextureSpan` | prey/engine | 3 | direction of one add in the middle loop's texel index |
+| `SkyTextureSpan` | prey/engine | 4 | two scratch stack slots; every instruction matches |
 | `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
