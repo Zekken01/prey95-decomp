@@ -7,7 +7,7 @@ The function is parsed (pycparser) out of a working copy of the source; src/ is 
 Every iteration applies 1-3 random semantics-preserving mutations to the function, splices the
 regenerated function back into the module text, compiles it with WCC386 (same toolchain/flags as
 tools/wcc.ps1, objects in build/mperm/<tag>/) and scores it with try.py (func_bytes + the aligned
-score). Improvements are re-checked with compare.py's per-function byte count and written to
+score, or whole instructions with --insn). Improvements are re-checked with compare.py's per-function byte count and written to
 build/mperm/<tag>/best.c (whole module) and best_func.c (function only).
 --start FILE starts from another full copy of the module (e.g. an earlier best.c).
 """
@@ -15,8 +15,10 @@ import argparse
 import contextlib
 import copy
 import ctypes
+import difflib
 import hashlib
 import io
+import math
 import os
 import random
 import re
@@ -1460,11 +1462,42 @@ def m_register(f, ctx, rng):
     return 'register %s' % d.name
 
 
+def m_assign_temp(f, ctx, rng):
+    """Wrap a sub-expression in an assignment to a scalar local: `x = e` -> `x = t = e`.
+    The code is often unchanged, but the extra (byte-sized) temp shifts the compiler's unstable
+    register and stack-slot sorts. The original source does this (`*dest++ = texel = ...`)."""
+    slots = stmt_slots(f)
+    rng.shuffle(slots)
+    for c, k in slots[:8]:
+        s = c.block_items[k]
+        if isinstance(s, c_ast.Decl):
+            continue
+        cands = [(n, p, nm) for n, p, nm in walk(s) if p is not None and isinstance(
+            n, (c_ast.ArrayRef, c_ast.BinaryOp)) and not (isinstance(p, c_ast.Assignment) and nm == 'lvalue')
+            and not (isinstance(p, c_ast.UnaryOp) and p.op in ('&', '++', '--', 'p++', 'p--', 'sizeof'))]
+        rng.shuffle(cands)
+        for e, p, nm in cands:
+            t = ctx.typeof(e)
+            if t is None or not ctx.types.is_scalar(t) or isinstance(ctx.types.resolve(t), (c_ast.FuncDecl, c_ast.ArrayDecl)):
+                continue
+            name = fresh(ctx)
+            d = c_ast.Decl(name, [], None, [], [], with_name(strip_name(t), name), None, None)
+            n = d.type
+            while not isinstance(n, c_ast.TypeDecl):
+                n = n.type
+            n.quals = [q for q in n.quals if q != 'const']
+            f.body.block_items.insert(rng.randint(0, decl_prefix(f.body)), d)
+            ctx.locals[name] = d.type
+            set_child(p, nm, c_ast.Assignment('=', c_ast.ID(name), e))
+            return 'wrap %s = %s' % (name, gen(e)[:40])
+    return None
+
+
 MUTATIONS = [
     (m_swap_stmts, 3), (m_decl_order, 3), (m_decl_merge, 1), (m_flip_cmp, 2), (m_commute, 2),
     (m_assoc, 1), (m_temp_intro, 3), (m_temp_inline, 2), (m_loops, 2), (m_incr, 1), (m_cast, 2),
     (m_int_long, 1), (m_ptr_index, 1), (m_continue, 1), (m_chain, 1), (m_if_swap, 1), (m_cond_zero, 1),
-    (m_register, 1), (m_macro, 2), (m_ternary, 2),
+    (m_register, 1), (m_macro, 2), (m_ternary, 2), (m_assign_temp, 3),
 ]
 
 
@@ -1586,7 +1619,21 @@ def scores(obj, mod, func):
     n = len(want)
     bad = sum(1 for i in range(n) if i not in mask and (i >= len(got) or got[i] != want[i]))
     bad += max(0, len(got) - n)
+    if INSN:
+        g = bytes(want[k] if k in mask and k < n else got[k] for k in range(len(got)))
+        a, b = insns(want), insns(g)
+        same = sum(x.size for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+        return 8 * (max(len(a), len(b)) - same) + min(bad, 7 + T.score(obj, mod, func) // 4), bad
     return T.score(obj, mod, func), bad
+
+
+INSN = False
+
+
+def insns(code):
+    """Instruction list with stack displacements and branch targets masked (--insn)."""
+    return [i.mnemonic if i.mnemonic[0] == 'j' or i.mnemonic == 'call' else
+            i.mnemonic + ' ' + re.sub(r'\[esp[^\]]*\]', '[S]', i.op_str) for i in CS.disasm(code, 0)]
 
 
 def compare_counts(obj, mod):
@@ -1767,7 +1814,17 @@ def main():
                     help='greedily undo temps/casts/long/merged decls while the byte count does not grow')
     ap.add_argument('--simplify-iters', type=int, default=1500)
     ap.add_argument('--sample', type=int, default=0, help='print every Nth candidate function')
+    ap.add_argument('--insn', action='store_true',
+                    help='score whole instructions with stack slots masked, so register/shape progress shows '
+                         'even while the frame layout is off; needs capstone: '
+                         'python -m pip install --target build/pylib capstone')
+    ap.add_argument('--temp', type=float, default=0, help='accept worse steps with exp(-delta/TEMP) (annealing)')
     a = ap.parse_args()
+    if a.insn:
+        global INSN, CS
+        sys.path.insert(0, os.path.join(ROOT, 'build', 'pylib'))
+        import capstone
+        INSN, CS = True, capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     src = a.src
     mod = os.path.splitext(os.path.basename(src))[0]
     tag = a.tag or '%s_%s' % (mod, a.func)
@@ -1859,7 +1916,8 @@ def main():
         for d in done:
             stats.setdefault(d.split(':')[0], [0, 0])[0] += 1
         if s[0] < cur_s[0] or (s[0] == cur_s[0] and rng.random() < a.eq) or \
-                (cur_s[0] < s[0] <= cur_s[0] + a.slack and rng.random() < a.worse):
+                (cur_s[0] < s[0] <= cur_s[0] + a.slack and rng.random() < a.worse) or \
+                (a.temp and rng.random() < math.exp(-max(0, s[0] - cur_s[0]) / a.temp)):
             if s[0] < cur_s[0]:
                 stale = 0
             cur, cur_s = cand, s
@@ -1867,6 +1925,11 @@ def main():
             best_al = s[0]
             import pickle
             pickle.dump((cand, s), open(os.path.join(B.dir, 'best_walk.pkl'), 'wb'))
+            if a.insn:
+                open(os.path.join(B.dir, 'best_insn.c'), 'w', newline='\n', encoding='latin-1').write(
+                    text[:fs] + body + text[fe:])
+                log('[%s] it %d %.1fmin: insn score %d (compare %d) via %s' % (
+                    tag, it, (time.time() - t0) / 60, s[0], s[1], ', '.join(done)))
         if (s[1], s[0]) < (best_s[1], best_s[0]):
             # re-check with compare.py proper
             obj, err = B.build(text[:fs] + body + text[fe:])
