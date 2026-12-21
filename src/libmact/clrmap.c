@@ -362,33 +362,34 @@ void CMAP_BuildColorMap
 = CMAP_BuildMonochromeMap
 =================
 */
-void CMAP_BuildMonochromeMap
-   (
-   byte **colormap,
-   byte  *palette,
-   byte   red,
-   byte   green,
-   byte   blue,
-   byte   start,
-   byte   end,
-   byte   palstart,
-   byte   palend
-   )
+
+
+
+
+void CMAP_BuildMonochromeMap ( byte **colormap, byte  *palette, byte   red, byte   green, byte   blue, byte   start, byte   end, byte   palstart, byte   palend )
    {
    double b;
-   int    i;
-   byte  *map;
-   rgb_t  color;
-   double intensity;
-   double bi;
-   double ri;
-   double gi;
    double r;
+   int    i;
    double g;
+   double bi;
+   double intensity;
+   double gi;
+   byte  *map;
+   double ri;
+
+
+
 
    *colormap = SafeMalloc( end - start + 1 );
+
    for ( i = start; i <= end; i++ )
       {
+
+
+
+
+
       map = &( *colormap )[ i - start ];
       r = palette[ i * 3 ];
       g = palette[ i * 3 + 1 ];
@@ -400,10 +401,7 @@ void CMAP_BuildMonochromeMap
       r = red * intensity;
       g = green * intensity;
       b = blue * intensity;
-      color.r = r;
-      color.g = g;
-      color.b = b;
-      *map = CMAP_GetBestColor( &color, palette, palstart, palend );
+      *map = CMAP_BestColor( r, g, b, palette, palstart, palend );
       }
    }
 /*
@@ -411,6 +409,8 @@ void CMAP_BuildMonochromeMap
 = CMAP_GetIntensity
 =================
 */
+
+
 
 
 byte CMAP_GetIntensity ( byte  color, byte  target, byte *palette, int   numshades ) {

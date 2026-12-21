@@ -350,28 +350,59 @@ int SURFACE_AddMapToList ( int id )
 =
 =================
 */
-
 void SURFACE_MungeShadeMap ( byte *src, int width, int height, byte *dest )
    {
-   boolean shade;      // guess: blockshading is read into a local once per pixel
-   int  size, i;
-   int  j;
-   int  w;
+   int i;
+   int j;
+   unsigned shade;
+   int tmp;
+   int id;
+   int size;
+
+
+
+
 
    for( j = 0; j < height - 1; j++ )
       {
       for( i = 0; i < width - 1; i++ )
          {
-         shade = blockshading;
-         if ( shade )
-            *dest++ = ( ( unsigned )( src + j * width )[ i + 1 ] + ( src + ( j + 1 ) * width )[ i + 1 ] + ( src + ( j + 1 ) * width )[ i ] + ( src + j * width )[ i ] ) >> 5;
+         if ( blockshading )
+            {
+
+            tmp = ( src + j * width )[ i ];
+            shade = tmp;
+            tmp = ( src + j * width )[ i + 1 ];
+            shade += tmp;
+            tmp = ( src + ( j + 1 ) * width )[ i ];
+            shade += tmp;
+            tmp = ( src + ( j + 1 ) * width )[ i + 1 ];
+            shade += tmp;
+            shade >>= 5;
+            *dest++ = shade;
+            }
          else
-            *dest++ = SURFACE_AddMapToList( ( ( ( src + j * width )[ i ] >> 4 ) << 12 ) + ( ( ( src + ( j + 1 ) * width )[ i ] >> 4 ) << 4 ) + ( ( src + ( j + 1 ) * width )[ i + 1 ] >> 4 ) + ( ( ( src + j * width )[ i + 1 ] >> 4 ) << 8 ) );
+            {
+
+            tmp = ( src + j * width )[ i ]; tmp >>= 4;
+
+            id = ( tmp << 12 );
+            tmp = ( src + j * width )[ i + 1 ]; tmp >>= 4;
+
+            shade = id + ( tmp << 8 );
+            tmp = ( src + ( j + 1 ) * width )[ i ]; tmp >>= 4;
+
+            shade += ( tmp << 4 );
+            tmp = ( src + ( j + 1 ) * width )[ i + 1 ]; tmp >>= 4;
+
+            shade += tmp;
+            *dest++ = SURFACE_AddMapToList( shade );
+            }
+
          }
       }
-   w = width - 1;
-   size = ( height - 1 ) * w;
-   shademapsize += size;
+
+   size = ( width - 1 ) * ( height - 1 ); shademapsize += size;
    }
 
 /*
@@ -381,37 +412,6 @@ void SURFACE_MungeShadeMap ( byte *src, int width, int height, byte *dest )
 =
 =================
 */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void SURFACE_GenerateMaps ( void ) {
    int i;
    int a;

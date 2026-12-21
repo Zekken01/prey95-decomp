@@ -1,6 +1,6 @@
 # Match status
 
-Functions matching: 438 / 445. Modules fully matching (code + data): 24 / 30 (57.0% of code bytes).
+Functions matching: 440 / 445. Modules fully matching (code + data): 26 / 30 (63.1% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -8,7 +8,7 @@ Functions matching: 438 / 445. Modules fully matching (code + data): 24 / 30 (57
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
-| prey/surface | 12 | 11 | 0x860 | no | yes | started |
+| prey/surface | 12 | 12 | 0x860 | yes | yes | MATCH |
 | prey/texture | 10 | 9 | 0xC10 | no | yes | started |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |
@@ -17,7 +17,7 @@ Functions matching: 438 / 445. Modules fully matching (code + data): 24 / 30 (57
 | prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
 | prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 10 | 0x8D7 | no | yes | started |
+| libmact/clrmap | 11 | 11 | 0x8D7 | yes | yes | MATCH |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
