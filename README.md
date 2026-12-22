@@ -131,8 +131,10 @@ What worked for the last ten matches:
 ## Finishing: identical PREY.EXE
 
 `python -I tools\link.py` relinks everything in the original module order; `python -I tools\exediff.py`
-then reports per LE object and for the debug block. Once every function matches, objects 1-3 and the
-fixup tables follow automatically. The trailing Watcom debug block (line numbers, `-d1`) also has to
+then reports per LE object and for the debug block. With all 445 functions matching, object 1 (code)
+links at the original size, but 68,214 bytes of the file still differ: 1,527 in object 1, 22 in
+object 2, 1,179 in object 3 (data, 0x50 bytes smaller in memory than the original; cause not traced
+yet), 21,060 in the headers and 44,426 in the debug block. The trailing Watcom debug block (line numbers, `-d1`) also has to
 match for a byte-identical file: every statement must sit on its original source line
 (`docs/lines.txt` has the original line of each code address) and the module names must be the
 original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from a `subst`ed drive.
