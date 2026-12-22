@@ -249,27 +249,29 @@ int LoadLBM
 ==============
 */
 
-int SaveLBM
-   (
-   byte *data,
-   byte *lbm,
-   byte *palette,
-   int   width,
-   int   height
-   )
 
+
+
+
+
+
+
+
+int SaveLBM ( byte *data, byte *lbm, byte *palette, int   width, int   height )
    {
-   int    *cmaplength;
-   byte   *t1;
+   byte   *start;
    int    *bmhdlength;
-   byte   *lbmptr;
-   bmhd_t  basebmhd;
-   int     length;
    int    *formlength;
-   int     odd;
    int    *bodylength;
+   int    *cmaplength;
+   byte   *lbmptr;
+   int     length;
+   bmhd_t  basebmhd;
 
-   lbmptr = lbm;
+
+
+
+   lbmptr = start = lbm;
 
    //
    // start FORM
@@ -296,11 +298,12 @@ int SaveLBM
    *lbmptr++ = 'D';
 
    bmhdlength = ( int * )lbmptr;
+   lbmptr += 4;                       // leave space for length
    memset( &basebmhd, 0, sizeof( basebmhd ) );
+
    basebmhd.w = MotoShort( ( short )width );
    basebmhd.h = MotoShort( ( short )height );
    basebmhd.nPlanes = MotoShort( 8 );
-   lbmptr += 4;                       // leave space for length
    basebmhd.xAspect = MotoShort( 5 );
    basebmhd.yAspect = MotoShort( 6 );
    basebmhd.pageWidth = MotoShort( ( short )width );
@@ -311,20 +314,15 @@ int SaveLBM
 
    length = lbmptr - ( byte * )bmhdlength - 4;
    *bmhdlength = MotoLong( length );
-   odd = length & 1;
-   if ( odd )
-      {
+   if ( length & 1 ) {
       *lbmptr++ = 0;                  // pad chunk to even offset
       }
-
    //
    // write CMAP
    //
    *lbmptr++ = 'C';
    *lbmptr++ = 'M';
-   *lbmptr = 'A';
-   t1 = lbmptr + 1;                  // guess: stepped through a temp; this temp sets the frame layout
-   lbmptr = t1;
+   *lbmptr++ = 'A';
    *lbmptr++ = 'P';
 
    cmaplength = ( int * )lbmptr;
@@ -335,11 +333,9 @@ int SaveLBM
 
    length = lbmptr - ( byte * )cmaplength - 4;
    *cmaplength = MotoLong( length );
-   if ( length & 1 )
-      {
+   if ( length & 1 ) {
       *lbmptr++ = 0;                  // pad chunk to even offset
       }
-
    //
    // write BODY
    //
@@ -356,20 +352,16 @@ int SaveLBM
 
    length = lbmptr - ( byte * )bodylength - 4;
    *bodylength = MotoLong( length );
-   if ( length & 1 )
-      {
+   if ( length & 1 ) {
       *lbmptr++ = 0;                  // pad chunk to even offset
       }
-
    //
    // done
    //
    length = lbmptr - ( byte * )formlength - 4;
    *formlength = MotoLong( length );
-   if ( length & 1 )
-      {
+   if ( length & 1 ) {
       *lbmptr++ = 0;                  // pad chunk to even offset
       }
-
-   return( lbmptr - lbm );
+   return( lbmptr - start );
    }

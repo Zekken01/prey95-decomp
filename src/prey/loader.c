@@ -909,44 +909,30 @@ void GetNodeOffsets( node_t *node ) {
          node->xoffset = 0; node->yoffset = 4; node->positive = ( node->c > 0 );
          } }
    }
-
 #define MIN( a, b ) ( ( a ) < ( b ) ? ( a ) : ( b ) )
 #define MAX( a, b ) ( ( a ) > ( b ) ? ( a ) : ( b ) )
-
-void InitPolygon( polygon_t *poly )
-   {
-   float      minz;
-   float      maxx;
-   float      sumz;
+void InitPolygon( polygon_t *poly ) {
+   double     radius;
    vertex_t  *v;
-   float      maxy;
-   float      maxz;
-   int        j;
    float      maxdist;
-   float      sumy;
-   float      miny;
-   float      dist;
-   float      dy;
-   float      dz;
-   float      dx;
+   float      sumz;
+   float      minz;
    float      scale;
-   float      sumx;
-   int        i;
-   float      minx;
-
+   float      dx;
+   int        j; float      sumx; float      dy; float      dist; float      minx; float      maxz; float      maxx; int        i; float      dz; float      miny; float      maxy; float      sumy;
    minx = miny = minz = 1e20;
    maxx = maxy = maxz = -1e20;
    sumx = sumy = sumz = 0;
-
-   for ( i = 0; i < poly->numverts; i++ )
-      {
+   for ( i = 0; i < poly->numverts; i++ ) {
       v = poly->verts[ i ];
       minx = MIN( minx, v->tp.x );
       miny = MIN( miny, v->tp.y );
       minz = MIN( minz, v->tp.z );
+
       maxx = MAX( maxx, v->tp.x );
       maxy = MAX( maxy, v->tp.y );
       maxz = MAX( maxz, v->tp.z );
+
       sumx += v->tp.x;
       sumy += v->tp.y;
       sumz += v->tp.z;
@@ -955,17 +941,17 @@ void InitPolygon( polygon_t *poly )
    poly->mins.x = minx;
    poly->mins.y = miny;
    poly->mins.z = minz;
+
    poly->maxs.x = maxx;
    poly->maxs.y = maxy;
    poly->maxs.z = maxz;
-   scale = 1.0 / poly->numverts;
+
+   scale = 1.0f / poly->numverts;
    poly->center.x = sumx * scale;
    poly->center.y = sumy * scale;
    poly->center.z = sumz * scale;
-
    maxdist = 0;
-   for ( j = 0; j < poly->numverts; j++ )
-      {
+   for ( j = 0; j < poly->numverts; j++ ) {
       v = poly->verts[ j ];
       dx = v->tp.x - poly->center.x;
       dy = v->tp.y - poly->center.y;
@@ -973,5 +959,5 @@ void InitPolygon( polygon_t *poly )
       dist = dx * dx + dy * dy + dz * dz;
       maxdist = MAX( maxdist, dist );
       }
-   poly->radius = sqrt( maxdist );
+   radius = sqrt( maxdist ); poly->radius = radius;
    }

@@ -9,24 +9,24 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54.5% of code bytes).
+Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (100.0% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 35 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 37 | 0x2860 | yes | yes | MATCH |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
-| prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
-| prey/surface | 12 | 9 | 0x860 | no | yes | started |
-| prey/texture | 10 | 9 | 0xC10 | no | yes | started |
+| prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
+| prey/surface | 12 | 12 | 0x860 | yes | yes | MATCH |
+| prey/texture | 10 | 10 | 0xC10 | yes | yes | MATCH |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
 | prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
-| prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
+| prey/actor | 30 | 30 | 0x17D0 | yes | yes | MATCH |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 10 | 0x8D7 | no | yes | started |
+| libmact/clrmap | 11 | 11 | 0x8D7 | yes | yes | MATCH |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
@@ -34,7 +34,7 @@ Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
-| libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
+| libmact/lbmlib | 5 | 5 | 0x720 | yes | yes | MATCH |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 21 | 0x7D0 | yes | yes | MATCH |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |
@@ -114,35 +114,27 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 435 of 445 functions byte-identical
+- [x] All 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 10 functions below
-- [ ] Line numbers: 4967 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] Line numbers: 5416 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
-### Not matching yet
+What worked for the last ten matches:
+- `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
+  statements stood on their own line, what was a macro, and even statements the compiler dropped.
+- `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.
+- Counting internal instructions: see [docs/compiler-notes.md](docs/compiler-notes.md).
 
-| Function | Module | Bytes off | What differs |
-|---|---|---|---|
-| `SkyTextureSpan` | prey/engine | 6 | u/v registers swapped in the middle loop's texel index |
-| `InitPolygon` | prey/loader | 8 | stack slots of 4 of the 7 MIN/MAX ternary temps |
-| `SaveLBM` | libmact/lbmlib | 8 | parameter store order; `and edx,1` where the exe has `test dl,1` |
-| `SURFACE_CalculateBlock` | prey/surface | 11 | stack slot order of six spilled locals |
-| `InstantiateBlockActor` | prey/actor | 19 | `v` and a 4-byte hole swap stack slots (0x3C/0x4C) |
-| `SURFACE_CalculateShadeBlock` | prey/surface | 43 | `j` and the hoisted `stride - size` temp swap slots |
-| `SURFACE_MungeShadeMap` | prey/surface | 99 | register allocation in the inner loop (i, row pointers, shade) |
-| `CMAP_BuildMonochromeMap` | libmact/clrmap | 123 | prologue: `start` loaded once into a temp; map pointer timing |
-| `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
-| `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
-
-Each has had tens of thousands of permuter iterations and targeted rewrites; notes on what was
-tried are in the commit history.
+`BlockTextureSky` matches with 13 dead assignments that stand in for unknown original statements
+(lines 379-393). The compiler deletes them, but the count decides where it splits the block.
 
 ## Finishing: identical PREY.EXE
 
 `python -I tools\link.py` relinks everything in the original module order; `python -I tools\exediff.py`
-then reports per LE object and for the debug block. Once every function matches, objects 1-3 and the
-fixup tables follow automatically. The trailing Watcom debug block (line numbers, `-d1`) also has to
+then reports per LE object and for the debug block. With all 445 functions matching, object 1 (code)
+links at the original size, but 68,214 bytes of the file still differ: 1,527 in object 1, 22 in
+object 2, 1,179 in object 3 (data, 0x50 bytes smaller in memory than the original; cause not traced
+yet), 21,060 in the headers and 44,426 in the debug block. The trailing Watcom debug block (line numbers, `-d1`) also has to
 match for a byte-identical file: every statement must sit on its original source line
 (`docs/lines.txt` has the original line of each code address) and the module names must be the
 original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from a `subst`ed drive.

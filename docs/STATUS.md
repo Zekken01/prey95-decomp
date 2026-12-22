@@ -1,23 +1,23 @@
 # Match status
 
-Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54.5% of code bytes).
+Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (100.0% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 35 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 37 | 0x2860 | yes | yes | MATCH |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
-| prey/loader | 20 | 19 | 0x1C20 | no | yes | started |
-| prey/surface | 12 | 9 | 0x860 | no | yes | started |
-| prey/texture | 10 | 9 | 0xC10 | no | yes | started |
+| prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
+| prey/surface | 12 | 12 | 0x860 | yes | yes | MATCH |
+| prey/texture | 10 | 10 | 0xC10 | yes | yes | MATCH |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
 | prey/cli | 7 | 7 | 0x280 | yes | yes | MATCH |
 | prey/cli_util | 45 | 45 | 0x1D10 | yes | yes | MATCH |
-| prey/actor | 30 | 29 | 0x17D0 | no | yes | started |
+| prey/actor | 30 | 30 | 0x17D0 | yes | yes | MATCH |
 | asm/raster | 3 | 3 | 0x160 | yes | yes | MATCH |
-| libmact/clrmap | 11 | 10 | 0x8D7 | no | yes | started |
+| libmact/clrmap | 11 | 11 | 0x8D7 | yes | yes | MATCH |
 | libmact/util_lib | 13 | 13 | 0x390 | yes | yes | MATCH |
 | libmact/vidmsdos | 14 | 14 | 0x2D0 | yes | yes | MATCH |
 | asm/precise | 2 | 2 | 0x3D | yes | yes | MATCH |
@@ -25,7 +25,7 @@ Functions matching: 435 / 445. Modules fully matching (code + data): 23 / 30 (54
 | libmact/keyboard | 14 | 14 | 0x4C0 | yes | yes | MATCH |
 | libmact/file_lib | 23 | 23 | 0x7B0 | yes | yes | MATCH |
 | libmact/control | 39 | 39 | 0x1378 | yes | yes | MATCH |
-| libmact/lbmlib | 5 | 4 | 0x720 | no | yes | started |
+| libmact/lbmlib | 5 | 5 | 0x720 | yes | yes | MATCH |
 | libmact/tokenlib | 20 | 20 | 0x84A | yes | yes | MATCH |
 | libmact/zone | 21 | 21 | 0x7D0 | yes | yes | MATCH |
 | libmact/timelib | 3 | 3 | 0x150 | yes | yes | MATCH |

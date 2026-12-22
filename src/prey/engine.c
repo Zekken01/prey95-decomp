@@ -328,143 +328,143 @@ void RenderSky( viewer_t *viewer )
 
 
    }
+/* BlockTextureSky */
 
-/*
-===================
-=
-= BlockTextureSky
-=
-===================
-*/
-
-void BlockTextureSky( viewer_t *viewer )
-   {
-   register long     vr;
-   int               v1;
-   int               ul;
-   int               dv;
-   register int      u;
-   register int      vl;
-   int               v4;
-   int               u4;
-   int               col;
-   long              v3;
-   int               x;
-   register int      dvr;
-   vector3           bottomright;
-   int               du;
-   register int      dur;
-   register int      dvl;
-   vector3           topleft;
-   vector3           left;
-   vector3           screen;
-   vector3           right;
-   long              bx;
-   int               end;
-   int               u2;
-   int               u3;
-   float             scale;
-   vector3           topright;
-   int               v2;
-   int               ur;
-   int               v;
-   int               by;
-   int               u1;
-   long              dul;
-   byte             *dest;
-   int               row;
-   vector3           bottomleft;
-
-   screen.x = -160;
-   screen.y = -100;
-   screen.z = viewer->viewdist;
-   topleft.x = viewer->invmatrix[ 0 ].x * screen.x + viewer->invmatrix[ 0 ].y * screen.y + viewer->invmatrix[ 0 ].z * screen.z;
-   topleft.y = viewer->invmatrix[ 1 ].x * screen.x + viewer->invmatrix[ 1 ].y * screen.y + viewer->invmatrix[ 1 ].z * screen.z;
-   topleft.z = viewer->invmatrix[ 2 ].x * screen.x + viewer->invmatrix[ 2 ].y * screen.y + viewer->invmatrix[ 2 ].z * screen.z;
+void BlockTextureSky( viewer_t *viewer ) {
+   byte       texel;
+   int        row;
+   int        dul;
+   int        vr;
+   int        u2;
+   int        y;
+   int        temp;
+   vector3    right;
+   int        v3;
+   int        ul;
+   int        v1; int        u; int        dur; vector3    bottomright; int        u1; vector3    left; int        vl; vector3    topleft; int        du; int        u3; vector3    screen; int        dv; vector3    bottomleft; float      scale; int        v4; int        v2; int        x; int        dvr; int        dvl; byte       *dest; int        u4; vector3    topright; int        ur; int        i; int        v;
+   screen.x = -160; screen.y = -100; screen.z = viewer->viewdist;
+   topleft.x = viewer->invmatrix[ 0 ].x * screen.x + viewer->invmatrix[ 0 ].y * screen.y + viewer->invmatrix[ 0 ].z * screen.z; topleft.y = viewer->invmatrix[ 1 ].x * screen.x + viewer->invmatrix[ 1 ].y * screen.y + viewer->invmatrix[ 1 ].z * screen.z; topleft.z = viewer->invmatrix[ 2 ].x * screen.x + viewer->invmatrix[ 2 ].y * screen.y + viewer->invmatrix[ 2 ].z * screen.z;
    VECTOR3_VectorAdd( &topright, &topleft, &rowinc );
    VECTOR3_VectorAdd( &bottomleft, &topleft, &colinc );
    VECTOR3_VectorAdd( &bottomright, &bottomleft, &rowinc );
+
    scale = 26214400.0 / sqrt( topleft.x * topleft.x + topleft.y * topleft.y + topleft.z * topleft.z );
    u1 = scale * topleft.x;
    v1 = scale * topleft.z;
+
    scale = 26214400.0 / sqrt( topright.x * topright.x + topright.y * topright.y + topright.z * topright.z );
    u2 = scale * topright.x;
    v2 = scale * topright.z;
+
    scale = 26214400.0 / sqrt( bottomleft.x * bottomleft.x + bottomleft.y * bottomleft.y + bottomleft.z * bottomleft.z );
    u3 = scale * bottomleft.x;
    v3 = scale * bottomleft.z;
+
    scale = 26214400.0 / sqrt( bottomright.x * bottomright.x + bottomright.y * bottomright.y + bottomright.z * bottomright.z );
    u4 = scale * bottomright.x;
    v4 = scale * bottomright.z;
+
+
+
    left = bottomleft;
    right = bottomright;
    printf( "\n u1 %ld v1 %ld u2 %ld v2 %ld", u1 >> 16, v1 >> 16, u2 >> 16, v2 >> 16 );
    printf( "\n u3 %ld v3 %ld u4 %ld v4 %ld", u3 >> 16, v3 >> 16, u4 >> 16, v4 >> 16 );
-   by = 0;
+
    dul = ( u3 - u1 ) >> 6;
    dvl = ( v3 - v1 ) >> 6;
-   bottomleft = left;
+
    dur = ( u4 - u2 ) >> 6;
-   bottomright = right;
    dvr = ( v4 - v2 ) >> 6;
-   // guess: single-pass block loops; col and the row limit only fold to constants after
-   // the loop optimiser has run, so both stay in memory
-   for ( ; by < 1; by++ )
+   // The compiler deletes these, but they decide where it splits the block.
+   // What the original had on lines 379-393 is not known.
+   u = 0; v = 0;
+   u = 0; v = 0;
+   u = 0; v = 0;
+   u = 0; v = 0;
+   u = 0; v = 0;
+   u = 0; v = 0;
+   u = 0;
+   for ( y = 0; y < 64; y += 64 )
       {
-      bx = 0;
-      do
+
+
+
+
+      bottomleft = left;
+      bottomright = right;
+
+      for ( x = 0; x < 64; x += 64 )
          {
-         vl = v1;
-         col = bx << 6;
-         end = col + 64;
          ul = u1;
-         row = 0;
+         vl = v1;
+
          ur = u2;
          vr = v2;
-         bx++;
-         for ( ; row != end; )
+
+         row = 0;
+         while ( row < 64 )
             {
-            du = ( ur - ul ) >> 6;
+            du = temp = ( ur - ul ) >> 6;
             dv = ( vr - vl ) >> 6;
-            u = ul;
-            v = vl;
-            dest = display_buffer + ylookup[ row ] + col;
-            for ( x = 0; x < 64; x++ )
-               {
-               *dest = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
-               u += du;
-               dest++;
-               v += dv;
-               }
-            vl += dvl;
+            u = ul; v = vl;
+            dest = display_buffer + ylookup[ y + row ] + x;
+            for ( i = 0; i < 64; i++ )
+               { *dest++ = texel = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ]; u += du; v += dv; }
+
             ul += dul;
-            vr += dvr;
-            ++row;
+            vl += dvl;
             ur += dur;
+            vr += dvr;
+            row++;
             }
+
+
+
+
+
+
+
+
          VECTOR3_VectorAdd( &topright, &topright, &rowinc );
+
+
+
+
          VECTOR3_VectorAdd( &bottomright, &bottomright, &rowinc );
          }
-      while ( bx < 1 );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       VECTOR3_VectorAdd( &left, &left, &colinc );
+
+
+
+
       VECTOR3_VectorAdd( &right, &right, &colinc );
       }
+
+
+
+
+
+
+
+
    }
-
-/*
-===================
-=
-= GetSkyUV
-=
-===================
-*/
-
-
-
-
-
-
-
+/* GetSkyUV */
 
 
 void GetSkyUV( float x, float y, float z, int *u, int *v )
@@ -475,133 +475,133 @@ void GetSkyUV( float x, float y, float z, int *u, int *v )
    *u = scale * x;
    *v = scale * z;
    }
-/*
-===================
-= SkyTextureSpan
-===================
-*/
-void SkyTextureSpan( int x1, int y1, int x2, int y2 )
-   {
-   vector3  ray;
-   int      x;
-   long     xend;
-   vector3  screen;
-   float    incx;
-   float    incy;
-   int      u;
-   float    posz;
+/* SkyTextureSpan */
+
+void SkyTextureSpan( int x1, int y1, int x2, int y2 ) {
    float    nextz;
-   float    posx, nexty;
-   float    nextx;
-   float    posy;
-   int      xblock;
-   float    incz;
-   byte     texel;
    int      j;
-   int      y;
-   int      i;
-   int      v;
+   float    incz;
    int      u2;
-   int      nextu;
-   int      dv;
-   int      du;
-   int      v2;
-   int      nextv;
-   int      ustep;
-   byte    *dest;
-   int      vstep;
+   vector3  screen; int      nextv; int      ustep; int      u; float    nexty; long     xend; int      v; byte texel; int      nextu; vector3  ray; float    nextx; int      x; int      dv; int      v2; byte    *dest; int      du; int      xblock; float    incx; int      i; float    incy; int      y; int      vstep;
+
+
+
    x = x1 >> 16;
-   xend = x2 >> 16;
    y = y1 >> 16;
+   xend = x2 >> 16;
+
+
    xblock = x & ~63;
-   screen.x = xblock - 160;
-   screen.y = y - 100;
-   screen.z = _viewer->viewdist;
-   ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z;
-   ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z;
-   ray.z = _viewer->invmatrix[ 2 ].z * screen.z + ( _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y );
-   nextx = ray.x;
-   incx = rowinc.x;
-   incy = rowinc.y;
-   incz = rowinc.z;
-   nexty = fabs( ray.y ) + 130.0;
-   nextz = ray.z;
-   GetSkyUV( nextx, nexty, nextz, &u, &v );
-   nextz += incz;
-   nexty += incy;
-   nextx += incx;
+   screen.x = xblock - 160; screen.y = y - 100; screen.z = _viewer->viewdist;
+   ray.x = _viewer->invmatrix[ 0 ].x * screen.x + _viewer->invmatrix[ 0 ].y * screen.y + _viewer->invmatrix[ 0 ].z * screen.z; ray.y = _viewer->invmatrix[ 1 ].x * screen.x + _viewer->invmatrix[ 1 ].y * screen.y + _viewer->invmatrix[ 1 ].z * screen.z; ray.z = _viewer->invmatrix[ 2 ].x * screen.x + _viewer->invmatrix[ 2 ].y * screen.y + _viewer->invmatrix[ 2 ].z * screen.z;
+   incx = rowinc.x; incy = rowinc.y; incz = rowinc.z;
+   nexty = fabs( ray.y ) + 130.0; nextz = ray.z;
+   GetSkyUV( ray.x, nexty, nextz, &u, &v );
+   nextx = ray.x + incx; nexty += incy; nextz += incz;
+
+
+
+
+
+
+
+
+
    GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
    du = ( u2 - u ) >> 6;
    dv = ( v2 - v ) >> 6;
+
    u += FixedMul( ( x - xblock ) << 16, du );
    v += FixedMul( ( x - xblock ) << 16, dv );
+
    dest = display_buffer + ylookup[ y ] + x;
-   if ( xend < xblock + 64 )
-      i = x;
+
+   if ( xblock + 64 > xend )
+      {
+      i = x; }
    else
       {
-      i = x;
-      while ( i < xblock + 64 )
-         {
-         *dest++ = texel = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];   // guess: texel temp
-         u += du;
-         v += dv;
-         i++;
-         }
+
+      for ( i = x; i < xblock + 64; i++ )
+         { *dest++ = texel = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ]; u += du; v += dv; }
+
       u = u2;
       v = v2;
-      goto test;   // guess: the loop test is reached by a jump, so the source had one there
-      do
+      for ( ; xend - i >= 64; i += 64 )
          {
-         nextx = posx;
-         nexty = posy;
-         nextz = posz;
-         GetSkyUV( posx, posy, posz, &nextu, &nextv );
+
+         nextx += incx; nexty += incy; nextz += incz;
+
+
+
+         GetSkyUV( nextx, nexty, nextz, &nextu, &nextv );
          ustep = ( nextu - u ) >> 6;
          vstep = ( nextv - v ) >> 6;
          for ( j = 0; j < 64; j++, dest++ )
-            {
-            *dest = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
-            u += ustep;
-            v += vstep;
-            }
+            { *dest = texel = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ]; u += ustep; v += vstep; }
          u = nextu;
          v = nextv;
-         i += 64;
-test:
-         posx = nextx + incx;
-         posy = nexty + incy;
-         posz = nextz + incz;
          }
-      while ( xend - i >= 64 );
-      GetSkyUV( posx, posy, posz, &u2, &v2 );
+         nextx += incx; nexty += incy; nextz += incz;
+
+
+
+
+      GetSkyUV( nextx, nexty, nextz, &u2, &v2 );
       du = ( u2 - u ) >> 6;
       dv = ( v2 - v ) >> 6;
       }
    for ( ; i <= xend; i++ )
-      {
-      *dest++ = skytexture[ ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) & 4095 ];
-      u += du;
-      v += dv;
-      }
+      { *dest++ = texel = skytexture[ ( ( ( v >> 16 ) << 6 ) + ( ( u >> 16 ) & 63 ) ) & 4095 ]; u += du; v += dv; }
    }
-/*
-===================
-= CheckTransformAngles
-===================
-*/
+/* CheckTransformAngles */
+
+
+
 void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float             sr, sy; vector3          *forward; float             nsy; /* guess: copy of sy, only read negated */ float             pitch; float             roll; float             b; float             sp; float             cp; float             a; float             cr; vector3           t2; vector3           m2; float             yaw; vector3           m1; vector3           t0; vector3           m0; vector3           t1; float             cy;
+
+
+
+
+
+
+
    right = &viewer->right;
+
    forward = &viewer->forward;
+
    yaw = atan2( -forward->x, forward->z );
    cy = cos( yaw );
    sy = sin( yaw );
+
    pitch = atan2( -forward->y, cy * forward->z + -sy * forward->x );
    cp = cos( pitch );
    sp = sin( pitch );
+
    a = sy * -sp * right->x + cp * right->y + sp * cy * right->z;
    b = cy * right->x + sy * right->z;
    roll = atan2( a, b );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
    cr = cos( -roll );
    sr = sin( -roll );
@@ -636,12 +636,12 @@ void CheckTransformAngles( viewer_t *viewer ) { vector3          *right; float  
       fflush( stdout );
       }
    }
-/*
-===================
-= TransformComponentArray
-===================
-*/
+/* TransformComponentArray */
+
 void TransformComponentArray( component_t *comp, int num, float a, float b, float c, float origin ) { int   i; float d;
+
+
+
 
 
    for ( i = 0; i < num; i++ ) {
@@ -652,12 +652,12 @@ void TransformComponentArray( component_t *comp, int num, float a, float b, floa
       comp->v.z = c * d;
       comp++; }
    }
-/*
-===================
-= TransformVertices
-===================
-*/
+/* TransformVertices */
+
+
+
 void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy; float        yx; float        zx; float        yy; float        zy, zz, x; float        xz; component_t **comp2; /* guess: the vertref's component list, read through two names */ component_t **comp; float        y; float        z, yz; int          i; vertex_t    *vert; component_t *cz; component_t *cy; component_t *cx; vertref_t   *ref;
+
 
 
 
@@ -701,12 +701,12 @@ void TransformVertices( level_t *level, viewer_t *viewer ) { float        xx, xy
 
       ref++; i++; vert->xformed.y = y; vert->xformed.z = z; vert++; }
    }
-/*
-===================
-= MouseFunction
-===================
-*/
+/* MouseFunction */
+
 void MouseFunction( viewer_t *viewer, node_t *root ) { vector3    start; vector3    screen; vector3    ray; int y; int buttons; int x; float fx; int i; vertex_t *vert; float fy;
+
+
+
 
 
 
@@ -739,16 +739,16 @@ void MouseFunction( viewer_t *viewer, node_t *root ) { vector3    start; vector3
          }
       }
    }
-/*
-===================
-= PolygonRayHit
-===================
-*/
+/* PolygonRayHit */
+
 void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir ) {
    vector3 hit;
    vector3 normal;
    float   num;
    float   denom; float   t;
+
+
+
    if ( node == NULL )
       return;
 
@@ -793,16 +793,16 @@ void PolygonRayHit( node_t *node, vector3 *start, vector3 *dir ) {
       PolygonRayHit( node->front, start, dir );
       }
    }
-/*
-===================
-= NodeBlockingPoly
-===================
-*/
+/* NodeBlockingPoly */
+
 polygon_t *NodeBlockingPoly( polygon_t **polys, int numpolys, vector3 *point, vector3 *normal ) {
    vector3 edge;
    vertex_t *prev;
    int j;
    vector3 perp; int inside; vertex_t *v; int i; vector3 d; polygon_t *p;
+
+
+
    for ( i = 0; i < numpolys; i++ )
       {
       p = polys[ i ];
@@ -904,13 +904,13 @@ void Wireframe( pcvert_t *brep, byte color )
       IncrementalLine( prev->x, prev->y, v->x, v->y, color );
       prev = v; }
    }
-/*
-===================
-= BuildEdge
-===================
-*/
+/* BuildEdge */
+
+
+
 void BuildEdge( int count, short *dest, int x, int dx )
    {
+
 
 
    for ( ; count > 0; count-- ) { *dest++ = x >> 16; x += dx; }
@@ -978,13 +978,13 @@ void InitEdgeLists( void ) {
    _leftedgelist->next = _leftedgelist->prev = _leftedgelist;
    _rightedgelist = ( edge_t * )SafeMalloc( sizeof( edge_t ) ); _rightedgelist->next = _rightedgelist->prev = _rightedgelist;
    }
-/*
-===================
-= BuildEdgeTable
-===================
-*/
+/* BuildEdgeTable */
+
 void BuildEdgeTable( pcvert_t *brep ) {
    int y1; int dy; pcvert_t *v; int y2; int dx; edge_t *list; int slope; pcvert_t *prev;
+
+
+
    _numedges = 0;
 
 
@@ -1028,15 +1028,15 @@ void BuildEdgeTable( pcvert_t *brep ) {
          _newedge++; _numedges++; }
       prev = v; }
    }
-/*
-===================
-= SolidFill
-===================
-*/
+/* SolidFill */
+
+
 void SolidFill( pcvert_t *brep ) {
    edge_t *left, *right;
    int     y;
    void  (*span)( int x1, int y1, int x2, int y2 );
+
+
    BuildEdgeTable( brep );
    if ( _numedges < 2 )
       return;
@@ -1316,13 +1316,13 @@ void RenderCoplanarPolys( polygon_t **polys, int numpolys, viewer_t *viewer )
             } }
       }
    }
-/*
-===================
-= RenderPolygon
-===================
-*/
+/* RenderPolygon */
+
 void RenderPolygon( polygon_t *poly, viewer_t *viewer ) {
+
+
    currcolor = poly->color;
+
    _shademap = poly->shademap;
    switch ( currdrawmode )
       {
@@ -1455,15 +1455,15 @@ float SideOfPlane( node_t *node, viewer_t *viewer, float *facing )
    return( side );
 
    }
-/*
-===================
-= RenderBSPTreeFrontToBack
-===================
-*/
+/* RenderBSPTreeFrontToBack */
+
 void RenderBSPTreeFrontToBack( node_t *node, viewer_t *viewer )
    {
    float side;
    float facing;
+
+
+
 
 
    if ( node == NULL )

@@ -121,14 +121,18 @@ def prepare():
     d = os.path.join(ROOT, 'build', 'tempdump', 'W')
     os.makedirs(os.path.join(d, 'BINNT'), exist_ok=True)
     os.makedirs(os.path.join(d, 'BINB'), exist_ok=True)
-    shutil.copy(os.path.join(WATCOM, 'BINNT', 'WCC386.EXE'), os.path.join(d, 'BINNT', 'WCC386.EXE'))
+    front = os.path.join(d, 'BINNT', 'WCC386.EXE')
+    if not os.path.exists(front):
+        shutil.copy(os.path.join(WATCOM, 'BINNT', 'WCC386.EXE'), front)
     img = bytearray(open(os.path.join(WATCOM, 'BINB', 'WCC386.EXE'), 'rb').read())
     for ea, sig in EA_SIG.items():
         o = ea - FILE_DELTA
         if img[o:o + len(sig) // 2].hex() != sig:
             sys.exit('BINB\\WCC386.EXE does not look like watcom10a (signature mismatch at %x)' % ea)
     img[EA_ASSIGN - FILE_DELTA] = 0xCC
-    open(os.path.join(d, 'BINB', 'WCC386.EXE'), 'wb').write(img)
+    back = os.path.join(d, 'BINB', 'WCC386.EXE')
+    if not os.path.exists(back) or open(back, 'rb').read() != bytes(img):   # may be running already
+        open(back, 'wb').write(img)
     return d
 
 
@@ -233,7 +237,7 @@ def main():
     src = os.path.abspath(os.path.join(ROOT, args[0]) if not os.path.isabs(args[0]) else args[0])
     want = set(a.rstrip('_') for a in args[1:])
     wd = prepare()
-    obj = os.path.join(ROOT, 'build', 'tempdump', os.path.splitext(os.path.basename(src))[0] + '.obj')
+    obj = os.path.join(ROOT, 'build', 'tempdump', os.environ.get('TEMPDUMP_DIR', ''), os.path.splitext(os.path.basename(src))[0] + '.obj')
     w = short(WATCOM)
     env = dict(os.environ)
     env['WATCOM'] = w
@@ -283,7 +287,7 @@ def main():
                 elif ea == EA_ASSIGN:
                     fn += 1
                     cp = dbg.u32(0x17F8B0 + delta)
-                    dumps.append({'proc': cp, 'procraw': dbg.read(cp, 0x40).hex(), 'bbb': dbg.read(0x17F914 + delta, 1)[0], 'pre': walk(dbg, delta), 'ra': pending_ra[0] if pending_ra else [], 'ra_calls': len(pending_ra)})
+                    dumps.append({'proc': cp, 'procraw': dbg.read(cp, 0x40).hex(), 'bbb': dbg.read(0x17F914 + delta, 1)[0], 'pre': walk(dbg, delta), 'ra': pending_ra[0] if pending_ra else [], 'ra_calls': len(pending_ra), 'ra_all': pending_ra})
                     pending_ra = []
                     stage = 'assign'
                 elif ea == EA_ASSIGN_END:

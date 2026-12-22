@@ -271,53 +271,53 @@ void PlayerTryMove ( node_t *root, camera_t *cam )
 
 
    }
-/*
-=================
-= Accelerate
-=================
-*/
+/* Accelerate */
+
 void Accelerate ( vector3 *velocity, vector3 *accel ) {
+
    VECTOR3_VectorAdd( velocity, velocity, accel );
    }
-/*
-=================
-= UpdatePosition
-=================
-*/
+/* UpdatePosition */
 void UpdatePosition ( vector3 *pos, vector3 *velocity ) { pos->x += velocity->x;
+
+
    pos->y += velocity->y;
    pos->z += velocity->z;
    }
-/*
-=================
-= RotateCameraAV
-=================
-*/
+/* RotateCameraAV */
+
 void RotateCameraAV ( vector3 *axis, float angle, vector3 *a, vector3 *b ) { float cosa; float sina;
+
+
+
    if ( angle ) {
+
+
       cosa = cos( angle );
       sina = sin( angle );
+
       *a = VECTOR3_RotateVAV( a, axis, cosa, sina );
       *b = VECTOR3_RotateVAV( b, axis, cosa, sina ); }
    }
-/*
-=================
-= UpdateVelocity
-=================
-*/
+/* UpdateVelocity */
 void UpdateVelocity ( vector3 *velocity, camera_t *cam, vector3 *accel ) { velocity->x += accel->x * cam->xaxis.x + accel->y * cam->yaxis.x + accel->z * cam->zaxis.x;
+
+
    velocity->y += accel->x * cam->xaxis.y + accel->y * cam->yaxis.y + accel->z * cam->zaxis.y;
    velocity->z += accel->x * cam->xaxis.z + accel->y * cam->yaxis.z + accel->z * cam->zaxis.z;
    }
-/*
-=================
-= UpdateCamera
-=================
-*/
+/* UpdateCamera */
 void UpdateCamera ( camera_t *cam, vector3 *angles, vector3 *accel ) { vector3 t; float   s; vector3 x; float   cp; vector3 y; float   sp; vector3 z; double  r; float   c;
+
+
+
+
+
    x = cam->xaxis;
    y = cam->yaxis;
    z = cam->zaxis;
+
+
 
 
    UpdateVelocity( &cam->velocity, cam, accel );
@@ -356,14 +356,14 @@ void UpdateCamera ( camera_t *cam, vector3 *angles, vector3 *accel ) { vector3 t
    cam->m[ 1 ][ 0 ] = x.y; cam->m[ 1 ][ 1 ] = y.y; cam->m[ 1 ][ 2 ] = z.y;
    cam->m[ 2 ][ 0 ] = x.z; cam->m[ 2 ][ 1 ] = y.z; cam->m[ 2 ][ 2 ] = z.z;
    }
-/*
-=================
-= SphereInBlock
-=================
-*/
+/* SphereInBlock */
+
+
 boolean SphereInBlock ( node_t *node, vector3 *pt, float radius )
    {
    float   dist;
+
+
    dist = DotProduct( node->normal, *pt ) + node->d;
 
    if ( dist < -radius )
@@ -397,12 +397,12 @@ boolean SphereInBlock ( node_t *node, vector3 *pt, float radius )
          return( true );
       }
    }
-/*
-=================
-= WhichBlockSphereIsIn
-=================
-*/
+/* WhichBlockSphereIsIn */
 block_t *WhichBlockSphereIsIn ( node_t *node, vector3 *pt, float radius ) { float    dist; block_t *block;
+
+
+
+
    dist = DotProduct( node->normal, *pt ) + node->d;
 
    if ( dist < -radius )
@@ -435,29 +435,29 @@ block_t *WhichBlockSphereIsIn ( node_t *node, vector3 *pt, float radius ) { floa
       else
          return( node->block ); }
    }
-/*
-=================
-= AddBlockingCandidate
-=================
-*/
+/* AddBlockingCandidate */
+
 void AddBlockingCandidate ( node_t *node ) {
+
+
+
    *_collisiondptr = node;
    _collisiondptr++;
    }
-/*
-=================
-= NewDist
-=================
-*/
+/* NewDist */
+
+
+
 float NewDist ( node_t *node, vector3 *pt ) {
    return( DotProduct( node->normal, *pt ) + node->d );
+
    }
-/*
-=================
-= CollectBlockingCandidates
-=================
-*/
+/* CollectBlockingCandidates */
+
 void CollectBlockingCandidates ( node_t *node, vector3 *pt ) { float dist;
+
+
+
    if ( node == NULL )
       return;
 
@@ -482,15 +482,15 @@ void CollectBlockingCandidates ( node_t *node, vector3 *pt ) { float dist;
       CollectBlockingCandidates( node->front, pt );
       }
    }
-/*
-=================
-= ClosestWall
-=================
-*/
+/* ClosestWall */
+
+
 node_t *ClosestWall ( block_t *block, float *mindist ) {
    node_t *closest;
    node_t *node;
    float   d; int     i;
+
+
    *mindist = 1e20f;
    closest = NULL;
 
@@ -507,17 +507,17 @@ node_t *ClosestWall ( block_t *block, float *mindist ) {
       }
    return( closest );
    }
-/*
-=================
-= InsertBlockWalls
-=================
-*/
+/* InsertBlockWalls */
+
+
+
 void InsertBlockWalls ( block_t *block ) {
    blocker_t *blocker;
    blocker_t *b;
    node_t    *node;
    float      d;
    int        i;
+
    for( i = 0; i < block->numwalls; i++ )
       {
       node = &_BSPTNode[ block->walls[ i ] ];
@@ -530,17 +530,17 @@ void InsertBlockWalls ( block_t *block ) {
             if ( blocker->dist <= b->dist ) break; } blocker->next = b; blocker->prev = b->prev; b->prev->next = blocker; b->prev = blocker; }
       }
    }
-/*
-=================
-= ProcessBlockingCandidates
-=================
-*/
+/* ProcessBlockingCandidates */
+
+
 void ProcessBlockingCandidates ( node_t *root, vector3 *pos, vector3 *velocity ) {
    vector3    normal;
    node_t    *node;
    vector3    newpos;
    node_t   **n;
    vector3    v; blocker_t *b;
+
+
    if ( CollisionListEmpty() )
       return;
 
@@ -580,24 +580,24 @@ void ProcessBlockingCandidates ( node_t *root, vector3 *pos, vector3 *velocity )
 
    velocity->x = 0; velocity->y = 0; velocity->z = 0;
    }
-/*
-=================
-= AdjustVelocity
-=================
-*/
+/* AdjustVelocity */
+
 void AdjustVelocity ( vector3 *normal, vector3 *pos, vector3 *velocity ) {
    vector3 t;
+
+
+
    VECTOR3_ScaleVector( &t, normal, DotProduct( *normal, *velocity ) );
 
    VECTOR3_VectorSub( velocity, velocity, &t );
    }
-/*
-=================
-= HighlightPoly
-=================
-*/
+/* HighlightPoly */
+
 void HighlightPoly ( polygon_t *poly ) {
    int       i; vertex_t *v;
+
+
+
    for( i = 0; i < poly->numverts; i++ )
       {
       v = poly->verts[ i ];
@@ -605,40 +605,40 @@ void HighlightPoly ( polygon_t *poly ) {
          DrawBox( v->proj->x >> 16, v->proj->y >> 16, 5, 25 );
       }
    }
-/*
-=================
-= HighlightNode
-=================
-*/
+/* HighlightNode */
 void HighlightNode ( node_t *node ) { int i;
+
+
+
    for( i = 0; i < node->numpolys; i++ )
       HighlightPoly( node->polys[ i ] );
    }
-/*
-=================
-= HighlightBlock
-=================
-*/
+/* HighlightBlock */
 void HighlightBlock ( block_t *block ) { int i;
+
+
+
    for( i = 0; i < block->numwalls; i++ ) {
+
       if ( block->walls[ i ] != -1 )
+
          HighlightNode( &_BSPTNode[ block->walls[ i ] ] );
       }
    }
-/*
-=================
-= InitBlockerList
-=================
-*/
+/* InitBlockerList */
+
 void InitBlockerList ( void ) { BlockerList = ( blocker_t * )SafeMalloc( sizeof( blocker_t ) ); BlockerList->next = BlockerList->prev = BlockerList;
+
+
    }
-/*
-=================
-= InitActorList
-=================
-*/
+/* InitActorList */
 void InitActorList ( void ) { vector3 org;
+
+
+
    ActorList = ( actor_t * )SafeMalloc( sizeof( actor_t ) );
+
+
 
    ActorList->next = ActorList->prev = ActorList; org.x = -16000; org.y = 1500; org.z = 0; InstantiateBlockActor( &org, &_IVEC, &_JVEC, &_KVEC ); org.x = -71615; org.y = 9165; org.z = -15350;
    InstantiateBlockActor( &org, &_IVEC, &_JVEC, &_KVEC );
@@ -646,29 +646,22 @@ void InitActorList ( void ) { vector3 org;
    org.x = -3441; org.y = 17341; org.z = -37957;
    InstantiateBlockActor( &org, &_IVEC, &_JVEC, &_KVEC );
    }
-/*
-=================
-= NewBlocker
-=================
-*/
+/* NewBlocker */
+
 blocker_t *NewBlocker ( float dist, node_t *node ) { blocker_t *b;
+
    b = newblocker++; b->dist = dist;
    b->node = node;
    return( b );
    }
-/*
-=================
-= CollisionListEmpty
-=================
-*/
+/* CollisionListEmpty */
 boolean CollisionListEmpty ( void ) { return( _collisiondptr == CollisionNode );
+
+
    }
-/*
-=================
-= ResetCollisionList
-=================
-*/
+/* ResetCollisionList */
 void ResetCollisionList ( void ) {
+
    _collisiondptr = CollisionNode;
    BlockerList->next = BlockerList->prev = BlockerList;
    newblocker = EmptyBlocker;
@@ -682,57 +675,45 @@ void ResetCollisionList ( void ) {
 =================
 */
 
-void InstantiateBlockActor
-   (
-   vector3 *origin,
-   vector3 *xaxis,
-   vector3 *yaxis,
-   vector3 *zaxis
-   )
 
-   {
-   int        count;
-   float      d;
-   vector3    size;
-   vertex_t  *v;
-   vector3    z;
-   int        i;
+
+void InstantiateBlockActor ( vector3 *origin, vector3 *xaxis, vector3 *yaxis, vector3 *zaxis ) {
    actor_t   *actor;
-   float      s;
-   polygon_t *p;
-   actor_t   *a;
-   vector3    x;
-   vector3    org;
-   float      maxdist;
+   vector3    y;
    float      sp;
+   int        j;
+   vector3    org;
    float      cp;
-   double     t;
-   float      c;
-
+   vector3    size;
+   float      t;
+   float      maxdist; float      d; int        count; float      s; vector3    x; actor_t   *a; vertex_t  *v; int        i; polygon_t *p; float      e; float      c; vector3    z;
    a = actor = ( actor_t * )SafeMalloc( sizeof( actor_t ) );
-   actor->next = ActorList;
-   actor->prev = ActorList->prev;
-   ActorList->prev->next = actor;
-   ActorList->prev = actor;
+
+   actor->next = ActorList; actor->prev = ActorList->prev; ActorList->prev->next = actor; ActorList->prev = actor;
    actor->origin = *origin;
    actor->xaxis = *xaxis;
    actor->yaxis = *yaxis;
    actor->zaxis = *zaxis;
    actor->numverts = 112;
    actor->numpolys = 84;
-   count = actor->numverts * sizeof( vertex_t );
-   actor->verts = ( vertex_t * )SafeMalloc( count );
+   count = actor->numverts * sizeof( vertex_t ); actor->verts = ( vertex_t * )SafeMalloc( count );
    actor->polys = ( polygon_t * )SafeMalloc( actor->numpolys * sizeof( polygon_t ) );
    v = actor->verts;
    p = actor->polys;
+
+
 
    org.x = -500; org.y = -1000; org.z = 0;
    size.x = 1000; size.y = 2000; size.z = 700;
    AddBlock( &v, &p, &org, &size );
 
+
+
    org.x = -300; org.y = 1200; org.z = 0;
    size.x = 600; size.y = 600; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
+
 
    org.x = -1100; org.y = 100; org.z = 0;
    size.x = 400; size.y = 1000; size.z = 700;
@@ -742,6 +723,8 @@ void InstantiateBlockActor
    size.x = 400; size.y = 1000; size.z = 700;
    AddBlock( &v, &p, &org, &size );
 
+
+
    org.x = -1100; org.y = -1000; org.z = 0;
    size.x = 400; size.y = 900; size.z = 700;
    AddBlock( &v, &p, &org, &size );
@@ -749,6 +732,8 @@ void InstantiateBlockActor
    org.x = 700; org.y = -1000; org.z = 0;
    size.x = 400; size.y = 1000; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
+
 
    org.x = -1100; org.y = -1400; org.z = 0;
    size.x = 400; size.y = 300; size.z = 700;
@@ -758,6 +743,8 @@ void InstantiateBlockActor
    size.x = 400; size.y = 300; size.z = 700;
    AddBlock( &v, &p, &org, &size );
 
+
+
    org.x = -600; org.y = -2500; org.z = 0;
    size.x = 500; size.y = 1400; size.z = 700;
    AddBlock( &v, &p, &org, &size );
@@ -766,18 +753,26 @@ void InstantiateBlockActor
    size.x = 500; size.y = 1400; size.z = 700;
    AddBlock( &v, &p, &org, &size );
 
+
+
    org.x = -600; org.y = -3800; org.z = 0;
    size.x = 500; size.y = 1200; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
    org.x = 100; org.y = -3800; org.z = 0;
    size.x = 500; size.y = 1200; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
+
+
    org.x = -800; org.y = -4200; org.z = 0;
    size.x = 700; size.y = 300; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
    org.x = 100; org.y = -4200; org.z = 0;
    size.x = 700; size.y = 300; size.z = 700;
    AddBlock( &v, &p, &org, &size );
+
    p = actor->polys;
    for( i = 0; i < a->numpolys; i++, p++ )
       {
@@ -785,32 +780,37 @@ void InstantiateBlockActor
       p->vnormal.y = p->normal.x * a->xaxis.y + p->normal.y * a->yaxis.y + p->normal.z * a->zaxis.y;
       p->vnormal.z = p->normal.x * a->xaxis.z + p->normal.y * a->yaxis.z + p->normal.z * a->zaxis.z;
       }
+
    v = a->verts;
    maxdist = 0;
-   for( i = 0; i < a->numverts; i++, v++ )
+   for( j = 0; j < a->numverts; j++, v++ )
       {
       d = v->view.x * v->view.x + v->view.y * v->view.y + v->view.z * v->view.z;
       maxdist = ( d > maxdist ) ? d : maxdist;
       }
    a->radius = sqrt( maxdist );
+
    x = a->xaxis;
+   y = a->yaxis;      // never used: the compiler drops it, but its temp decides the stack slots
    z = a->zaxis;
+
    a->yaw = atan2( -z.x, z.z );
    c = cos( a->yaw );
    s = sin( a->yaw );
+
    a->pitch = atan2( -z.y, -s * z.x + c * z.z );
    cp = cos( a->pitch );
    sp = sin( a->pitch );
+
    t = -sp * s * x.x + cp * x.y + sp * c * x.z;
-   a->roll = atan2( t, c * x.x + s * x.z );
+   e = c * x.x + s * x.z;
+   a->roll = atan2( t, e );
+
+
    }
-/*
-=================
-=
-= AddBlock
-=
-=================
-*/
+/* AddBlock */
+
+
 void AddBlock ( vertex_t **verts, polygon_t **polys, vector3 *origin, vector3 *size )
    {
    vertex_t  *v;
@@ -869,13 +869,13 @@ void AddBlock ( vertex_t **verts, polygon_t **polys, vector3 *origin, vector3 *s
    *verts += 8;
    *polys += 6;
    }
-/*
-=================
-= DefinePolygon
-=================
-*/
+/* DefinePolygon */
+
 void DefinePolygon ( polygon_t *p, vertex_t *verts, int a, int b, int c, int d ) {
    static int color = 0; vector3    v1; vector3    v2;
+
+
+
    memset( p, 0, sizeof( polygon_t ) );
 
    p->numverts = 4;
