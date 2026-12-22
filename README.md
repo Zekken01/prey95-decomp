@@ -9,11 +9,11 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 442 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
+Functions matching: 443 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 35 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 36 | 0x2860 | no | yes | started |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
@@ -114,21 +114,20 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 442 of 445 functions byte-identical
+- [x] 443 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 3 functions below
-- [ ] Line numbers: 5259 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] The 2 functions below
+- [ ] Line numbers: 5306 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
 ### Not matching yet
 
 | Function | Module | Bytes off | What differs |
 |---|---|---|---|
-| `SkyTextureSpan` | prey/engine | 4 | two scratch stack slots; every instruction matches |
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 
-What worked for the last seven matches:
+What worked for the last eight matches:
 - `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
   statements stood on their own line, what was a macro, and even statements the compiler dropped.
 - `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.

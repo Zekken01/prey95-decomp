@@ -1,10 +1,10 @@
 # Match status
 
-Functions matching: 442 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
+Functions matching: 443 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 35 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 36 | 0x2860 | no | yes | started |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |

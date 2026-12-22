@@ -30,7 +30,7 @@ int main(int c,char**v){ FILE*f=fopen(v[1],"r"); int i,j,b,cur,best=999,p[M],q[M
   for(i=0;i<n0;i++) L0[i]=rd(f); for(i=0;i<npre2;i++) P2[i]=rd(f); for(i=0;i<nnew;i++) NW[i]=rd(f); for(i=0;i<ntar;i++) fscanf(f,"%d",&tar[i]); for(i=0;i<nu;i++) fscanf(f,"%d",&upos[i]);
   for(i=0;i<nu;i++){ uv[i]=L0[upos[i]]; p[i]=i; }
   if(secs==0){ int o[M],n=run(o); for(i=0;i<n;i++) printf("%d ",o[i]); printf("\nscore %d\n",score()); return 0; }
-  while(time(0)-t0<secs&&best){ if(c>4){ for(i=0;i<nu;i++) p[i]=i; for(b=rn(1+atoi(v[4]));b>0;b--){ i=rn(nu); j=rn(nu); { int q1=p[i];p[i]=p[j];p[j]=q1; } } }
+  while(time(0)-t0<secs&&best&&(!getenv("MAXITS")||it<atol(getenv("MAXITS")))){ if(c>4){ for(i=0;i<nu;i++) p[i]=i; for(b=rn(1+atoi(v[4]));b>0;b--){ i=rn(nu); j=rn(nu); { int q1=p[i];p[i]=p[j];p[j]=q1; } } }
     else for(i=nu-1;i>0;i--){ j=rn(i+1); b=p[i];p[i]=p[j];p[j]=b; } place(p); cur=score();
     for(j=0;j<(c>4?1500:6000)&&best;j++){ memcpy(q,p,sizeof p); for(b=1+rn(3);b>0;b--){ int x=rn(nu),y=rn(nu),k,t; if(rn(2)){ t=q[x];q[x]=q[y];q[y]=t; } else { t=q[x]; if(x<y) for(k=x;k<y;k++) q[k]=q[k+1]; else for(k=x;k>y;k--) q[k]=q[k-1]; q[y]=t; } }
       place(q); i=score(); it++; if(i<=cur||rn(400)==0){ cur=i; memcpy(p,q,sizeof p); if(i<best){ best=i; memcpy(bp,p,sizeof p); } } } }
