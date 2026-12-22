@@ -9,11 +9,11 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 444 / 445. Modules fully matching (code + data): 29 / 30 (85.7% of code bytes).
+Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (100.0% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
-| prey/engine | 37 | 36 | 0x2860 | no | yes | started |
+| prey/engine | 37 | 37 | 0x2860 | yes | yes | MATCH |
 | prey/clip | 15 | 15 | 0xE80 | yes | yes | MATCH |
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
@@ -114,25 +114,19 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 444 of 445 functions byte-identical
+- [x] All 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The function below
-- [ ] Line numbers: 5354 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] Line numbers: 5416 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
-### Not matching yet
-
-| Function | Module | Bytes off | What differs |
-|---|---|---|---|
-| `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
-
-What worked for the last nine matches:
+What worked for the last ten matches:
 - `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
   statements stood on their own line, what was a macro, and even statements the compiler dropped.
 - `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.
+- Counting internal instructions: see [docs/compiler-notes.md](docs/compiler-notes.md).
 
-A closer but not yet size-exact form, with the evidence so far, is in
-[docs/wip](docs/wip/README.md).
+`BlockTextureSky` matches with 13 dead assignments that stand in for unknown original statements
+(lines 379-393). The compiler deletes them, but the count decides where it splits the block.
 
 ## Finishing: identical PREY.EXE
 
