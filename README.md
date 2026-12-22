@@ -117,7 +117,7 @@ Findings:
 - [x] 442 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
 - [ ] The 3 functions below
-- [ ] Line numbers: 5224 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] Line numbers: 5259 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
 ### Not matching yet
@@ -128,8 +128,13 @@ Findings:
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
 | `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 
-Each has had tens of thousands of permuter iterations and targeted rewrites; notes on what was
-tried are in the commit history.
+What worked for the last seven matches:
+- `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
+  statements stood on their own line, what was a macro, and even statements the compiler dropped.
+- `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.
+
+Closer but not yet size-exact forms of the two large functions, with the evidence so far, are in
+[docs/wip](docs/wip/README.md).
 
 ## Finishing: identical PREY.EXE
 
