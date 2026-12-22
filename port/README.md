@@ -85,7 +85,7 @@ bytes, so padding that stood in for a pointer is given as a pointer under `#ifde
 (`actor.h`, `engine.h`, `input.h`, `loader.h`, `preymain.h`); the colormap alignment in
 `surface.c` uses `uintptr_t`. `python -I port\layout.py` dumps every struct with clang for x86
 and x64 and reports any slot where two definitions disagree; it should print `0 mismatched slots`.
-x86 code uses x87 (`/arch:IA32`) so the precision switches work; x64 uses SSE, where they do nothing.
+x86 code uses x87 (`/arch:IA32`, `-mfpmath=387`) so the precision switches work; x64 uses SSE, where they do nothing.
 
 ## Demo speed
 
@@ -106,6 +106,8 @@ rate when it starts and paces playback to it. Keyboard turning is exactly 0.0401
 
 ## Not done yet
 
+- Linux was tested on Ubuntu 24.04 under WSL (X11 window, 64-bit; the 32-bit build only headless),
+  not on a Linux desktop or with SDL's Wayland driver.
 - Joystick; mouse sensitivity is the DOS driver's 1 mickey per raw mouse count.
 - Pixel comparison against the original under DOSBox.
 - The original prints `goddamnit!` on stdout when its matrix round-trip check fails; that is the

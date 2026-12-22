@@ -4,6 +4,32 @@ Decompilation of the 3D Realms **Prey DOS prototype, PREY.EXE dated 1995-11-09**
 (Watcom C/C++ 10.0a, DOS/4GW, LE executable, SHA-256 `5BBD71CC…7E45F77`).
 Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 
+This branch, `port/sdl2`, adds a **native Windows and Linux port** of the decompiled game. The
+matching decompilation itself lives on `main`.
+
+## Windows and Linux port
+
+Runs the prototype natively through SDL2, 32-bit or 64-bit, fullscreen or in a window. The game code
+is the decompiled source; `port/` replaces the DOS parts (VGA, keyboard and timer interrupts, asm).
+You need the original game files in `orig/`.
+
+Windows (Visual Studio 2022, CMake, the SDL2 VC development package):
+
+```
+cmake -S port -B build-port\vs64 -A x64 -DSDL2_DIR=<SDL2-2.32.10>\cmake
+port\run.ps1 -Arch x64 -GameArgs DEMO4
+```
+
+Linux (GCC or Clang, CMake, `libsdl2-dev`):
+
+```
+port/run.sh
+```
+
+Arrow keys move, the mouse turns, **W** switches between wireframe, solid and textured, **Tab** opens
+the console (`play mark` plays a demo), **Alt+Enter** toggles fullscreen, **Esc** quits. 32-bit builds,
+how the port works and what is missing: [port/README.md](port/README.md).
+
 ## Match status
 
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
@@ -57,6 +83,7 @@ Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (10
 | `docs/lines.txt` | Full line-number table (`object:offset line`) |
 | `docs/pseudo/` | Raw Hex-Rays output per original module (starting point, not source) |
 | `src/prey/`, `src/libmact/` | Reconstructed source, one file per original module |
+| `port/` | SDL2 port for Windows and Linux (this branch only) |
 
 ## What the binary gives us
 
