@@ -9,7 +9,7 @@ Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
 Updated automatically by `tools/status.py` (also in `docs/STATUS.md`).
 
 <!-- status:begin -->
-Functions matching: 443 / 445. Modules fully matching (code + data): 28 / 30 (81.5% of code bytes).
+Functions matching: 444 / 445. Modules fully matching (code + data): 29 / 30 (85.7% of code bytes).
 
 | Module | Functions | Matching | Code bytes | Code | Data | State |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@ Functions matching: 443 / 445. Modules fully matching (code + data): 28 / 30 (81
 | prey/input | 2 | 2 | 0x750 | yes | yes | MATCH |
 | prey/loader | 20 | 20 | 0x1C20 | yes | yes | MATCH |
 | prey/surface | 12 | 12 | 0x860 | yes | yes | MATCH |
-| prey/texture | 10 | 9 | 0xC10 | no | yes | started |
+| prey/texture | 10 | 10 | 0xC10 | yes | yes | MATCH |
 | prey/preymain | 6 | 6 | 0x3B0 | yes | yes | MATCH |
 | prey/span | 6 | 6 | 0x320 | yes | yes | MATCH |
 | prey/vector3 | 10 | 10 | 0x2C0 | yes | yes | MATCH |
@@ -114,10 +114,10 @@ Findings:
 - [x] Symbols, line table, IDA database, raw pseudocode
 - [x] Toolchain: Watcom 10.0a; build/compare scripts
 - [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] 443 of 445 functions byte-identical
+- [x] 444 of 445 functions byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] The 2 functions below
-- [ ] Line numbers: 5306 of 5561 statements sit on their original source line (`tools\linecheck.py`)
+- [ ] The function below
+- [ ] Line numbers: 5354 of 5561 statements sit on their original source line (`tools\linecheck.py`)
 - [ ] Build from the original source paths, then a byte-identical PREY.EXE
 
 ### Not matching yet
@@ -125,14 +125,13 @@ Findings:
 | Function | Module | Bytes off | What differs |
 |---|---|---|---|
 | `BlockTextureSky` | prey/engine | 226 | setup store order; `row`/`end` kept in registers instead of memory |
-| `TexturePrep` | prey/texture | 258 | x87 scheduling of the view transform |
 
-What worked for the last eight matches:
+What worked for the last nine matches:
 - `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
   statements stood on their own line, what was a macro, and even statements the compiler dropped.
 - `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.
 
-Closer but not yet size-exact forms of the two large functions, with the evidence so far, are in
+A closer but not yet size-exact form, with the evidence so far, is in
 [docs/wip](docs/wip/README.md).
 
 ## Finishing: identical PREY.EXE
