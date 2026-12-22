@@ -11,7 +11,7 @@
 
 typedef unsigned char byte;
 typedef short int16;
-typedef long int32;
+typedef int int32;
 typedef int boolean;
 
 #define false 0
@@ -37,6 +37,7 @@ typedef struct
 void KB_PortKeyEvent( SDL_Scancode sc, boolean down );   // sdl_kb.c
 void KB_ClearKeysDown( void );
 extern volatile byte KB_KeyDown[];
+extern int _argc;                                        // compat.c
 
 static byte display_buffer[ SCREENWIDTH * SCREENHEIGHT ];
 
@@ -70,9 +71,9 @@ static boolean StartWindowed( void )
    {
    int i;
 
-   for ( i = 1; i < __argc; i++ )
+   for ( i = 1; i < _argc; i++ )
       {
-      if ( !SDL_strcasecmp( __argv[ i ], "-window" ) || !SDL_strcasecmp( __argv[ i ], "-windowed" ) )
+      if ( !SDL_strcasecmp( _argv[ i ], "-window" ) || !SDL_strcasecmp( _argv[ i ], "-windowed" ) )
          return true;
       }
    return false;

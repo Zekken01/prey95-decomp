@@ -1,5 +1,5 @@
 /*
- * raster_c.c - C version of raster.asm for the Windows port.
+ * raster_c.c - C version of raster.asm for the port.
  * The original inner loops patch their own immediates (self-modifying code);
  * here the patched values are just read from the RASTER_* globals.
  */

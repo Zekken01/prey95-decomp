@@ -293,7 +293,7 @@ kb_scancode KB_StringToScanCode( char *string )
 
    for ( i = 0; i < MAXSCANCODES; i++ )
       {
-      if ( !stricmp( ScanStrings[ i ], string ) )
+      if ( !SDL_strcasecmp( ScanStrings[ i ], string ) )
          return( i );
       }
    return( 0 );

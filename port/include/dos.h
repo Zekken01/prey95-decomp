@@ -1,4 +1,4 @@
-/* dos.h - Windows port stand-in for Watcom's dos.h */
+/* dos.h - port stand-in for Watcom's dos.h */
 #ifndef PREY_PORT_DOS_H
 #define PREY_PORT_DOS_H
 

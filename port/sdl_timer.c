@@ -7,7 +7,12 @@
 #include <stdlib.h>
 #include <SDL.h>
 
+/* the game's long is 32 bits (compat.h); task must match time_dos.c's */
+#define long    int
+#define timer_t prey_timer_t       /* <sys/types.h> has one on Unix */
 #include "time_dos.h"
+#undef timer_t
+#undef long
 
 #define TaskMan_Warning -2
 #define TaskMan_Error   -1

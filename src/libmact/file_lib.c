@@ -12,8 +12,13 @@
 #include <io.h>
 #include <dos.h>
 #include <direct.h>
+#ifdef PREY_PORT
+#include <sys/types.h>
+#include <sys/stat.h>
+#else
 #include <sys\types.h>
 #include <sys\stat.h>
+#endif
 
 typedef int boolean;
 typedef unsigned char byte;
@@ -345,11 +350,6 @@ void SaveFile ( char *filename, void *buffer, int count )
 =
 ==============
 */
-
-
-
-
-
 
 void GetPathFromEnvironment ( char *fullname, const char *envname, const char *filename )
    {

@@ -1,4 +1,4 @@
-/* i86.h - Windows port stand-in for Watcom's i86.h (register unions, int386) */
+/* i86.h - port stand-in for Watcom's i86.h (register unions, int386) */
 #ifndef PREY_PORT_I86_H
 #define PREY_PORT_I86_H
 
