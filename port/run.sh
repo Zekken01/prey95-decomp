@@ -16,6 +16,9 @@ fi
    cmake -S port -B "$build" ${flags:+-DCMAKE_C_FLAGS=$flags} ${SDL2_DIR:+-DSDL2_DIR="$SDL2_DIR"}
 cmake --build "$build" --parallel
 run=build-port/run-linux
+# On a Windows drive under WSL every file access is slow and the map loader makes
+# thousands of small reads (45 s instead of about one), so run from /tmp there.
+[ "$(stat -f -c %T . 2>/dev/null)" = v9fs ] && run=/tmp/prey95-run
 mkdir -p "$run"
 cp -f orig/* "$run/"
 cp -f "$build/prey95" "$run/"

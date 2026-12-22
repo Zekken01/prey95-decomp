@@ -32,7 +32,8 @@ cmake --build build-port/linux
 ```
 
 `port/run.sh [game arguments]` builds, copies the game data from `orig/` next to the binary in
-`build-port/run-linux` and starts it (`DEMO4` if no argument is given). `port/run.sh -32` makes a
+`build-port/run-linux` (`/tmp/prey95-run` when the checkout is on a Windows drive under WSL, where
+loading is very slow) and starts it (`DEMO4` if no argument is given). `port/run.sh -32` makes a
 32-bit x86 build, which needs `gcc-multilib` and a 32-bit SDL2. `SDL2_DIR` selects an SDL2 that is
 not installed system-wide.
 
