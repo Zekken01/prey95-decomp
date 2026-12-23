@@ -2,7 +2,9 @@
 
 Decompilation of the 3D Realms **Prey DOS prototype, PREY.EXE dated 1995-11-09**
 (Watcom C/C++ 10.0a, DOS/4GW, LE executable, SHA-256 `5BBD71CC…7E45F77`).
-Goal: a byte-matching decompilation that relinks to the identical PREY.EXE.
+Every function (445) and module (30) compiles to the original bytes, code and data. The whole exe also
+relinks at the original code size, but the file is not byte-identical yet; see
+[Not done: identical PREY.EXE](#not-done-identical-preyexe).
 
 This branch, `port/sdl2`, adds a **native Windows and Linux port** of the decompiled game. The
 matching decompilation itself lives on `main`.
@@ -76,13 +78,17 @@ Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (10
 | Path | What |
 |---|---|
 | `orig/` | Original release: `PREY.EXE`, `DOS4GW.EXE`, `DEMO4.BSP/.BIN`, `MACT.WAD`, `*.DMO`, `PREY.CFG`, `CLIP.DAT` (not committed) |
+| `src/prey/`, `src/libmact/`, `src/asm/` | Reconstructed source, one file per original module |
+| `tools/` | Build, compare, relink and search scripts (below) |
 | `tools/watcom_dbg.py` | Parser for the Watcom v3 debug block (modules, globals, address map, line numbers) |
 | `tools/gen_ida_script.py` | Writes `ida/prey95_symbols.py` from the debug block |
 | `ida/batch.py` | Headless IDA pass: applies symbols, dumps Hex-Rays pseudocode to `docs/pseudo/` |
 | `docs/functions.txt` | Every function: source line range, address, size, per original `.c` file |
 | `docs/lines.txt` | Full line-number table (`object:offset line`) |
+| `docs/asm/` | IDA listing of every game, MACT and asm function |
 | `docs/pseudo/` | Raw Hex-Rays output per original module (starting point, not source) |
-| `src/prey/`, `src/libmact/` | Reconstructed source, one file per original module |
+| `docs/matching-guide.md` | How to build, compare and edit a module |
+| `docs/compiler-notes.md` | Watcom 10.0a code generator behaviour behind the last matches |
 | `port/` | SDL2 port for Windows and Linux (this branch only) |
 
 ## What the binary gives us
@@ -90,7 +96,7 @@ Functions matching: 445 / 445. Modules fully matching (code + data): 30 / 30 (10
 - Debug info is `-d1`: names of all 1045 globals (688 functions), the module each came from,
   and line numbers. No types, no locals.
 - Game code: `D:\SOURCE\PREY\` 12 modules, 200 functions, ~45 KB.
-- MACT library: `P:\LIBMACT\` 16 modules, 239 functions, ~27 KB.
+- MACT library: `P:\LIBMACT\` 15 modules, 239 functions, ~27 KB.
 - Hand-written asm: `raster.asm`, `precise.asm`, `joystick.asm`.
 - Rest is the Watcom C runtime (not decompiled).
 - LE objects: code `0x10000`, obj2 `0x30000`, data `0x40000` (IDA loads at these bases).
@@ -103,6 +109,8 @@ python -I tools/watcom_dbg.py orig/PREY.EXE funcs > docs/functions.txt
 python -I tools/watcom_dbg.py orig/PREY.EXE lines > docs/lines.txt
 copy orig\PREY.EXE ida\PREY.EXE
 "C:\Program Files\IDA Professional 9.3\idat.exe" -A -c -S"ida\batch.py" -Lida\batch.log ida\PREY.EXE
+"C:\Program Files\IDA Professional 9.3\idat.exe" -A -S"ida\dump_asm.py" -Lida\asm.log ida\PREY.EXE.i64
+"C:\Program Files\IDA Professional 9.3\idat.exe" -A -S"ida\dump_range.py" -Lida\range.log ida\PREY.EXE.i64
 ```
 
 ## Matching toolchain
@@ -113,38 +121,39 @@ Windows via `BINNT`). It mangles paths with spaces, so the scripts pass 8.3 shor
 ```
 tools\wcc.ps1 src\prey\vector3.c ["-d1 -5r -fp5 -fpi87 -oneatx -s"]   # -> build\obj\vector3.obj
 python -I tools\compare.py build\obj\vector3.obj -v             # per-function byte diff vs PREY.EXE
+python -I tools\compare_data.py build\obj\vector3.obj -v        # the same for strings and data
 tools\dis.ps1 build\obj\vector3.obj                             # WDISASM listing
+python -I tools\status.py                                      # build everything, update the table above
 tools\sweep.ps1 src\prey\vector3.c                              # rank flag combinations
 ```
 
 Flags: game modules `-d1 -5r -fp5 -fpi87 -oneatx -s`; the MACT library was built separately with `-fp3` (`-d1 -5r -fp3 -fpi87 -oneatx -s`; control.c also `-zp4`). Evidence: `-oe` inlining (CrossProduct inlines 2x2Det),
 `-fp5` gives the `and esp,-8` frames, register calling convention (`-5r`).
-`docs/asm/` has the IDA listing of every game/MACT function (`ida/dump_asm.py`).
 
 The Watcom 10.0 "Limited Availability" beta (1994-03-16) was also tried (`$env:PREY_WATCOM='watcom10beta'`
-makes `wcc.ps1` use `..\toolchains\watcom10beta`): it is worse on every module, so the original is 10.0a.
-Also ruled out the same way (`tools\cmpdirs.py build\obj build\obj_<tc>` lists functions another build gets closer):
-9.5b (+ patches A/B), 10.0b (10.0a + `c_b.zip` via `tools\bpatch.py`; worse on `KB_Isr`/`TS_ServiceSchedule`), 10.5, 10.6.
-None matches any of the remaining functions.
+makes `wcc.ps1` use `..\toolchains\watcom10beta`): it is worse on every module.
 Its install packs are WPACK archives; `tools\wunpack.py OUTDIR PACK [PACK.2]` unpacks them (port of
 Open Watcom's decoder plus the 1994 `qsort` from `WPACK.EXE`, whose tie order the code tables depend on).
+Also ruled out the same way (`tools\cmpdirs.py build\obj build\obj_<tc>` lists functions another build gets closer):
+9.5b (+ patches A/B), 10.0b (10.0a + `c_b.zip` via `tools\bpatch.py`; worse on `KB_Isr`/`TS_ServiceSchedule`), 10.5, 10.6.
+With 10.0a every function matches.
 
 Findings:
 - `vector3.c` reads `errno` right after `sqrt()` (the only module that does).
 - Hard floats are passed on the stack, callee pops.
 - `raster.asm`, `precise.asm` and `joystick.asm` assemble with WASM to the original bytes.
 - 121 of the 122 C runtime modules in PREY.EXE are identical to the 10.0a library; `cstrt386` is
-  split across two code segments and only partly checked.
+  split across two code segments and only partly checked. `386inite` is not checked at all
+  (`tools\crtcheck.py` cannot parse that object).
 
 ## Status
 
 - [x] Symbols, line table, IDA database, raw pseudocode
-- [x] Toolchain: Watcom 10.0a; build/compare scripts
-- [x] Every module reconstructed as C (or asm); every module's data matches
-- [x] All 445 functions byte-identical
+- [x] Toolchain: Watcom 10.0a; build and compare scripts
+- [x] Every module reconstructed as C (or asm)
+- [x] All 445 functions and all 30 modules' data byte-identical
 - [x] Full relink in the original module order (`tools\link.py`, `tools\exediff.py`)
-- [ ] Line numbers: 5416 of 5561 statements sit on their original source line (`tools\linecheck.py`)
-- [ ] Build from the original source paths, then a byte-identical PREY.EXE
+- [ ] Byte-identical `PREY.EXE` (next section)
 
 What worked for the last ten matches:
 - `tools\lineasm.py FUNC` prints the original line numbers beside the code. They show which
@@ -152,21 +161,40 @@ What worked for the last ten matches:
 - `tools\slotsim` replays the compiler's temp sorts to solve stack-slot swaps without compiling.
 - Counting internal instructions: see [docs/compiler-notes.md](docs/compiler-notes.md).
 
-`BlockTextureSky` matches with 13 dead assignments that stand in for unknown original statements
-(lines 379-393). The compiler deletes them, but the count decides where it splits the block.
+Matching bytes do not prove the original wording: names of locals, types and struct layouts are
+reconstructed. `BlockTextureSky` in particular matches with 13 dead assignments that stand in for
+unknown original statements (lines 379-393). The compiler deletes them, but the count decides where
+it splits the block.
 
-## Finishing: identical PREY.EXE
+## Not done: identical PREY.EXE
 
 `python -I tools\link.py` relinks everything in the original module order; `python -I tools\exediff.py`
-then reports per LE object and for the debug block. With all 445 functions matching, object 1 (code)
-links at the original size, but 68,214 bytes of the file still differ: 1,527 in object 1, 22 in
-object 2, 1,179 in object 3 (data, 0x50 bytes smaller in memory than the original; cause not traced
-yet), 21,060 in the headers and 44,426 in the debug block. The trailing Watcom debug block (line numbers, `-d1`) also has to
-match for a byte-identical file: every statement must sit on its original source line
-(`docs/lines.txt` has the original line of each code address) and the module names must be the
-original paths (`D:\SOURCE\PREY\*.c`, `P:\LIBMACT\*.c`), e.g. by compiling from a `subst`ed drive.
+then compares each part of the file. 68,214 bytes still differ:
+
+| Part | Bytes different | Note |
+|---|---|---|
+| Object 1 (code) | 1,527 | original size |
+| Object 2 (`raster.asm`, `precise.asm`) | 22 | original size |
+| Object 3 (data) | 1,179 | 0x50 bytes smaller in memory than the original |
+| Headers | 21,060 | includes the relocation tables |
+| Debug block | 44,426 | 3,935 bytes shorter |
+
+What it would take:
+- **Global variable order.** The uninitialised globals of several modules (`engine`, `clip`, `loader`,
+  `texture`, ...) are in a different order, and small gaps from `actor.c` on add up to the 0x50 bytes.
+  This probably explains most of the code, data and relocation differences; it has not been confirmed.
+- **Line numbers.** 5416 of 5561 statements sit on their original source line (`tools\linecheck.py`;
+  `docs/lines.txt` has the originals, `tools\linealign.py` moves statements). That is `main`; on this
+  branch it is 5335, because the port's `#ifdef` blocks move lines in `file_lib.c` and `surface.c`.
+- **Source paths.** The debug block stores `D:\SOURCE\PREY\*.c` and `P:\LIBMACT\*.c`, so the build has
+  to run from `subst`ed drives.
+
+`link.py` also copies 326 alignment padding bytes from the original exe. They are leftover compiler
+memory, not source, so an identical file would always depend on that step.
 
 ## Search tools
+
+`mperm.py` and `lineasm.py` need Python packages: `python -m pip install --target build/pylib pycparser capstone`.
 
 - `tools\mperm.py SRC FUNC --tag T --minutes M`: random semantics-preserving source mutations
   (decl order, temps, statement swaps, ...), scored per function; `--start best.c --simplify` walks a hit
